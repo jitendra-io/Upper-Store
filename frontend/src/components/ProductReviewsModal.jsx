@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, recordUserDownload } from '../utils/downloadTracker';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
-import { CrownIcon, DiamondIcon, StarIcon } from './Icons';
+import { StarIcon } from './Icons';
 import { VipAvatar } from './VipAvatar';
 import './ProductReviewsModal.css';
 
@@ -406,9 +406,10 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
   };
 
   return createPortal(
-    <div className="reviews-modal-backdrop" onClick={onClose}>
+    <div className="reviews-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Reviews for ${product.title}`}>
       <div className="reviews-modal-card" onClick={(e) => e.stopPropagation()}>
-        
+        <div className="reviews-modal-drag-bar" />
+
         {/* MODAL HEADER */}
         <div className="reviews-modal-header">
           <div className="reviews-header-brand">
@@ -416,7 +417,7 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
               <img src={product.logo} alt="" className="reviews-product-logo" />
             ) : (
               <div className="reviews-logo-placeholder">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                   <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                   <line x1="12" y1="22.08" x2="12" y2="12"></line>
@@ -427,13 +428,13 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
               <h3 title={product.title}>{product.title}</h3>
               <div className="reviews-header-meta">
                 <span className="reviews-count-badge">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                   </svg>
-                  <span>{formatCount(reviewsCount)} {reviewsCount === 1 ? 'Comment' : 'Comments'}</span>
+                  <span>{formatCount(reviewsCount)} {reviewsCount === 1 ? 'Review' : 'Reviews'}</span>
                 </span>
                 <span className="reviews-avg-rating">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffd700" stroke="#ffd700" strokeWidth="1">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                   </svg>
                   <span>{averageRating.toFixed(1)} / 5.0</span>
@@ -441,7 +442,7 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
               </div>
             </div>
           </div>
-          <button className="reviews-close-btn" onClick={onClose} title="Close Modal">
+          <button type="button" className="reviews-close-btn" onClick={onClose} title="Close Modal" aria-label="Close reviews modal">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -451,74 +452,75 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
 
         {/* BODY CONTENT */}
         <div className="reviews-modal-body">
-          
+
           {/* ELIGIBILITY & REVIEW SUBMISSION FORM */}
           <div className="reviews-submit-box">
-            <h4>Share Your Rating & Experience</h4>
+            <div className="reviews-submit-head">
+              <h4>Share Your Rating &amp; Experience</h4>
+            </div>
 
             {!isLoggedIn ? (
-              <div className="reviews-banner-notice warning">
+              <div className="reviews-banner-notice auth-prompt">
                 <p>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                   </svg>
-                  <span><strong>Authentication Required:</strong> Please sign in to submit a rating or comment for this product.</span>
+                  <span><strong>Sign in required:</strong> Sign in to submit a rating or review for this release.</span>
                 </p>
                 <button
+                  type="button"
                   className="reviews-notice-btn"
                   onClick={() => {
                     onClose();
                     openAuthModal('Please sign in to leave a review.');
                   }}
                 >
-                  Sign In to Upper Store
+                  Sign In
                 </button>
               </div>
             ) : (isBanned || user?.isBanned) ? (
-              <div className="reviews-banner-notice warning" style={{ borderColor: 'rgba(239, 68, 68, 0.4)', background: 'rgba(239, 68, 68, 0.1)' }}>
-                <p style={{ color: '#fca5a5' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+              <div className="reviews-banner-notice banned-notice">
+                <p>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
                   </svg>
-                  <span><strong>Account Restricted (Banned):</strong> You cannot download software or submit product reviews while your account is banned. Please submit an appeal on the Contact page.</span>
+                  <span><strong>Account Restricted:</strong> You cannot download software or submit reviews while banned. Contact support to appeal.</span>
                 </p>
               </div>
             ) : !isVerifiedDownloader ? (
               <div className="reviews-banner-notice info">
                 <p>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                   </svg>
-                  <span><strong>Verified Download Required:</strong> Only users who have registered and downloaded this software product can submit a review. Download it now to leave your feedback!</span>
+                  <span><strong>Verified Download Required:</strong> Download this product first to submit a verified review.</span>
                 </p>
-                {/* REQUIREMENT 4: Download Button inside review popup for non-downloaders */}
                 <button
                   type="button"
                   className="reviews-download-btn"
                   onClick={handleModalDownloadClick}
                 >
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                     <polyline points="7 10 12 15 17 10"></polyline>
                     <line x1="12" y1="15" x2="12" y2="3"></line>
                   </svg>
-                  <span>Download {product.title}</span>
+                  <span>Download</span>
                 </button>
               </div>
             ) : userExistingReview ? (
-              /* REQUIREMENT 3: Single review enforcement - show existing review notice & delete option */
               <div className="reviews-banner-notice existing-review">
                 <p>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
                   </svg>
-                  <span><strong>Review Already Submitted:</strong> You have submitted a review for this product. Editing is not permitted. To submit a new review, delete your previous review first.</span>
+                  <span><strong>Already Reviewed:</strong> Delete your existing review below if you want to post a new one.</span>
                 </p>
                 <button
                   type="button"
@@ -526,18 +528,15 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
                   disabled={Boolean(deletingId)}
                   onClick={() => handleDeleteReview(userExistingReview.id || userExistingReview._id)}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="3 6 5 6 21 6"></polyline>
                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                    <line x1="10" y1="11" x2="10" y2="17"></line>
-                    <line x1="14" y1="11" x2="14" y2="17"></line>
                   </svg>
-                  <span>{deletingId ? 'Deleting...' : 'Delete My Review'}</span>
+                  <span>{deletingId ? 'Deleting...' : 'Delete'}</span>
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmitReview} className="reviews-form">
-                
                 {formMsg.text && (
                   <div className={`reviews-alert-badge ${formMsg.type}`}>
                     {formMsg.type === 'error' ? (
@@ -555,61 +554,62 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
                   </div>
                 )}
 
-                {/* STAR RATING INTERACTIVE SELECTOR */}
-                <div className="rating-picker-row">
-                  <span className="picker-label">Your Rating:</span>
-                  <div className="picker-stars">
-                    {[1, 2, 3, 4, 5].map((starVal) => {
-                      const isActive = starVal <= (hoverRating || userRating);
-                      return (
-                        <button
-                          type="button"
-                          key={starVal}
-                          className={`star-pick-btn ${isActive ? 'active' : ''}`}
-                          onClick={() => setUserRating(starVal)}
-                          onMouseEnter={() => setHoverRating(starVal)}
-                          onMouseLeave={() => setHoverRating(0)}
-                          aria-label={`Rate ${starVal} stars`}
-                        >
-                          <svg width="18" height="18" viewBox="0 0 24 24" fill={isActive ? "#ffd700" : "none"} stroke={isActive ? "#ffd700" : "rgba(255,255,255,0.3)"} strokeWidth="1.5">
-                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                          </svg>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="picker-score-text">{userRating} / 5 Stars</span>
-                </div>
-
-                {/* COMMENT TEXT AREA */}
                 <textarea
                   className="reviews-textarea"
-                  rows={3}
+                  rows={2}
                   required
                   maxLength={1000}
-                  placeholder="Write your honest review or feedback regarding this product (3 to 1000 characters)..."
+                  placeholder="Write your honest review (3 to 1000 characters)..."
                   value={userComment}
                   onChange={(e) => setUserComment(e.target.value)}
                 />
 
-                <button type="submit" className="reviews-submit-btn" disabled={submitting}>
-                  {submitting ? 'Publishing Review...' : 'Publish User Review'}
-                </button>
+                <div className="reviews-form-footer">
+                  <div className="rating-picker-row">
+                    <span className="picker-label">Rating</span>
+                    <div className="picker-stars">
+                      {[1, 2, 3, 4, 5].map((starVal) => {
+                        const isActive = starVal <= (hoverRating || userRating);
+                        return (
+                          <button
+                            type="button"
+                            key={starVal}
+                            className={`star-pick-btn ${isActive ? 'active' : ''}`}
+                            onClick={() => setUserRating(starVal)}
+                            onMouseEnter={() => setHoverRating(starVal)}
+                            onMouseLeave={() => setHoverRating(0)}
+                            aria-label={`Rate ${starVal} stars`}
+                          >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill={isActive ? '#fbbf24' : 'none'} stroke={isActive ? '#fbbf24' : 'rgba(255,255,255,0.28)'} strokeWidth="1.6">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <span className="picker-score-text">{userRating}/5</span>
+                  </div>
+
+                  <button type="submit" className="reviews-submit-btn" disabled={submitting}>
+                    {submitting ? 'Publishing...' : 'Publish Review'}
+                  </button>
+                </div>
               </form>
             )}
           </div>
 
-          <hr className="reviews-divider" />
-
           {/* COMMENTS LIST */}
           <div className="reviews-list-section">
-            <h4 className="reviews-list-title">All User Reviews ({formatCount(reviewsCount)})</h4>
+            <div className="reviews-list-header">
+              <h4 className="reviews-list-title">User Reviews</h4>
+              <span className="reviews-list-pill">{formatCount(reviewsCount)}</span>
+            </div>
 
             {loading ? (
               <div className="reviews-loading">Loading reviews...</div>
             ) : reviews.length === 0 ? (
               <div className="reviews-empty">
-                <p>No comments yet. Be the first verified downloader to leave a review!</p>
+                <p>No reviews yet. Be the first verified downloader to leave feedback.</p>
               </div>
             ) : (
               <div className="reviews-cards-stack">
@@ -623,38 +623,39 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
 
                   return (
                     <div key={rev.id || rev._id || rev.userEmail} className={`review-comment-card ${isUserCard ? 'user-own-card' : ''} ${isElite ? 'elite-card' : isPro ? 'pro-card' : ''}`}>
-                      {isElite && (
-                        <div className="pinned-elite-ribbon">
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                            <StarIcon size={12} fill="currentColor" /> PINNED REVIEW
-                          </span>
-                        </div>
-                      )}
                       <div className="review-comment-header">
                         <VipAvatar
                           src={rev.userAvatar}
                           alt={rev.userName || 'User'}
                           plan={isElite ? 'elite' : isPro ? 'pro' : 'free'}
-                          size="md"
+                          size="sm"
                           fallbackSeed={rev.userEmail || 'user'}
                         />
                         <div className="review-user-info">
                           <div className="review-user-name-row">
-                            <span className="review-user-name" title={rev.userName || rev.userEmail?.split('@')[0]}>
-                              {rev.userName || rev.userEmail?.split('@')[0]}
-                            </span>
-                            <div className="review-card-stars">
+                            <div className="review-user-identity">
+                              <span className="review-user-name" title={rev.userName || rev.userEmail?.split('@')[0]}>
+                                {rev.userName || rev.userEmail?.split('@')[0]}
+                              </span>
+                              {isElite && (
+                                <span className="pinned-elite-ribbon" title="Pinned VIP Elite Review">
+                                  <StarIcon size={9} fill="currentColor" />
+                                  <span>Pinned</span>
+                                </span>
+                              )}
+                            </div>
+                            <div className="review-card-stars" aria-label={`${rev.rating} out of 5 stars`}>
                               {[1, 2, 3, 4, 5].map((s) => {
                                 const isFilled = s <= rev.rating;
                                 return (
                                   <svg
                                     key={s}
-                                    width="12"
-                                    height="12"
+                                    width="11"
+                                    height="11"
                                     viewBox="0 0 24 24"
-                                    fill={isFilled ? "#ffd700" : "none"}
-                                    stroke={isFilled ? "#ffd700" : "rgba(255,255,255,0.2)"}
-                                    strokeWidth="1.5"
+                                    fill={isFilled ? '#fbbf24' : 'none'}
+                                    stroke={isFilled ? '#fbbf24' : 'rgba(255,255,255,0.2)'}
+                                    strokeWidth="1.6"
                                   >
                                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                   </svg>
@@ -664,20 +665,19 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
                           </div>
                           <div className="review-meta-subrow">
                             <span className="review-verified-tag">
-                              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                               </svg>
                               <span className="verified-text-full">Verified Downloader</span>
                               <span className="verified-text-short">Verified</span>
                             </span>
-                            <span className="review-dot-sep">•</span>
+                            <span className="review-dot-sep">&bull;</span>
                             <span className="review-timestamp">{formatDate(rev.createdAt)}</span>
                           </div>
                         </div>
                       </div>
                       <p className="review-comment-body">{rev.comment}</p>
 
-                      {/* REQUIREMENT 3: Only delete button for user's own review, no edit button */}
                       {isUserCard && (revTargetId || rev.userEmail) && (
                         <div className="review-card-actions">
                           <button
@@ -687,11 +687,11 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
                             onClick={() => handleDeleteReview(revTargetId)}
                             title="Delete this review to submit a new one"
                           >
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <polyline points="3 6 5 6 21 6"></polyline>
                               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                             </svg>
-                            <span>{deletingId ? 'Deleting...' : 'Delete Review'}</span>
+                            <span>{deletingId ? 'Deleting...' : 'Delete'}</span>
                           </button>
                         </div>
                       )}

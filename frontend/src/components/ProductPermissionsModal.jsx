@@ -3,6 +3,79 @@ import { createPortal } from 'react-dom';
 import { CloseIcon, CheckIcon } from './Icons';
 import './ProductPermissionsModal.css';
 
+const SOURCE_NOTE_BY_TYPE = {
+  apk: 'Extracted directly from binary AndroidManifest.xml',
+  exe: 'Extracted from Windows PE / UAC execution manifest',
+  safetensors: 'Verified from SafeTensors JSON header metadata',
+  gguf: 'Verified from GGUF container header metadata',
+  onnx: 'Verified from ONNX protobuf graph descriptor',
+  ai_pickle: 'Inspected from PyTorch binary serialization metadata',
+  extension: 'Extracted from extension package manifest',
+  library: 'Inspected from software library package metadata',
+  default: 'Inspected from release package metadata',
+};
+
+const PLATFORM_FALLBACK_BY_TYPE = {
+  apk: 'Android OS',
+  exe: 'Windows x64 / x86',
+  safetensors: 'AI Model Weights',
+  gguf: 'AI Model (llama.cpp)',
+  onnx: 'Open Neural Network Exchange',
+  ai_pickle: 'PyTorch Model (.pt / .bin)',
+  extension: 'IDE / Browser Extension',
+  library: 'Software Library',
+  default: 'Release Package',
+};
+
+const EXT_TO_TYPE = [
+  [/\.apk$/i, 'apk'],
+  [/\.(exe|msi)$/i, 'exe'],
+  [/\.(safetensors|hugg)$/i, 'safetensors'],
+  [/\.gguf$/i, 'gguf'],
+  [/\.onnx$/i, 'onnx'],
+  [/\.(pt|pth|ckpt|bin)$/i, 'ai_pickle'],
+  [/\.(vsix|crx|xpi)$/i, 'extension'],
+  [/\.(whl|jar)$/i, 'library'],
+];
+
+const resolveReleaseKind = (product) => {
+  const sec = product?.securityDetails || {};
+  const explicitType = String(sec.fileType || '').toLowerCase().trim();
+  if (explicitType && SOURCE_NOTE_BY_TYPE[explicitType]) {
+    return explicitType;
+  }
+
+  const candidateName = String(sec.fileName || product?.downloadUrl || '')
+    .split('?')[0]
+    .toLowerCase()
+    .trim();
+  for (const [regex, kind] of EXT_TO_TYPE) {
+    if (regex.test(candidateName)) return kind;
+  }
+
+  const rawPerm = String(sec.permissions?.[0]?.raw || '').toLowerCase();
+  if (rawPerm.startsWith('win32.')) return 'exe';
+  if (rawPerm.includes('android.permission.')) return 'apk';
+  if (rawPerm.startsWith('ai.safetensors')) return 'safetensors';
+  if (rawPerm.startsWith('ai.gguf')) return 'gguf';
+  if (rawPerm.startsWith('ai.onnx')) return 'onnx';
+  if (rawPerm.startsWith('ai.pickle')) return 'ai_pickle';
+  if (rawPerm.startsWith('ext.')) return 'extension';
+  if (rawPerm.startsWith('pkg.')) return 'library';
+
+  const platform = String(sec.platform || '').toLowerCase();
+  if (platform.includes('windows')) return 'exe';
+  if (platform.includes('android')) return 'apk';
+  if (platform.includes('safetensors') || platform.includes('ai model weights')) return 'safetensors';
+  if (platform.includes('gguf') || platform.includes('llama.cpp')) return 'gguf';
+  if (platform.includes('onnx')) return 'onnx';
+  if (platform.includes('pytorch')) return 'ai_pickle';
+  if (platform.includes('extension')) return 'extension';
+  if (platform.includes('library')) return 'library';
+
+  return 'default';
+};
+
 const ProductPermissionsModal = ({ product, isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -29,6 +102,9 @@ const ProductPermissionsModal = ({ product, isOpen, onClose }) => {
   if (!isOpen || !product) return null;
 
   const permissions = product.securityDetails?.permissions || [];
+  const releaseKind = resolveReleaseKind(product);
+  const platformLabel = product.securityDetails?.platform || PLATFORM_FALLBACK_BY_TYPE[releaseKind];
+  const sourceNote = SOURCE_NOTE_BY_TYPE[releaseKind];
 
   const filteredPermissions = permissions.filter((perm) => {
     if (!searchQuery.trim()) return true;
@@ -59,7 +135,7 @@ const ProductPermissionsModal = ({ product, isOpen, onClose }) => {
               <h2 className="perms-modal-title">Declared App Permissions</h2>
             </div>
             <p className="perms-modal-subtitle">
-              {product.title} {product.version ? `(v${product.version})` : ''} &bull; {product.securityDetails?.platform || 'Android OS'}
+              {product.title} {product.version ? `(v${product.version})` : ''} &bull; {platformLabel}
             </p>
           </div>
 
@@ -133,7 +209,7 @@ const ProductPermissionsModal = ({ product, isOpen, onClose }) => {
         <div className="perms-modal-footer">
           <div className="perms-modal-footer-note">
             <CheckIcon size={13} />
-            <span>Extracted directly from binary AndroidManifest.xml</span>
+            <span>{sourceNote}</span>
           </div>
 
           <button
