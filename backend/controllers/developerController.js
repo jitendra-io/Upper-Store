@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 const { getJwtSecret } = require('../config/jwtConfig');
 const { uploadFileToCloudOrLocal } = require('../services/imagekitService');
 const { invalidateSearchCache } = require('../services/searchService');
+const { generateProfileOgPng } = require('../services/ogImageService');
 
 const isOfficialAuthorized = (req) => {
   if (!req.user) return false;
@@ -801,6 +802,106 @@ const toggleDeveloperSuspension = async (req, res) => {
   }
 };
 
+const OFFICIAL_USERNAMES = ['upperstore', 'upper-store', 'upper_store', 'upper-admin', 'admin'];
+
+const normalizeCleanUsername = (rawUsername) => {
+  const trimmed = String(rawUsername || '').trim();
+  if (!trimmed) return '';
+  return trimmed.replace(/^@/, '').trim().toLowerCase();
+};
+
+const isValidPublicUsername = (cleanUsername) => (
+  cleanUsername.length >= 2 &&
+  cleanUsername.length <= 50 &&
+  /^[a-z0-9_.-]+$/.test(cleanUsername)
+);
+
+const sanitizePublicBio = (rawBio) => {
+  const raw = String(rawBio || '').trim();
+  const isLegacy =
+    raw === 'Verified Upper Store Creator. Building high-performance software and developer tools.' ||
+    raw === 'Upper Store Community Member.' ||
+    raw === 'Verified Upper Store creator crafting high-performance tools and applications.' ||
+    raw === 'Upper Store Community Member exploring verified developer releases and utilities.' ||
+    raw === 'No bio';
+  return !raw || isLegacy ? 'None' : raw;
+};
+
+const findAccountByUsername = async (cleanUsername) => {
+  let devDoc = null;
+  let devData = null;
+  let userDoc = null;
+  let userData = null;
+
+  const devSnap = await db.collection('developers').where('username', '==', cleanUsername).limit(1).get();
+  if (!devSnap.empty) {
+    devDoc = devSnap.docs[0];
+    devData = devDoc.data();
+    if (devData.userId) {
+      const uDoc = await db.collection('users').doc(devData.userId).get();
+      if (uDoc.exists) {
+        userDoc = uDoc;
+        userData = uDoc.data();
+      }
+    }
+    if (!userData && devData.email) {
+      const uSnap = await db.collection('users').where('email', '==', devData.email.toLowerCase()).limit(1).get();
+      if (!uSnap.empty) {
+        userDoc = uSnap.docs[0];
+        userData = uSnap.docs[0].data();
+      }
+    }
+  } else {
+    const userSnap = await db.collection('users').where('username', '==', cleanUsername).limit(1).get();
+    if (!userSnap.empty) {
+      userDoc = userSnap.docs[0];
+      userData = userDoc.data();
+    } else {
+      const emailSnap = await db.collection('users')
+        .where('email', '>=', cleanUsername + '@')
+        .where('email', '<=', cleanUsername + '@\uf8ff')
+        .limit(1)
+        .get();
+      if (!emailSnap.empty) {
+        userDoc = emailSnap.docs[0];
+        userData = userDoc.data();
+      }
+    }
+
+    if (userDoc && userData) {
+      let dSnap = await db.collection('developers').where('userId', '==', userDoc.id).limit(1).get();
+      if (dSnap.empty && userData.email) {
+        dSnap = await db.collection('developers').where('email', '==', userData.email.toLowerCase()).limit(1).get();
+      }
+
+      if (!dSnap.empty) {
+        devDoc = dSnap.docs[0];
+        devData = dSnap.docs[0].data();
+      }
+    }
+  }
+
+  return { devDoc, devData, userDoc, userData };
+};
+
+const resolveActiveVipPlan = ({ userData, devData }) => {
+  const membership = userData?.membership || null;
+  const validUntil = membership?.validUntil || null;
+  const isExpiredByDate = Boolean(validUntil && new Date(validUntil) < new Date());
+  const isCancelled = Boolean(
+    membership?.isCancelled ||
+    (userData?.vipCancelledAt && (!userData?.lastSubscribedAt || new Date(userData.vipCancelledAt) >= new Date(userData.lastSubscribedAt)) && membership?.plan === 'free')
+  );
+
+  if (membership && (membership.plan === 'pro' || membership.plan === 'elite') && !isExpiredByDate && !isCancelled) {
+    return { isVipActive: true, subscriptionEnded: false, currentVipPlan: membership.plan, source: 'membership', membership };
+  }
+  if (devData && (devData.vipPlan === 'pro' || devData.vipPlan === 'elite') && !devData.subscriptionEnded && !devData.cancelledAt) {
+    return { isVipActive: true, subscriptionEnded: false, currentVipPlan: devData.vipPlan, source: 'developer', membership };
+  }
+  return { isVipActive: false, subscriptionEnded: true, currentVipPlan: 'free', source: 'free', membership };
+};
+
 // @desc    Get public developer profile and all their published products
 // @route   GET /api/developers/profile/:username
 // @access  Public
@@ -811,13 +912,13 @@ const getPublicDeveloperProfile = async (req, res) => {
       return res.status(400).json({ message: 'Developer username is required.' });
     }
 
-    const cleanUsername = rawUsername.replace(/^@/, '').trim().toLowerCase();
-    if (cleanUsername.length < 2 || cleanUsername.length > 50 || !/^[a-z0-9_.-]+$/.test(cleanUsername)) {
+    const cleanUsername = normalizeCleanUsername(rawUsername);
+    if (!isValidPublicUsername(cleanUsername)) {
       return res.status(400).json({ message: 'Invalid developer username format. Must be alphanumeric with underscores or dots.' });
     }
 
     // Special Case: Official Upper Store Catalog Creator
-    if (['upperstore', 'upper-store', 'upper_store', 'upper-admin', 'admin'].includes(cleanUsername)) {
+    if (OFFICIAL_USERNAMES.includes(cleanUsername)) {
       const prodSnap = await db.collection('products').get();
       const officialProducts = prodSnap.docs
         .map((doc) => {
@@ -923,61 +1024,7 @@ const getPublicDeveloperProfile = async (req, res) => {
     }
 
     // 1. Locate developer in 'developers' or 'users' collection
-    let devDoc = null;
-    let devData = null;
-    let userDoc = null;
-    let userData = null;
-
-    // Check 'developers' collection by username
-    const devSnap = await db.collection('developers').where('username', '==', cleanUsername).limit(1).get();
-    if (!devSnap.empty) {
-      devDoc = devSnap.docs[0];
-      devData = devDoc.data();
-      if (devData.userId) {
-        const uDoc = await db.collection('users').doc(devData.userId).get();
-        if (uDoc.exists) {
-          userDoc = uDoc;
-          userData = uDoc.data();
-        }
-      }
-      if (!userData && devData.email) {
-        const uSnap = await db.collection('users').where('email', '==', devData.email.toLowerCase()).limit(1).get();
-        if (!uSnap.empty) {
-          userDoc = uSnap.docs[0];
-          userData = uSnap.docs[0].data();
-        }
-      }
-    } else {
-      // Check in 'users' collection by username
-      const userSnap = await db.collection('users').where('username', '==', cleanUsername).limit(1).get();
-      if (!userSnap.empty) {
-        userDoc = userSnap.docs[0];
-        userData = userDoc.data();
-      } else {
-        // Fallback: check if username matches email handle prefix (e.g. handle before '@')
-        const emailSnap = await db.collection('users')
-          .where('email', '>=', cleanUsername + '@')
-          .where('email', '<=', cleanUsername + '@\uf8ff')
-          .limit(1)
-          .get();
-        if (!emailSnap.empty) {
-          userDoc = emailSnap.docs[0];
-          userData = userDoc.data();
-        }
-      }
-
-      if (userDoc && userData) {
-        let dSnap = await db.collection('developers').where('userId', '==', userDoc.id).limit(1).get();
-        if (dSnap.empty && userData.email) {
-          dSnap = await db.collection('developers').where('email', '==', userData.email.toLowerCase()).limit(1).get();
-        }
-
-        if (!dSnap.empty) {
-          devDoc = dSnap.docs[0];
-          devData = dSnap.docs[0].data();
-        }
-      }
-    }
+    let { devDoc, devData, userDoc, userData } = await findAccountByUsername(cleanUsername);
 
     // 2. Query published products (if any)
     let matchedProducts = [];
@@ -1022,24 +1069,16 @@ const getPublicDeveloperProfile = async (req, res) => {
 
     // 3. Determine Developer Status & Subscription Expiration
     const isDeveloper = Boolean(devDoc || (userData && userData.isDeveloper) || matchedProducts.length > 0);
-    const membership = userData?.membership || null;
-    const validUntil = membership?.validUntil || null;
-    const isExpiredByDate = Boolean(validUntil && new Date(validUntil) < new Date());
-    const isCancelled = Boolean(
-      membership?.isCancelled ||
-      (userData?.vipCancelledAt && (!userData?.lastSubscribedAt || new Date(userData.vipCancelledAt) >= new Date(userData.lastSubscribedAt)) && membership?.plan === 'free')
-    );
-
-    let isVipActive = false;
-    let subscriptionEnded = false;
-    let currentVipPlan = 'free';
+    const {
+      isVipActive,
+      subscriptionEnded,
+      currentVipPlan,
+      source: vipSource,
+      membership,
+    } = resolveActiveVipPlan({ userData, devData });
 
     // A creator only gets premium rings and tags if their VIP subscription is valid, active, non-expired, and non-cancelled
-    if (membership && (membership.plan === 'pro' || membership.plan === 'elite') && !isExpiredByDate && !isCancelled) {
-      isVipActive = true;
-      subscriptionEnded = false;
-      currentVipPlan = membership.plan;
-
+    if (vipSource === 'membership') {
       // Auto-heal developer doc if it had stale vipPlan: 'free' or subscriptionEnded: true
       if (devDoc && (devData?.vipPlan !== currentVipPlan || !devData?.isVipActive || devData?.subscriptionEnded || devData?.cancelledAt)) {
         devDoc.ref.update({
@@ -1050,17 +1089,7 @@ const getPublicDeveloperProfile = async (req, res) => {
           updatedAt: new Date().toISOString(),
         }).catch(() => {});
       }
-    } else if (devData && (devData.vipPlan === 'pro' || devData.vipPlan === 'elite') && !devData.subscriptionEnded && !devData.cancelledAt) {
-      // Developer record itself is marked active VIP
-      isVipActive = true;
-      subscriptionEnded = false;
-      currentVipPlan = devData.vipPlan;
-    } else {
-      // Free tier, expired, cancelled, or deleted
-      subscriptionEnded = true;
-      isVipActive = false;
-      currentVipPlan = 'free';
-
+    } else if (vipSource === 'free') {
       if (devDoc && devData?.vipPlan && devData.vipPlan !== 'free') {
         devDoc.ref.update({
           vipPlan: 'free',
@@ -1197,16 +1226,7 @@ const getPublicDeveloperProfile = async (req, res) => {
       userId: devData?.userId || userDoc?.id || null,
       username: devData?.username || userData?.username || cleanUsername,
       displayName: devData?.displayName || userData?.displayName || userData?.username || cleanUsername,
-      bio: (() => {
-        const raw = (devData?.bio && devData.bio.trim()) || (userData?.bio && userData.bio.trim()) || '';
-        const isLegacy =
-          raw === 'Verified Upper Store Creator. Building high-performance software and developer tools.' ||
-          raw === 'Upper Store Community Member.' ||
-          raw === 'Verified Upper Store creator crafting high-performance tools and applications.' ||
-          raw === 'Upper Store Community Member exploring verified developer releases and utilities.' ||
-          raw === 'No bio';
-        return !raw || isLegacy ? 'None' : raw;
-      })(),
+      bio: sanitizePublicBio((devData?.bio && devData.bio.trim()) || (userData?.bio && userData.bio.trim()) || ''),
       avatar: devData?.avatar || userData?.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanUsername)}`,
       vipPlan: currentVipPlan, // Determines the avatar ring! 'elite', 'pro', or 'free'
       previousVipPlan: membership?.plan || devData?.vipPlan || null,
@@ -2481,6 +2501,120 @@ const removeDeveloperFollower = async (req, res) => {
   }
 };
 
+// @desc    Generate 1200x630 Open Graph PNG preview card for a developer or user profile (avatar + VIP ring)
+// @route   GET /api/developers/og-image/:username
+// @access  Public
+const getDeveloperOgImage = async (req, res) => {
+  try {
+    const cleanUsername = normalizeCleanUsername(req.params.username);
+    if (!isValidPublicUsername(cleanUsername)) {
+      return res.status(400).json({ message: 'Invalid username format.' });
+    }
+
+    let profileInput = null;
+
+    if (OFFICIAL_USERNAMES.includes(cleanUsername)) {
+      const [officialDoc, officialProdSnap] = await Promise.all([
+        db.collection('system_settings').doc('official_profile').get(),
+        db.collection('products').where('isStoreOfficial', '==', true).count().get().catch(() => null),
+      ]);
+      const officialData = officialDoc.exists ? officialDoc.data() : {};
+      const productsCount = officialProdSnap ? (officialProdSnap.data().count || 0) : 0;
+      const officialBio = officialData.bio && officialData.bio.trim()
+        ? officialData.bio.trim()
+        : 'Official digital products, verified tools, and curated releases on Upper Store.';
+
+      profileInput = {
+        displayName: officialData.displayName || 'Upper Store Official',
+        username: 'upperstore',
+        bio: officialBio,
+        avatarUrl: officialData.avatar || '/logo.png',
+        vipPlan: 'official',
+        productsCount,
+        isDeveloper: true,
+      };
+    } else {
+      let { devDoc, devData, userDoc, userData } = await findAccountByUsername(cleanUsername);
+      const devUid = devData?.userId || userDoc?.id || '';
+      const resolvedUsername = (devData?.username || userData?.username || cleanUsername).toLowerCase();
+
+      let productsCount = 0;
+      let sampleProduct = null;
+
+      try {
+        const countSnap = devUid
+          ? await db.collection('products').where('developerId', '==', devUid).count().get()
+          : await db.collection('products').where('developerUsername', '==', cleanUsername).count().get();
+        productsCount = countSnap.data().count || 0;
+
+        if (!productsCount && devUid) {
+          const unameCountSnap = await db.collection('products').where('developerUsername', '==', resolvedUsername).count().get();
+          productsCount = unameCountSnap.data().count || 0;
+        }
+      } catch (_) {}
+
+      if (!devData && !userData) {
+        try {
+          const fallbackProdSnap = await db.collection('products')
+            .where('developerUsername', '==', cleanUsername)
+            .limit(1)
+            .get();
+          if (!fallbackProdSnap.empty) {
+            sampleProduct = fallbackProdSnap.docs[0].data();
+            productsCount = Math.max(productsCount, 1);
+          }
+        } catch (_) {}
+      }
+
+      if (!devData && !userData && !sampleProduct) {
+        return res.status(404).json({ message: `User @${cleanUsername} was not found.` });
+      }
+
+      const isDeveloper = Boolean(devDoc || (userData && userData.isDeveloper) || productsCount > 0 || sampleProduct);
+      const { currentVipPlan } = resolveActiveVipPlan({ userData, devData });
+
+      const effectivePlan = sampleProduct && !devData && !userData
+        ? (sampleProduct.developerTier || 'pro')
+        : currentVipPlan;
+
+      const rawBio = sanitizePublicBio((devData?.bio && devData.bio.trim()) || (userData?.bio && userData.bio.trim()) || '');
+      const displayName =
+        devData?.displayName ||
+        userData?.displayName ||
+        sampleProduct?.developerName ||
+        userData?.username ||
+        cleanUsername;
+
+      const avatarUrl =
+        devData?.avatar ||
+        userData?.photoURL ||
+        sampleProduct?.developerAvatar ||
+        '';
+
+      profileInput = {
+        displayName,
+        username: devData?.username || userData?.username || cleanUsername,
+        bio: rawBio === 'None' ? '' : rawBio,
+        avatarUrl,
+        vipPlan: effectivePlan,
+        productsCount,
+        isDeveloper,
+      };
+    }
+
+    const pngBuffer = await generateProfileOgPng(profileInput);
+
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600, stale-while-revalidate=1800');
+    res.setHeader('Cloudflare-CDN-Cache-Control', 'max-age=600, stale-while-revalidate=1800');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.send(pngBuffer);
+  } catch (error) {
+    console.error('Error generating developer OG image:', error);
+    return res.status(500).json({ message: 'Failed to generate profile preview image.' });
+  }
+};
+
 module.exports = {
   getMyDeveloperProfile,
   registerDeveloperKyc,
@@ -2488,6 +2622,7 @@ module.exports = {
   getAllDevelopers,
   toggleDeveloperSuspension,
   getPublicDeveloperProfile,
+  getDeveloperOgImage,
   updateDeveloperBio,
   getOfficialProfile,
   updateOfficialProfile,

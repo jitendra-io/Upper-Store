@@ -419,6 +419,45 @@ const DeveloperProfile = () => {
   // Resolved cover banner URL (No demo background image)
   const coverBannerUrl = developer ? (developer.coverImage || developer.banner || '') : '';
 
+  // Keep client-side page title and Open Graph tags synced for browser bookmarks/shares
+  useEffect(() => {
+    if (!developer) return;
+    const prevTitle = document.title;
+    const handle = developer.username || cleanUsername || 'user';
+    const dName = developer.displayName || handle;
+    const nextTitle = `${dName} (@${handle}) | Upper Store`;
+    document.title = nextTitle;
+
+    const setMeta = (attr, key, val) => {
+      if (!val) return;
+      let el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (!el) {
+        el = document.createElement('meta');
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.setAttribute('content', val);
+    };
+
+    const desc = developer.bio && developer.bio.trim() && developer.bio !== 'None'
+      ? developer.bio.trim().slice(0, 160)
+      : `Explore ${dName} (@${handle}) on Upper Store.`;
+    const ogImg = `${window.location.origin}/api/og-profile?u=${encodeURIComponent(handle)}&v=${encodeURIComponent(avatarRingPlan)}`;
+
+    setMeta('property', 'og:title', nextTitle);
+    setMeta('property', 'og:description', desc);
+    setMeta('property', 'og:image', ogImg);
+    setMeta('property', 'og:url', window.location.href);
+    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:title', nextTitle);
+    setMeta('name', 'twitter:description', desc);
+    setMeta('name', 'twitter:image', ogImg);
+
+    return () => {
+      document.title = prevTitle;
+    };
+  }, [developer, cleanUsername, avatarRingPlan]);
+
   // Parse banner positioning, scale, and fit parameters (Strict fixed container)
   const bannerSettings = useMemo(() => {
     let posY = developer?.bannerPosY !== undefined ? Number(developer.bannerPosY) : 50;

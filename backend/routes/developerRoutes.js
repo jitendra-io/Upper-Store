@@ -12,6 +12,7 @@ const {
   getAllDevelopers,
   toggleDeveloperSuspension,
   getPublicDeveloperProfile,
+  getDeveloperOgImage,
   updateDeveloperBio,
   getOfficialProfile,
   updateOfficialProfile,
@@ -70,6 +71,7 @@ const handleCoverUpload = (req, res, next) => {
 
 // Public Developer Profile & Published Products (No Auth required)
 router.get('/profile/:username', getPublicDeveloperProfile);
+router.get('/og-image/:username', getDeveloperOgImage);
 
 // Real Followers & Following Lists (Public, Rate Limited)
 router.get('/:username/followers', followLimiter, getDeveloperFollowers);
