@@ -46,7 +46,7 @@ export const DeveloperDownloadsModal = ({
         <div className="dev-downloads-header">
           <div className="downloads-header-left">
             <div className="downloads-header-icon-box">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
                 <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -79,7 +79,7 @@ export const DeveloperDownloadsModal = ({
         <div className="downloads-summary-strip">
           <div className="downloads-summary-card">
             <span className="summary-card-lbl">Total Installs</span>
-            <span className="summary-card-val highlight-gold">
+            <span className="summary-card-val highlight-crimson">
               {formatDownloadCount(totalDownloads)}
             </span>
             <span className="summary-card-detail">
@@ -135,7 +135,7 @@ export const DeveloperDownloadsModal = ({
 
                     <div className="product-row-stats">
                       <div className="product-row-count-badge">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                           <polyline points="7 10 12 15 17 10"></polyline>
                           <line x1="12" y1="15" x2="12" y2="3"></line>

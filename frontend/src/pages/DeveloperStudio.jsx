@@ -1186,7 +1186,7 @@ export const DeveloperStudio = ({
               {!editingProductId && isProAtLimit && (
                 <div className="dev-limit-alert-card">
                   <div className="limit-alert-icon">
-                    <AlertTriangleIcon size={24} style={{ color: '#ffd700' }} />
+                    <AlertTriangleIcon size={24} style={{ color: '#ff4a4a' }} />
                   </div>
                   <div className="limit-alert-content">
                     <h4>Pro VIP Publishing Limit Reached (3 of 3 Products)</h4>
@@ -1207,7 +1207,7 @@ export const DeveloperStudio = ({
               {!devProfile && (
                 <div className="dev-kyc-gate-card">
                   <div className="gate-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                       <path d="m9 12 2 2 4-4"/>
                     </svg>
@@ -1777,7 +1777,7 @@ export const DeveloperStudio = ({
                           <span>{p.downloadCount || 0} Downloads</span>
                           <span>&bull;</span>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="#fbbf24" stroke="none">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="#e61919" stroke="none">
                               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                             </svg>
                             <span>{p.averageRating ? p.averageRating.toFixed(1) : '5.0'}</span>
@@ -1831,7 +1831,7 @@ export const DeveloperStudio = ({
               {!devProfile && (
                 <div className="dev-kyc-gate-card">
                   <div className="gate-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d4af37" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="m3 11 18-5v12L3 14v-3z"/>
                       <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
                     </svg>
@@ -2021,7 +2021,7 @@ export const DeveloperStudio = ({
                     </div>
                     <div>
                       <span style={{ color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block' }}>Public Username</span>
-                      <strong style={{ color: '#ffd700' }}>@{devProfile.username || user?.username}</strong>
+                      <strong style={{ color: '#ff4a4a' }}>@{devProfile.username || user?.username}</strong>
                     </div>
                     <div>
                       <span style={{ color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block' }}>Contact Phone</span>
@@ -2073,9 +2073,9 @@ export const DeveloperStudio = ({
                     </div>
                   )}
 
-                  <div className="dev-kyc-intro-card" style={{ background: 'rgba(212, 175, 55, 0.08)', border: '1px solid rgba(212, 175, 55, 0.25)', borderRadius: '16px', padding: '1.25rem', marginBottom: '1.25rem' }}>
+                  <div className="dev-kyc-intro-card" style={{ background: 'rgba(230, 25, 25, 0.08)', border: '1px solid rgba(255, 42, 42, 0.28)', borderRadius: '16px', padding: '1.25rem', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div className="intro-icon" style={{ background: 'rgba(212, 175, 55, 0.15)', color: '#ffd700', width: '38px', height: '38px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <div className="intro-icon" style={{ background: 'rgba(255, 42, 42, 0.14)', border: '1px solid rgba(255, 42, 42, 0.3)', color: '#ff4a4a', width: '38px', height: '38px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
                           <circle cx="9" cy="7" r="4" />
@@ -2084,7 +2084,7 @@ export const DeveloperStudio = ({
                         </svg>
                       </div>
                       <div>
-                        <h4 style={{ margin: 0, color: '#ffd700', fontSize: '1rem' }}>Developer Registration &amp; Consent</h4>
+                        <h4 style={{ margin: 0, color: '#ffffff', fontSize: '1rem' }}>Developer Registration &amp; Consent</h4>
                         <p style={{ margin: '0.2rem 0 0 0', color: '#cbd5e1', fontSize: '0.82rem', lineHeight: 1.45 }}>
                           To maintain transparent creator accountability across Upper Store, please provide your legal name, public developer name, phone number, and username. <strong>No identity documents, government numbers, or verification URLs are collected.</strong>
                         </p>
@@ -2253,7 +2253,7 @@ export const DeveloperStudio = ({
                               setKycFieldErrors((prev) => ({ ...prev, agreed: '' }));
                             }
                           }}
-                          style={{ marginTop: '3px', cursor: 'pointer', accentColor: '#ffd700' }}
+                          style={{ marginTop: '3px', cursor: 'pointer', accentColor: '#e61919' }}
                           required
                         />
                         <label htmlFor="dev-kyc-agree" style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5, cursor: 'pointer' }}>
@@ -2264,7 +2264,7 @@ export const DeveloperStudio = ({
                       <button
                         type="button"
                         onClick={() => setShowConsentNoticeModal(true)}
-                        style={{ background: 'rgba(212, 175, 55, 0.15)', border: '1px solid rgba(212, 175, 55, 0.4)', color: '#ffd700', borderRadius: '8px', padding: '0.45rem 0.85rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        style={{ background: 'rgba(230, 25, 25, 0.14)', border: '1px solid rgba(255, 42, 42, 0.45)', color: '#ff4a4a', borderRadius: '8px', padding: '0.45rem 0.85rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
                       >
                         Read Consent Notice
                       </button>
@@ -2298,53 +2298,72 @@ export const DeveloperStudio = ({
               )}
 
               {/* STATUTORY CONSENT NOTICE MODAL POPUP */}
-              {showConsentNoticeModal && (
-                <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(6px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-                  <div style={{ background: '#18181b', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '16px', maxWidth: '580px', width: '100%', padding: '1.75rem', maxHeight: '90vh', overflowY: 'auto', color: '#e2e8f0', boxShadow: '0 20px 40px rgba(0,0,0,0.6)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.75rem', marginBottom: '1rem' }}>
-                      <h3 style={{ margin: 0, color: '#ffd700', fontSize: '1.1rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                          <polyline points="14 2 14 8 20 8" />
-                        </svg>
-                        Developer Consent Notice
-                      </h3>
+              {showConsentNoticeModal && createPortal(
+                <div
+                  className="dev-consent-modal-overlay"
+                  onClick={(e) => {
+                    if (e.target === e.currentTarget) setShowConsentNoticeModal(false);
+                  }}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="dev-consent-modal-title"
+                >
+                  <div className="dev-consent-modal-card">
+                    <div className="dev-consent-modal-header">
+                      <div className="dev-consent-title-wrap">
+                        <div className="dev-consent-icon-box">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                          </svg>
+                        </div>
+                        <h3 id="dev-consent-modal-title" className="dev-consent-modal-title">
+                          Developer Consent Notice
+                        </h3>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setShowConsentNoticeModal(false)}
-                        style={{ background: 'none', border: 'none', color: '#94a3b8', fontSize: '1.25rem', cursor: 'pointer', padding: '0 4px' }}
-                      ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+                        className="dev-consent-close-btn"
+                        aria-label="Close Consent Notice"
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                      </button>
                     </div>
 
-                    <div style={{ fontSize: '0.85rem', lineHeight: 1.6, color: '#cbd5e1', spaceY: '0.75rem' }}>
-                      <p style={{ margin: '0 0 0.6rem 0' }}>
+                    <div className="dev-consent-modal-body">
+                      <p>
                         <strong>1. Personal Data Collected:</strong> Full Legal Name, Public Developer Name, Mobile Phone Number, Developer Username, and Account Email.
                       </p>
-                      <p style={{ margin: '0 0 0.6rem 0' }}>
+                      <p>
                         <strong>2. Zero Identity Document Policy:</strong> Upper Store does not collect, demand, or store government identity cards, Aadhaar numbers, or verification documents.
                       </p>
-                      <p style={{ margin: '0 0 0.6rem 0' }}>
+                      <p>
                         <strong>3. Purpose of Processing:</strong> Your details are processed strictly to associate uploaded software releases with an authentic creator, provide public attribution on product pages, and ensure platform security against deceptive binaries.
                       </p>
-                      <p style={{ margin: '0 0 0.6rem 0' }}>
+                      <p>
                         <strong>4. Right to Withdraw Consent:</strong> You have the right to withdraw your consent at any time. When you click the &quot;Withdraw Consent&quot; button in your Developer Studio, your developer profile and associated data will be immediately removed.
                       </p>
-                      <p style={{ margin: '0 0 0.6rem 0' }}>
+                      <p style={{ marginBottom: 0 }}>
                         <strong>5. Grievance Redressal:</strong> Grievance Officer: Upper Store Compliance Team (upper.official.in@gmail.com).
                       </p>
                     </div>
 
-                    <div style={{ marginTop: '1.25rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'flex-end' }}>
+                    <div className="dev-consent-modal-footer">
                       <button
                         type="button"
                         onClick={() => setShowConsentNoticeModal(false)}
-                        style={{ background: '#ffd700', color: '#111827', border: 'none', borderRadius: '8px', padding: '0.5rem 1.25rem', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer' }}
+                        className="dev-primary-btn"
                       >
                         I Understand &amp; Close
                       </button>
                     </div>
                   </div>
-                </div>
+                </div>,
+                document.body
               )}
             </div>
           )}

@@ -456,7 +456,7 @@
 }
 
 .req-star {
-  color: #f59e0b;
+  color: #ff4a4a;
   font-weight: bold;
 }
 
@@ -571,7 +571,7 @@
 .brand-dev-handle {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: #ff4a4a;
   letter-spacing: 0.5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -997,14 +997,14 @@
 .dev-primary-btn {
   background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
   border: none;
-  color: #090a0f;
+  color: #ffffff;
   font-size: 0.84rem;
   font-weight: 800;
   padding: 0.6rem 1.25rem;
   border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(230, 25, 25, 0.18), 0 4px 10px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 10px rgba(230, 25, 25, 0.24), 0 4px 10px rgba(0, 0, 0, 0.35);
   font-family: inherit;
   display: inline-flex;
   align-items: center;
@@ -1013,8 +1013,8 @@
 
 .dev-primary-btn:hover:not(:disabled) {
   transform: translateY(-1.5px);
-  box-shadow: 0 4px 12px rgba(230, 25, 25, 0.25), 0 6px 14px rgba(0, 0, 0, 0.45);
-  background: linear-gradient(135deg, #ffe033 0%, #e6b800 100%);
+  box-shadow: 0 4px 16px rgba(230, 25, 25, 0.38), 0 6px 14px rgba(0, 0, 0, 0.45);
+  background: linear-gradient(135deg, #ff3b3b 0%, #c81414 100%);
 }
 
 .dev-primary-btn:disabled {
@@ -1304,10 +1304,139 @@
 
 .dev-username-prefix {
   padding: 0.7rem 0.25rem 0.7rem 0.9rem;
-  color: #fbbf24;
+  color: #ff4a4a;
   font-weight: 800;
   font-size: 0.95rem;
   user-select: none;
+}
+
+/* Developer Consent Notice Modal (Obsidian & Crimson Theme) */
+.dev-consent-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000000;
+  background: rgba(4, 5, 8, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  animation: devModalFadeIn 0.2s ease-out;
+}
+
+.dev-consent-modal-card {
+  background: linear-gradient(145deg, #10121a 0%, #090a0f 100%);
+  border: 1px solid rgba(255, 42, 42, 0.28);
+  border-radius: 20px;
+  max-width: 580px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e2e8f0;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92), 0 0 35px rgba(230, 25, 25, 0.14);
+  animation: devModalScaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dev-consent-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.4rem;
+  background: rgba(16, 18, 25, 0.75);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dev-consent-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dev-consent-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 42, 42, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dev-consent-modal-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.dev-consent-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.dev-consent-close-btn:hover {
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #ff4a4a;
+}
+
+.dev-consent-modal-body {
+  padding: 1.35rem 1.4rem;
+  overflow-y: auto;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #cbd5e1;
+}
+
+.dev-consent-modal-body p {
+  margin: 0 0 0.75rem 0;
+}
+
+.dev-consent-modal-body strong {
+  color: #ffffff;
+}
+
+.dev-consent-modal-footer {
+  padding: 1rem 1.4rem;
+  background: rgba(12, 13, 18, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+  .dev-consent-modal-card {
+    max-height: 92vh;
+    border-radius: 16px;
+  }
+
+  .dev-consent-modal-header,
+  .dev-consent-modal-body,
+  .dev-consent-modal-footer {
+    padding: 1rem 1.1rem;
+  }
+
+  .dev-consent-modal-footer .dev-primary-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .dev-username-wrap input {
@@ -1481,7 +1610,7 @@
 .allowance-badge {
   background: rgba(230, 25, 25, 0.15);
   border: 1px solid rgba(230, 25, 25, 0.4);
-  color: #fbbf24;
+  color: #ff4a4a;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.5px;

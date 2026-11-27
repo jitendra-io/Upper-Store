@@ -1,5 +1,5 @@
 /* ==========================================================================
-   EDIT PROFILE MODAL (OBSIDIAN & ANTIQUE GOLD LUXURY THEME)
+   EDIT PROFILE MODAL (OBSIDIAN & CRIMSON THEME)
    Zero emojis • Pure SVG icons • Full Mobile Ergonomics
    ========================================================================== */
 
@@ -140,8 +140,8 @@
 }
 
 .edit-profile-tab.active {
-  color: #fbbf24;
-  border-bottom-color: #fbbf24;
+  color: #ff4a4a;
+  border-bottom-color: #ff2a2a;
 }
 
 /* BODY */
@@ -232,7 +232,7 @@
 .edit-handle-prefix {
   position: absolute;
   left: 0.95rem;
-  color: #fbbf24;
+  color: #ff4a4a;
   font-weight: 700;
   font-family: ui-monospace, monospace;
   pointer-events: none;
@@ -242,7 +242,7 @@
   padding-left: 2rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 600;
-  color: #fbbf24;
+  color: #ffffff;
 }
 
 .edit-form-hint {
@@ -283,15 +283,15 @@
 }
 
 .edit-btn.primary {
-  background: linear-gradient(135deg, #fbbf24 0%, #e61919 100%);
-  color: #0b0c10;
-  box-shadow: 0 2px 8px rgba(230, 25, 25, 0.18);
+  background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(230, 25, 25, 0.25);
 }
 
 .edit-btn.primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(230, 25, 25, 0.25);
-  color: #000000;
+  box-shadow: 0 4px 16px rgba(230, 25, 25, 0.4);
+  color: #ffffff;
 }
 
 .edit-btn.secondary {
@@ -529,7 +529,7 @@
   gap: 0.5rem;
   padding: 1.5rem 1.25rem;
   background: rgba(12, 14, 20, 0.6);
-  border: 2px dashed rgba(251, 191, 36, 0.3);
+  border: 2px dashed rgba(255, 42, 42, 0.35);
   border-radius: 12px;
   cursor: pointer;
   text-align: center;
@@ -540,9 +540,9 @@
 
 .edit-cover-dropzone:hover,
 .edit-cover-dropzone.drag-over {
-  border-color: #fbbf24;
-  background: rgba(251, 191, 36, 0.05);
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.12);
+  border-color: #ff2a2a;
+  background: rgba(230, 25, 25, 0.06);
+  box-shadow: 0 0 20px rgba(230, 25, 25, 0.15);
   transform: translateY(-1px);
 }
 
@@ -550,12 +550,12 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(230, 25, 25, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fbbf24;
+  color: #ff4a4a;
   transition: transform 0.25s ease;
 }
 
@@ -597,15 +597,15 @@
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   background: rgba(12, 14, 20, 0.85);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  border: 1px solid rgba(255, 42, 42, 0.35);
   border-radius: 12px;
 }
 
 .edit-spinner-ring {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(251, 191, 36, 0.2);
-  border-top-color: #fbbf24;
+  border: 3px solid rgba(255, 42, 42, 0.2);
+  border-top-color: #ff2a2a;
   border-radius: 50%;
   animation: editSpin 0.8s linear infinite;
   flex-shrink: 0;
@@ -622,7 +622,7 @@
 }
 
 .edit-uploading-title {
-  color: #fbbf24;
+  color: #ff4a4a;
   font-size: 0.88rem;
   font-weight: 700;
 }
@@ -766,14 +766,14 @@
 
 .edit-cover-action-btn.replace {
   background: rgba(15, 17, 23, 0.88);
-  border: 1px solid rgba(251, 191, 36, 0.45);
-  color: #fbbf24;
+  border: 1px solid rgba(255, 42, 42, 0.45);
+  color: #ff4a4a;
 }
 
 .edit-cover-action-btn.replace:hover {
-  background: #fbbf24;
-  color: #090a0f;
-  border-color: #fbbf24;
+  background: #e61919;
+  color: #ffffff;
+  border-color: #ff2a2a;
   transform: translateY(-1px);
 }
 
@@ -841,12 +841,12 @@
 }
 
 .edit-adjust-val-badge {
-  color: #fbbf24;
+  color: #ff4a4a;
   font-family: ui-monospace, monospace;
   font-weight: 700;
   font-size: 0.72rem;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(230, 25, 25, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.28);
   padding: 1px 6px;
   border-radius: 4px;
 }
@@ -1036,9 +1036,9 @@
   gap: 0.35rem;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #ff4a4a;
+  background: rgba(230, 25, 25, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.3);
   padding: 0.15rem 0.5rem;
   border-radius: 9999px;
   text-transform: uppercase;

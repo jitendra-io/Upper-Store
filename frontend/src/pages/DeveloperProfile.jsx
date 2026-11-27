@@ -803,10 +803,10 @@ const DeveloperProfile = () => {
             {/* 3. Rating */}
             <div className="stat-segment">
               <div className="stat-val-inline">
-                <span className="stat-segment-val highlight-amber">
+                <span className="stat-segment-val highlight-crimson">
                   {stats.averageRating && Number(stats.averageRating) > 0 ? Number(stats.averageRating).toFixed(1) : (products.length > 0 && stats.totalReviews === 0 ? '5.0' : '0.0')}
                 </span>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" strokeWidth="1" aria-hidden="true">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="#e61919" stroke="#e61919" strokeWidth="1" aria-hidden="true">
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                 </svg>
               </div>

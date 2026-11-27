@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DEVELOPER DOWNLOADS TELEMETRY MODAL (OBSIDIAN & MOLTEN GOLD)
+   DEVELOPER DOWNLOADS TELEMETRY MODAL (OBSIDIAN & CRIMSON THEME)
    Responsive, Zero Emojis, Complete Background Scroll Freeze
    ========================================================================== */
 
@@ -7,9 +7,9 @@
   position: fixed;
   inset: 0;
   z-index: 20000000;
-  background: rgba(4, 4, 6, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(4, 5, 8, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -27,15 +27,15 @@
 
 .dev-downloads-modal-card {
   position: relative;
-  background: linear-gradient(145deg, #121217 0%, #0b0b0e 100%);
-  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: linear-gradient(145deg, #10121a 0%, #090a0f 100%);
+  border: 1px solid rgba(255, 42, 42, 0.25);
   border-radius: 20px;
   width: 100%;
   max-width: 620px;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 30px rgba(251, 191, 36, 0.12);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.92), 0 0 35px rgba(230, 25, 25, 0.12);
   color: #ffffff;
   overflow: hidden;
   animation: devModalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -59,7 +59,7 @@
   justify-content: space-between;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(20, 20, 26, 0.5);
+  background: rgba(16, 18, 25, 0.75);
 }
 
 .downloads-header-left {
@@ -72,8 +72,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: rgba(255, 42, 42, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.32);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,8 +125,8 @@
 }
 
 .downloads-summary-card {
-  background: #16161c;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(20, 22, 30, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 14px;
   padding: 0.9rem 1.1rem;
   display: flex;
@@ -148,8 +148,9 @@
   color: #ffffff;
 }
 
+.summary-card-val.highlight-crimson,
 .summary-card-val.highlight-gold {
-  color: #fbbf24;
+  color: #ff4a4a;
 }
 
 .summary-card-detail {
@@ -185,16 +186,16 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  background: #141419;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(18, 20, 28, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 12px;
   padding: 0.75rem 1rem;
   transition: all 0.2s ease;
 }
 
 .downloads-product-row:hover {
-  background: #191920;
-  border-color: rgba(251, 191, 36, 0.3);
+  background: rgba(25, 27, 38, 0.95);
+  border-color: rgba(255, 42, 42, 0.35);
 }
 
 .product-row-icon-frame {
@@ -260,14 +261,14 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: rgba(230, 25, 25, 0.12);
+  border: 1px solid rgba(255, 42, 42, 0.32);
   padding: 0.2rem 0.55rem;
   border-radius: 6px;
 }
 
 .product-count-number {
-  color: #fbbf24;
+  color: #ff4a4a;
   font-size: 0.88rem;
   font-weight: 800;
   font-family: ui-monospace, monospace;
@@ -292,9 +293,10 @@
 }
 
 .product-row-inspect-btn:hover {
-  background: #fbbf24;
-  color: #000000;
-  border-color: #fbbf24;
+  background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
+  color: #ffffff;
+  border-color: #ff2a2a;
+  box-shadow: 0 4px 12px rgba(230, 25, 25, 0.28);
 }
 
 .downloads-empty-state {
@@ -308,7 +310,7 @@
 .dev-downloads-footer {
   padding: 1rem 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(14, 14, 18, 0.75);
+  background: rgba(12, 13, 18, 0.85);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -323,8 +325,8 @@
 }
 
 .downloads-footer-btn {
-  background: #1c1c24;
-  border: 1px solid #3f3f46;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 600;
@@ -336,9 +338,9 @@
 }
 
 .downloads-footer-btn:hover {
-  background: #272732;
-  border-color: #fbbf24;
-  color: #fbbf24;
+  background: rgba(230, 25, 25, 0.16);
+  border-color: rgba(255, 42, 42, 0.55);
+  color: #ff4a4a;
 }
 
 /* MOBILE RESPONSIVENESS */

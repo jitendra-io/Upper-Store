@@ -513,7 +513,7 @@ export const EditProfileModal = ({
         <div className="edit-profile-header">
           <div className="edit-profile-title-wrap">
             <div className="edit-profile-header-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
               </svg>
@@ -793,7 +793,7 @@ export const EditProfileModal = ({
                   <div className="edit-cover-adjust-panel">
                     <div className="edit-adjust-header">
                       <span className="edit-adjust-title">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                           <circle cx="12" cy="12" r="3"></circle>
                           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                         </svg>
@@ -933,7 +933,7 @@ export const EditProfileModal = ({
                   }}
                 >
                   <div className="edit-dropzone-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                       <circle cx="8.5" cy="8.5" r="1.5"></circle>
                       <polyline points="21 15 16 10 5 21"></polyline>
@@ -1244,7 +1244,7 @@ export const EditProfileModal = ({
             </div>
 
             <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '14px', padding: '1rem', fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-              <h5 style={{ margin: '0 0 0.4rem 0', color: '#ffd700', fontSize: '0.88rem' }}>Your Privacy &amp; Data Rights</h5>
+              <h5 style={{ margin: '0 0 0.4rem 0', color: '#ff4a4a', fontSize: '0.88rem' }}>Your Privacy &amp; Data Rights</h5>
               <p style={{ margin: '0 0 0.5rem 0' }}>
                 • <strong>Right to Withdraw Consent:</strong> You may withdraw your consent at any time using the withdrawal button above with the exact same ease as granting it.
               </p>
@@ -1252,7 +1252,7 @@ export const EditProfileModal = ({
                 • <strong>Right to Erasure:</strong> You can permanently erase your entire account and all associated personal data from Upper Store at any time.
               </p>
               <p style={{ margin: 0 }}>
-                • <strong>Grievance Redressal:</strong> For any data protection inquiries, reach our designated Grievance Officer at <a href="mailto:upper.official.in@gmail.com" style={{ color: '#ffd700', textDecoration: 'underline' }}>upper.official.in@gmail.com</a>.
+                • <strong>Grievance Redressal:</strong> For any data protection inquiries, reach our designated Grievance Officer at <a href="mailto:upper.official.in@gmail.com" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>upper.official.in@gmail.com</a>.
               </p>
             </div>
 

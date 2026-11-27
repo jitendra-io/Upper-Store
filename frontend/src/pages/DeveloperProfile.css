@@ -427,7 +427,7 @@
 }
 
 .metric-card-val.highlight-amber {
-  color: #f59e0b;
+  color: #ff4a4a;
 }
 
 .metric-card-lbl {
@@ -682,7 +682,7 @@
 .dev-mini-rating-wrap .rating-num {
   font-size: 0.58rem;
   font-weight: 700;
-  color: #fbbf24;
+  color: #ff4a4a;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -693,7 +693,7 @@
   display: inline-block;
   width: 7px;
   height: 7px;
-  background-color: #fbbf24;
+  background-color: #e61919;
   clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
 
@@ -1084,7 +1084,7 @@
 }
 
 .stat-segment-val.highlight-amber {
-  color: #f59e0b;
+  color: #ff4a4a;
 }
 
 .stat-segment-lbl {
