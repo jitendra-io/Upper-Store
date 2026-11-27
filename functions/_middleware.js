@@ -18,21 +18,12 @@ function escapeAttr(val) {
 function buildProfileDescription(dev, stats, cleanUsername) {
   const displayName = dev?.displayName || `@${cleanUsername}`;
   const uname = dev?.username || cleanUsername;
-  const plan = dev?.vipPlan || 'free';
-  const tierPrefix = plan === 'official'
-    ? 'Official Upper Store Account — '
-    : plan === 'elite'
-      ? 'VIP Elite Creator — '
-      : plan === 'pro'
-        ? 'VIP Pro Creator — '
-        : '';
-
   const rawBio = dev?.bio && dev.bio !== 'None' ? String(dev.bio).replace(/\s+/g, ' ').trim() : '';
   const bioSnippet = rawBio ? ` ${rawBio.slice(0, 120)}` : '';
   const count = Number(stats?.productsCount || 0);
   const productsText = count > 0 ? ` ${count} published ${count === 1 ? 'release' : 'releases'}.` : '';
 
-  return `${tierPrefix}${displayName} (@${uname}) on Upper Store.${bioSnippet}${productsText}`.trim();
+  return `${displayName} (@${uname}) on Upper Store.${bioSnippet}${productsText}`.trim();
 }
 
 function shouldSkipMiddleware(request, pathname) {
@@ -64,7 +55,7 @@ class HeadMetaRewriter {
         'og:description': this.meta.description,
         'og:image': this.meta.image,
         'og:image:alt': this.meta.imageAlt,
-        'twitter:card': 'summary_large_image',
+        'twitter:card': this.meta.twitterCard || 'summary',
         'twitter:title': this.meta.title,
         'twitter:description': this.meta.description,
         'twitter:image': this.meta.image,
@@ -119,6 +110,7 @@ export async function onRequest(context) {
     imageWidth: null,
     imageHeight: null,
     ogType: 'website',
+    twitterCard: 'summary',
     canonicalUrl: `${url.origin}${url.pathname}`,
   };
 
@@ -134,7 +126,7 @@ export async function onRequest(context) {
         try {
           const apiRes = await fetch(`${backendBase}/api/developers/profile/${encodeURIComponent(cleanUsername)}`, {
             method: 'GET',
-            signal: AbortSignal.timeout(2500),
+            signal: AbortSignal.timeout(6500),
             headers: {
               Accept: 'application/json',
               'User-Agent': 'UpperStore-Edge-Meta/1.0',
@@ -155,11 +147,11 @@ export async function onRequest(context) {
               vipTag = dev.vipPlan || 'free';
               meta.title = `${displayLabel} (@${resolvedUname}) | Upper Store`;
               meta.description = buildProfileDescription(dev, stats, resolvedUname);
-              meta.image = `${url.origin}/api/og-profile?u=${encodeURIComponent(resolvedUname)}&v=${encodeURIComponent(vipTag)}`;
+              meta.image = `${url.origin}/api/og-profile?u=${encodeURIComponent(resolvedUname)}&v=${encodeURIComponent(vipTag)}&sq=1`;
               meta.imageAlt = `${displayLabel} profile picture on Upper Store`;
               meta.imageType = 'image/png';
-              meta.imageWidth = '1200';
-              meta.imageHeight = '630';
+              meta.imageWidth = '800';
+              meta.imageHeight = '800';
               meta.ogType = 'profile';
             }
           } else if (apiRes.status === 404) {
@@ -168,11 +160,11 @@ export async function onRequest(context) {
         } catch (_) {
           meta.title = `${displayLabel} | Upper Store`;
           meta.description = `View ${displayLabel}'s profile and verified releases on Upper Store.`;
-          meta.image = `${url.origin}/api/og-profile?u=${encodeURIComponent(cleanUsername)}`;
+          meta.image = `${url.origin}/api/og-profile?u=${encodeURIComponent(cleanUsername)}&sq=1`;
           meta.imageAlt = `${displayLabel} profile picture on Upper Store`;
           meta.imageType = 'image/png';
-          meta.imageWidth = '1200';
-          meta.imageHeight = '630';
+          meta.imageWidth = '800';
+          meta.imageHeight = '800';
           meta.ogType = 'profile';
         }
       }

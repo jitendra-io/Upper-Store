@@ -36,7 +36,7 @@ export async function onRequestGet(context) {
   try {
     const upstream = await fetch(targetUrl, {
       method: 'GET',
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(8000),
       headers: {
         Accept: 'image/png,image/*;q=0.8',
         'User-Agent': 'UpperStore-Edge-OG/1.0',

@@ -178,8 +178,8 @@ const wrapLines = (text, maxLineLen = 46, maxLines = 2) => {
 };
 
 /**
- * Generates a crisp 1200x630 Open Graph PNG preview card containing the user's
- * circular avatar wrapped in their VIP ring (Elite, Pro, Official, or standard).
+ * Generates a crisp 800x800 square Open Graph PNG containing the user's
+ * centered circular avatar wrapped in their VIP ring (Elite, Pro, Official, or standard).
  */
 const generateProfileOgPng = async ({
   displayName,
@@ -192,26 +192,23 @@ const generateProfileOgPng = async ({
 }) => {
   const cleanHandle = String(username || 'user').replace(/^@+/, '').toLowerCase();
   const safeDisplayName = truncateText(displayName || cleanHandle, 26);
-  const safeBio = bio && String(bio).trim().toLowerCase() !== 'none'
-    ? String(bio).trim()
-    : (isDeveloper
-      ? `Verified creator on Upper Store with ${productsCount} published release${productsCount === 1 ? '' : 's'}.`
-      : 'View profile and activity on Upper Store.');
 
-  const cacheKey = `${cleanHandle}|${vipPlan}|${safeDisplayName}|${avatarUrl || ''}|${productsCount}`;
+  const cacheKey = `sq1|${cleanHandle}|${vipPlan}|${safeDisplayName}|${avatarUrl || ''}`;
   const cached = ogCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < OG_CACHE_TTL_MS) {
     return cached.buf;
   }
 
   const palette = getRingPalette(vipPlan);
-  const avatarSize = 244;
-  const ringCx = 240;
-  const ringCy = 315;
-  const ringOuterR = 142;
-  const innerGapR = 129;
+  const canvasSize = 800;
+  const cx = canvasSize / 2;
+  const cy = canvasSize / 2;
+  const ringOuterR = 342;
+  const strokeW = palette.hasRing ? 24 : 8;
+  const innerGapR = ringOuterR - strokeW - 14;
+  const avatarSize = (innerGapR - 14) * 2; // Crisp inner dark gap between avatar and ring
 
-  // 1. Fetch & clip user's avatar to a crisp circle
+  // 1. Fetch & clip user's avatar to a crisp centered circle
   let rawAvatar = await fetchAvatarBuffer(avatarUrl);
   if (!rawAvatar) {
     rawAvatar = await buildInitialsBuffer(safeDisplayName || cleanHandle, avatarSize);
@@ -243,38 +240,17 @@ const generateProfileOgPng = async ({
       .toBuffer();
   }
 
-  // 2. Prepare small Upper Store logo mark for brand attribution in card
-  let brandLogoBuf = null;
-  try {
-    const logoBytes = loadLocalPublicOrUploadAsset('logo.jpg') || loadLocalPublicOrUploadAsset('logo.png');
-    if (logoBytes) {
-      const roundedMask = Buffer.from(
-        `<svg width="42" height="42" xmlns="http://www.w3.org/2000/svg">
-          <rect width="42" height="42" rx="10" ry="10" fill="#ffffff"/>
-        </svg>`
-      );
-      brandLogoBuf = await sharp(logoBytes)
-        .resize(42, 42, { fit: 'cover' })
-        .composite([{ input: roundedMask, blend: 'dest-in' }])
-        .png()
-        .toBuffer();
-    }
-  } catch (_) {}
-
-  // 3. Build crisp 1200x630 background + VIP Ring SVG canvas
-  const bioLines = wrapLines(safeBio, 48, 2);
-  const strokeW = palette.hasRing ? 10 : 4;
-
+  // 2. Build 800x800 obsidian square canvas with centered glowing VIP ring
   const baseSvg = `
-    <svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+    <svg width="${canvasSize}" height="${canvasSize}" viewBox="0 0 ${canvasSize} ${canvasSize}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="cardBg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#0b0c12"/>
-          <stop offset="55%" stop-color="#090a0f"/>
-          <stop offset="100%" stop-color="#130b0e"/>
-        </linearGradient>
-        <radialGradient id="ringGlow" cx="0.2" cy="0.5" r="0.35">
-          <stop offset="0%" stop-color="${palette.glow}"/>
+        <radialGradient id="cardBg" cx="0.5" cy="0.5" r="0.65">
+          <stop offset="0%" stop-color="#141118"/>
+          <stop offset="65%" stop-color="#0b0c12"/>
+          <stop offset="100%" stop-color="#07080c"/>
+        </radialGradient>
+        <radialGradient id="ringGlow" cx="0.5" cy="0.5" r="0.48">
+          <stop offset="45%" stop-color="${palette.glow}"/>
           <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
         </radialGradient>
         <linearGradient id="vipRingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -282,68 +258,26 @@ const generateProfileOgPng = async ({
           <stop offset="50%" stop-color="${palette.c2}"/>
           <stop offset="100%" stop-color="${palette.c3}"/>
         </linearGradient>
-        <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="rgba(230,25,25,0)"/>
-          <stop offset="50%" stop-color="#ff2a2a"/>
-          <stop offset="100%" stop-color="rgba(230,25,25,0)"/>
-        </linearGradient>
       </defs>
 
-      <!-- Background Canvas -->
-      <rect width="1200" height="630" fill="url(#cardBg)"/>
-      <rect width="1200" height="630" fill="url(#ringGlow)"/>
-
-      <!-- Subtle outer border & crimson top/bottom rule -->
-      <rect x="28" y="28" width="1144" height="574" rx="28" fill="rgba(16,18,26,0.72)" stroke="rgba(255,42,42,0.28)" stroke-width="1.5"/>
-      <rect x="220" y="28" width="760" height="2.5" fill="url(#accentLine)"/>
-
-      <!-- Upper Store Brand Pill (Top Right inside Card) -->
-      <text x="${brandLogoBuf ? '498' : '446'}" y="114" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800" fill="#ff2a2a">Upper</text>
-      <text x="${brandLogoBuf ? '572' : '520'}" y="114" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="800" fill="#ffffff">Store</text>
+      <rect width="${canvasSize}" height="${canvasSize}" fill="url(#cardBg)"/>
+      <rect width="${canvasSize}" height="${canvasSize}" fill="url(#ringGlow)"/>
 
       <!-- VIP Ring Outer Halo & Ring Stroke -->
-      ${palette.hasRing ? `<circle cx="${ringCx}" cy="${ringCy}" r="${ringOuterR + 10}" fill="none" stroke="${palette.glow}" stroke-width="12" opacity="0.55"/>` : ''}
-      <circle cx="${ringCx}" cy="${ringCy}" r="${ringOuterR - strokeW / 2}" fill="#090a0f" stroke="url(#vipRingGrad)" stroke-width="${strokeW}"/>
-      <circle cx="${ringCx}" cy="${ringCy}" r="${innerGapR}" fill="#090a0f"/>
-
-      <!-- Right Column Typography -->
-      <text x="446" y="246" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="800" fill="#ffffff">
-        ${escapeXml(safeDisplayName)}
-      </text>
-
-      <text x="446" y="302" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="700" fill="${palette.handleColor}">
-        @${escapeXml(cleanHandle)}
-      </text>
-
-      <!-- Bio Lines -->
-      ${bioLines[0] ? `<text x="446" y="366" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#cbd5e1">${escapeXml(bioLines[0])}</text>` : ''}
-      ${bioLines[1] ? `<text x="446" y="404" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#cbd5e1">${escapeXml(bioLines[1])}</text>` : ''}
-
-      <!-- Bottom Meta Strip -->
-      <line x1="446" y1="478" x2="1100" y2="478" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-      <text x="446" y="524" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" fill="#94a3b8">
-        ${escapeXml(isDeveloper ? `${productsCount} Published Release${productsCount === 1 ? '' : 's'}  ·  ` : '')}upperstore.pages.dev/developer/${escapeXml(cleanHandle)}
-      </text>
+      ${palette.hasRing ? `<circle cx="${cx}" cy="${cy}" r="${ringOuterR + 12}" fill="none" stroke="${palette.glow}" stroke-width="28" opacity="0.55"/>` : ''}
+      <circle cx="${cx}" cy="${cy}" r="${ringOuterR - strokeW / 2}" fill="#090a0f" stroke="url(#vipRingGrad)" stroke-width="${strokeW}"/>
+      <circle cx="${cx}" cy="${cy}" r="${innerGapR}" fill="#090a0f"/>
     </svg>
   `;
 
-  const composites = [
-    {
-      input: circularAvatar,
-      left: Math.round(ringCx - avatarSize / 2),
-      top: Math.round(ringCy - avatarSize / 2),
-    },
-  ];
-  if (brandLogoBuf) {
-    composites.push({
-      input: brandLogoBuf,
-      left: 446,
-      top: 84,
-    });
-  }
-
   const outputPng = await sharp(Buffer.from(baseSvg))
-    .composite(composites)
+    .composite([
+      {
+        input: circularAvatar,
+        left: Math.round(cx - avatarSize / 2),
+        top: Math.round(cy - avatarSize / 2),
+      },
+    ])
     .png({ compressionLevel: 8 })
     .toBuffer();
 

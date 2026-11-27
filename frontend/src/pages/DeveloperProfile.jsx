@@ -442,13 +442,13 @@ const DeveloperProfile = () => {
     const desc = developer.bio && developer.bio.trim() && developer.bio !== 'None'
       ? developer.bio.trim().slice(0, 160)
       : `Explore ${dName} (@${handle}) on Upper Store.`;
-    const ogImg = `${window.location.origin}/api/og-profile?u=${encodeURIComponent(handle)}&v=${encodeURIComponent(avatarRingPlan)}`;
+    const ogImg = `${window.location.origin}/api/og-profile?u=${encodeURIComponent(handle)}&v=${encodeURIComponent(avatarRingPlan)}&sq=1`;
 
     setMeta('property', 'og:title', nextTitle);
     setMeta('property', 'og:description', desc);
     setMeta('property', 'og:image', ogImg);
     setMeta('property', 'og:url', window.location.href);
-    setMeta('name', 'twitter:card', 'summary_large_image');
+    setMeta('name', 'twitter:card', 'summary');
     setMeta('name', 'twitter:title', nextTitle);
     setMeta('name', 'twitter:description', desc);
     setMeta('name', 'twitter:image', ogImg);
