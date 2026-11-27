@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { VipAvatar } from './VipAvatar';
 import { getUserVipTier } from '../utils/vipValidator';
+import { UNIFIED_CONSENT } from '../data/storeGovernance';
 import {
   GearIcon,
   CrownIcon,
@@ -82,9 +83,7 @@ export default function AccountSettingsModal({
       return;
     }
     if (
-      window.confirm(
-        'Withdraw Consent:\n\nAre you sure you want to withdraw your consent? Withdrawing consent will pause non-essential personal data processing and deactivate developer publishing privileges (if registered).\n\nYou may re-grant consent at any time in your profile settings.\n\nDo you wish to proceed?'
-      )
+      window.confirm(UNIFIED_CONSENT.withdrawConfirmMessage)
     ) {
       try {
         const res = await withdrawConsent();

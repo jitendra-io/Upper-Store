@@ -254,10 +254,16 @@ const formatExactMonthYear = (dateInput = new Date()) => {
 // @route   POST /api/auth/user/register
 // @access  Public
 const registerUser = async (req, res) => {
-  const { email, password, displayName, username } = req.body;
+  const { email, password, displayName, username, ageConfirmed, consentAccepted } = req.body;
 
   if (!email || !password) {
     return res.status(400).json({ message: 'Email and password are required.' });
+  }
+
+  if (ageConfirmed === false || consentAccepted === false || ageConfirmed !== true || consentAccepted !== true) {
+    return res.status(400).json({
+      message: 'You must confirm you are 18+ and accept the Upper Store Data Processing Consent Notice, Privacy Policy, and Terms of Service.',
+    });
   }
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

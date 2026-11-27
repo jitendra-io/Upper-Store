@@ -34,9 +34,10 @@
   margin-bottom: 0.75rem;
 }
 
+.crimson-highlight,
 .gold-highlight {
-  color: #e61919;
-  background: linear-gradient(135deg, #fff 0%, #e61919 100%);
+  color: #ff4a4a;
+  background: linear-gradient(135deg, #ffffff 0%, #ff4a4a 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -126,20 +127,116 @@
 
 .policy-nav-tab:hover {
   background: rgba(230, 25, 25, 0.12);
-  color: #e61919;
-  border-color: rgba(230, 25, 25, 0.3);
+  color: #ff4a4a;
+  border-color: rgba(255, 42, 42, 0.35);
 }
 
 .policy-nav-tab.active {
-  background: linear-gradient(135deg, #e61919, #aa820a);
-  color: #0d0d0f;
-  border-color: #e61919;
+  background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
+  color: #ffffff;
+  border-color: #ff2a2a;
   font-weight: 700;
-  box-shadow: 0 6px 20px rgba(230, 25, 25, 0.3);
+  box-shadow: 0 6px 20px rgba(230, 25, 25, 0.32);
 }
 
 .tab-icon {
   font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* BRANDED DOCUMENT MASTHEAD INSIDE PAGE CONTENTS & PDF */
+.policy-doc-brand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid rgba(255, 42, 42, 0.25);
+}
+
+.policy-doc-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.policy-doc-brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 42, 42, 0.45);
+  box-shadow: 0 0 14px rgba(230, 25, 25, 0.22);
+  flex-shrink: 0;
+}
+
+.policy-doc-brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.policy-doc-brand-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.policy-doc-brand-name .brand-upper {
+  color: #ff2a2a;
+}
+
+.policy-doc-brand-name .brand-store {
+  color: #ffffff;
+}
+
+.policy-doc-brand-entity {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.policy-doc-brand-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+}
+
+.policy-doc-doc-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ff4a4a;
+  background: rgba(230, 25, 25, 0.14);
+  border: 1px solid rgba(255, 42, 42, 0.32);
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+}
+
+.policy-doc-version {
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.policy-pdf-alert {
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 10px;
+  color: #fca5a5;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.policy-print-brand-footer {
+  display: none;
 }
 
 /* POLICY CONTENT CARD */
@@ -218,10 +315,15 @@
   transition: all 0.25s ease;
 }
 
-.print-policy-btn:hover {
+.print-policy-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.print-policy-btn:hover:not(:disabled) {
   background: rgba(230, 25, 25, 0.2);
-  color: #e61919;
-  border-color: rgba(230, 25, 25, 0.4);
+  color: #ff4a4a;
+  border-color: rgba(255, 42, 42, 0.45);
 }
 
 .policy-divider {
@@ -360,38 +462,17 @@
   background: rgba(255, 255, 255, 0.18);
 }
 
+.policy-contact-btn.crimson,
 .policy-contact-btn.gold {
-  background: linear-gradient(135deg, #e61919, #aa820a);
-  color: #0d0d0f;
-  border-color: #e61919;
+  background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
+  color: #ffffff;
+  border-color: #ff2a2a;
 }
 
+.policy-contact-btn.crimson:hover,
 .policy-contact-btn.gold:hover {
-  background: linear-gradient(135deg, #e5be48, #c59714);
-  box-shadow: 0 4px 15px rgba(230, 25, 25, 0.3);
-}
-
-/* PRINT MEDIA STYLING */
-@media print {
-  body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .navbar, .footer, .policies-header, .policies-tabs-nav, .policies-search-box, .print-policy-btn, .copy-clause-btn {
-    display: none !important;
-  }
-  .policies-content-card {
-    background: #fff !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
-  .meta-left h2, .section-header h3 {
-    color: #000 !important;
-  }
-  .section-body p {
-    color: #333 !important;
-  }
+  background: linear-gradient(135deg, #ff3b3b 0%, #c81414 100%);
+  box-shadow: 0 4px 16px rgba(230, 25, 25, 0.35);
 }
 
 /* RESPONSIVE STYLING */
@@ -460,6 +541,18 @@
     border-radius: 14px;
     width: 100%;
     box-sizing: border-box;
+  }
+
+  .policy-doc-brand-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .policy-doc-brand-right {
+    align-items: flex-start;
   }
 
   .policy-meta-bar {
@@ -648,5 +741,158 @@
 
   .policy-contact-box {
     padding: 1.15rem 0.85rem;
+  }
+}
+
+/* PRINT MEDIA STYLING (Placed last so printable viewport widths cannot override print rules) */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html,
+  body,
+  #root,
+  .app-container,
+  .route-page-container {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    display: block !important;
+    position: static !important;
+    padding-top: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .bg-animation-wrapper,
+  .bg-grid-overlay,
+  .bg-canvas,
+  canvas,
+  .falling-leaves-container,
+  .falling-snow-container,
+  [class*="falling-"],
+  .navbar,
+  .footer,
+  .mini-footer,
+  .policies-header,
+  .policies-tabs-nav,
+  .policies-search-box,
+  .print-policy-btn,
+  .copy-clause-btn,
+  .policy-contact-btn,
+  .policy-pdf-alert {
+    display: none !important;
+  }
+  .policies-page-container {
+    padding: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    position: relative !important;
+    z-index: 10 !important;
+    background: #ffffff !important;
+  }
+  .policies-content-card {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0.2in 0.25in !important;
+    color: #111827 !important;
+  }
+  .policy-doc-brand-header {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    border-bottom: 2px solid #e61919 !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 16px !important;
+  }
+  .policy-doc-brand-right {
+    align-items: flex-end !important;
+  }
+  .policy-doc-brand-logo {
+    width: 44px !important;
+    height: 44px !important;
+    border: 1.5px solid #e61919 !important;
+    box-shadow: none !important;
+  }
+  .policy-doc-brand-name .brand-upper {
+    color: #e61919 !important;
+  }
+  .policy-doc-brand-name .brand-store {
+    color: #111827 !important;
+  }
+  .policy-doc-brand-entity,
+  .policy-doc-version {
+    color: #4b5563 !important;
+  }
+  .policy-doc-doc-badge {
+    color: #e61919 !important;
+    border-color: #e61919 !important;
+    background: rgba(230, 25, 25, 0.08) !important;
+  }
+  .policy-meta-bar {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .meta-right {
+    width: auto !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+  }
+  .policy-big-icon {
+    background: rgba(230, 25, 25, 0.08) !important;
+    border-color: rgba(230, 25, 25, 0.3) !important;
+    color: #e61919 !important;
+  }
+  .meta-left h2 {
+    color: #111827 !important;
+  }
+  .meta-left p {
+    color: #4b5563 !important;
+  }
+  .last-updated-badge {
+    color: #374151 !important;
+    background: #f3f4f6 !important;
+    border-color: #d1d5db !important;
+  }
+  .policy-section-block {
+    background: #fafafa !important;
+    border: 1px solid #e5e7eb !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .section-header h3 {
+    color: #b91c1c !important;
+  }
+  .section-body p {
+    color: #1f2937 !important;
+  }
+  .policy-contact-box {
+    background: #f9fafb !important;
+    border: 1px solid #e5e7eb !important;
+    break-inside: avoid !important;
+  }
+  .contact-box-left h4 {
+    color: #111827 !important;
+  }
+  .contact-box-left p {
+    color: #4b5563 !important;
+  }
+  .policy-print-brand-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    margin-top: 24px !important;
+    padding-top: 10px !important;
+    border-top: 1px solid #d1d5db !important;
+    font-size: 11px !important;
+    color: #4b5563 !important;
   }
 }

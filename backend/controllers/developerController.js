@@ -294,12 +294,20 @@ const registerDeveloperKyc = async (req, res) => {
     username,
     bio,
     phone,
+    agreed,
   } = req.body;
 
   const userId = req.user.uid;
   const cleanEmail = (req.user.email || '').trim().toLowerCase();
 
-  // 1. Strict server-side validation across all profile fields
+  // 1. Strict server-side validation across all profile fields & consent agreement
+  if (agreed !== true) {
+    return res.status(400).json({
+      field: 'agreed',
+      message: 'Please review and accept the Upper Store Data Processing Consent Notice before registering or updating.',
+    });
+  }
+
   const validation = validateDeveloperProfileInput({ legalName, displayName, username, bio, phone });
   if (!validation.valid) {
     return res.status(400).json({

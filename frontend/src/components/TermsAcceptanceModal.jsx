@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { CORE_GOVERNANCE_CLAUSES, UNIFIED_CONSENT } from '../data/storeGovernance';
 import './TermsAcceptanceModal.css';
 
 const TermsAcceptanceModal = ({ isOpen, onAccept, onCancel, onClose, isConsentWithdrawn }) => {
@@ -77,61 +78,48 @@ const TermsAcceptanceModal = ({ isOpen, onAccept, onCancel, onClose, isConsentWi
           {isConsentWithdrawn && (
             <div className="terms-consent-alert">
               <div className="terms-consent-alert-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10"></circle>
                   <line x1="12" y1="8" x2="12" y2="12"></line>
                   <line x1="12" y1="16" x2="12.01" y2="16"></line>
                 </svg>
               </div>
               <div className="terms-consent-alert-text">
-                <strong>Data Processing Consent Required</strong>
-                <p>You have currently withdrawn consent. In accordance with platform governance, downloading applications and digital assets requires active consent to process your account details for delivery and licensing.</p>
+                <strong>{UNIFIED_CONSENT.title}</strong>
+                <p>
+                  You have currently withdrawn consent. Downloading applications and digital assets requires active consent under the DPDP Act, 2023.{' '}
+                  <a href="/policies#privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                    Read Privacy Policy
+                  </a>
+                </p>
               </div>
             </div>
           )}
 
-          <div className="terms-clause-card">
-            <div className="terms-clause-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v18M3 7l9-4 9 4M3 7l4 9h4L3 7zm18 0l-4 9h-4l4-9z"></path>
-              </svg>
+          {CORE_GOVERNANCE_CLAUSES.map((clause) => (
+            <div key={clause.key} className="terms-clause-card">
+              <div className="terms-clause-icon">
+                {clause.key === 'liability' ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 3v18M3 7l9-4 9 4M3 7l4 9h4L3 7zm18 0l-4 9h-4l4-9z"></path>
+                  </svg>
+                ) : clause.key === 'refund' ? (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                ) : (
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                )}
+              </div>
+              <div>
+                <h4>{clause.title}</h4>
+                <p>{clause.body}</p>
+              </div>
             </div>
-            <div>
-              <h4>1. User Liability & Zero Misuse Liability</h4>
-              <p>
-                Upper Store and its developers hold <strong>zero financial or legal liability</strong> under any circumstances for any user's misuse, modification, misrepresentation, or misleading distribution of our products or software. You as the user bear 100% full personal, legal, and financial responsibility for your actions, must provide explanation for any misleading activity, and may undergo legal procedures if applicable. Upper Store will not pay any compensation or damages for user misuse.
-              </p>
-            </div>
-          </div>
-
-          <div className="terms-clause-card">
-            <div className="terms-clause-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect>
-                <line x1="2" y1="10" x2="22" y2="10"></line>
-              </svg>
-            </div>
-            <div>
-              <h4>2. Verified Monetary Refund Policy</h4>
-              <p>
-                Upper Store will issue a full refund if a monetary-related error or financial mistake occurs directly from our side, subject to administrative verification and transaction proof.
-              </p>
-            </div>
-          </div>
-
-          <div className="terms-clause-card">
-            <div className="terms-clause-icon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e61919" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-            </div>
-            <div>
-              <h4>3. Account Termination & Suspension Rights</h4>
-              <p>
-                Upper Store reserves the absolute right to suspend or terminate any user account or download access at any moment without prior notice if suspicious activity, code of conduct violations, or platform policy breaches are detected.
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* CHECKBOXES & ACTIONS FOOTER */}
@@ -144,7 +132,7 @@ const TermsAcceptanceModal = ({ isOpen, onAccept, onCancel, onClose, isConsentWi
                 onChange={(e) => setIsAdult(e.target.checked)}
               />
               <span className="checkbox-text">
-                I confirm that I am <strong>18 years of age or older</strong>.
+                {UNIFIED_CONSENT.ageConfirmationLabel}
               </span>
             </label>
 
@@ -156,7 +144,7 @@ const TermsAcceptanceModal = ({ isOpen, onAccept, onCancel, onClose, isConsentWi
                   onChange={(e) => setConsentAgreed(e.target.checked)}
                 />
                 <span className="checkbox-text">
-                  I give affirmative consent to Upper Store to process my account details for <strong>software downloads, licensing, and security updates</strong>.
+                  {UNIFIED_CONSENT.downloadConsentLabel}
                 </span>
               </label>
             )}
@@ -168,7 +156,19 @@ const TermsAcceptanceModal = ({ isOpen, onAccept, onCancel, onClose, isConsentWi
                 onChange={(e) => setAgreed(e.target.checked)}
               />
               <span className="checkbox-text">
-                I have read, understood, and agree to Upper Store's Terms & Conditions and Misuse Policy.
+                I have read, understood, and agree to Upper Store&apos;s{' '}
+                <a href="/policies#terms" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                  Terms of Service
+                </a>
+                ,{' '}
+                <a href="/policies#store" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                  Store &amp; Refund Policy
+                </a>
+                , and{' '}
+                <a href="/policies#privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                  Privacy Policy
+                </a>
+                .
               </span>
             </label>
           </div>

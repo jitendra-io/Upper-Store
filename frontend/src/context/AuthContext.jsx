@@ -165,11 +165,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Register with Email & Password
-  const register = async (email, password, displayName, username) => {
+  const register = async (email, password, displayName, username, consentPayload = {}) => {
     const res = await fetch(`${API_BASE}/api/auth/user/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, displayName, username }),
+      body: JSON.stringify({
+        email,
+        password,
+        displayName,
+        username,
+        ageConfirmed: consentPayload.ageConfirmed !== undefined ? Boolean(consentPayload.ageConfirmed) : true,
+        consentAccepted: consentPayload.consentAccepted !== undefined ? Boolean(consentPayload.consentAccepted) : true,
+      }),
     });
 
     const data = await res.json();

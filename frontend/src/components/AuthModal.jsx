@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { auth, googleProvider, signInWithPopup } from '../config/firebase';
+import { UNIFIED_CONSENT } from '../data/storeGovernance';
 import './AuthModal.css';
 
 const AuthModal = () => {
@@ -101,9 +102,6 @@ const AuthModal = () => {
       setUsernameError('Only small letters, numbers, _ and . allowed.');
     } else {
       setUsernameError('');
-      setIsAdultConfirmed(false);
-      setIsDpdpConsentGiven(false);
-      setShowPrivacyNotice(false);
     }
   };
 
@@ -137,7 +135,10 @@ const AuthModal = () => {
           setLoading(false);
           return;
         }
-        await register(email, password, displayName, cleanUser);
+        await register(email, password, displayName, cleanUser, {
+          ageConfirmed: isAdultConfirmed,
+          consentAccepted: isDpdpConsentGiven,
+        });
       }
       setEmail('');
       setPassword('');
@@ -374,7 +375,7 @@ const AuthModal = () => {
                   required
                 />
                 <label htmlFor="auth-adult-check">
-                  I confirm that I am <strong>18 years of age or older</strong>.
+                  {UNIFIED_CONSENT.ageConfirmationLabel}
                 </label>
               </div>
 
@@ -387,9 +388,9 @@ const AuthModal = () => {
                   required
                 />
                 <label htmlFor="auth-dpdp-check">
-                  I agree to the collection and processing of my personal data under the{' '}
-                  <a href="/policies#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and agree to the{' '}
-                  <a href="/policies#terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+                  {UNIFIED_CONSENT.userConsentLabel}{' '}
+                  (<a href="/policies#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> &amp;{' '}
+                  <a href="/policies#terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>)
                 </label>
               </div>
 
@@ -398,15 +399,16 @@ const AuthModal = () => {
                 className="auth-privacy-toggle-btn"
                 onClick={() => setShowPrivacyNotice(!showPrivacyNotice)}
               >
-                {showPrivacyNotice ? 'Hide Privacy Notice' : 'View Data Privacy Notice ▾'}
+                {showPrivacyNotice ? 'Hide Data Privacy Notice' : 'View Data Privacy Notice'}
               </button>
 
               {showPrivacyNotice && (
                 <div className="auth-privacy-details">
-                  <p><strong>Personal Data Collected:</strong> Email, username, profile name, IP address, download logs.</p>
-                  <p><strong>Processing Purpose:</strong> Authentication, software licensing, anti-abuse security.</p>
-                  <p><strong>Your Rights:</strong> Right to access, correct, erase data, and withdraw consent at any time.</p>
-                  <p><strong>Grievance Officer:</strong> upper.official.in@gmail.com | SLA: 24–48h response, 15 days resolution.</p>
+                  {UNIFIED_CONSENT.clauses.map((clause) => (
+                    <p key={clause.id}>
+                      <strong>{clause.title}:</strong> {clause.text}
+                    </p>
+                  ))}
                 </div>
               )}
             </div>

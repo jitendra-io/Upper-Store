@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { MAJOR_50_COUNTRIES } from '../utils/countries';
+import { UNIFIED_CONSENT } from '../data/storeGovernance';
 import './EditProfileModal.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -469,9 +470,7 @@ export const EditProfileModal = ({
 
   // Consent Withdrawal Handler
   const handleWithdrawConsentClick = async () => {
-    const confirmWithdraw = window.confirm(
-      'Withdraw Consent:\n\nAre you sure you want to withdraw your consent? Withdrawing consent will pause non-essential personal data processing and deactivate developer publishing privileges (if registered).\n\nYou may re-grant consent at any time from this modal.\n\nDo you wish to proceed?'
-    );
+    const confirmWithdraw = window.confirm(UNIFIED_CONSENT.withdrawConfirmMessage);
     if (!confirmWithdraw) return;
 
     setConsentProcessing(true);
@@ -1244,15 +1243,24 @@ export const EditProfileModal = ({
             </div>
 
             <div style={{ background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: '14px', padding: '1rem', fontSize: '0.82rem', color: '#cbd5e1', lineHeight: 1.5 }}>
-              <h5 style={{ margin: '0 0 0.4rem 0', color: '#ff4a4a', fontSize: '0.88rem' }}>Your Privacy &amp; Data Rights</h5>
-              <p style={{ margin: '0 0 0.5rem 0' }}>
-                • <strong>Right to Withdraw Consent:</strong> You may withdraw your consent at any time using the withdrawal button above with the exact same ease as granting it.
+              <h5 style={{ margin: '0 0 0.35rem 0', color: '#ff4a4a', fontSize: '0.88rem' }}>{UNIFIED_CONSENT.title}</h5>
+              <p style={{ margin: '0 0 0.65rem 0', fontSize: '0.76rem', color: '#94a3b8' }}>
+                {UNIFIED_CONSENT.subtitle}
               </p>
-              <p style={{ margin: '0 0 0.5rem 0' }}>
-                • <strong>Right to Erasure:</strong> You can permanently erase your entire account and all associated personal data from Upper Store at any time.
-              </p>
-              <p style={{ margin: 0 }}>
-                • <strong>Grievance Redressal:</strong> For any data protection inquiries, reach our designated Grievance Officer at <a href="mailto:upper.official.in@gmail.com" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>upper.official.in@gmail.com</a>.
+              {UNIFIED_CONSENT.clauses.map((clause) => (
+                <p key={clause.id} style={{ margin: '0 0 0.45rem 0' }}>
+                  <strong>{clause.title}:</strong> {clause.text}
+                </p>
+              ))}
+              <p style={{ margin: '0.5rem 0 0 0' }}>
+                Review full documents:{' '}
+                <a href="/policies#privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                  Privacy Policy
+                </a>
+                {' '}·{' '}
+                <a href="/policies#terms" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                  Terms of Service
+                </a>
               </p>
             </div>
 

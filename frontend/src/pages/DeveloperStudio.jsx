@@ -17,6 +17,7 @@ import {
   formatBytes,
 } from '../utils/preflightScanner';
 import MarkdownReleaseNotesField from '../components/MarkdownReleaseNotesField';
+import { UNIFIED_CONSENT } from '../data/storeGovernance';
 import '../components/DeveloperStudioModal.css';
 import './DeveloperStudio.css';
 
@@ -453,7 +454,7 @@ export const DeveloperStudio = ({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(cleaned),
+        body: JSON.stringify({ ...cleaned, agreed: Boolean(kycForm.agreed) }),
       });
 
       const data = await res.json();
@@ -486,9 +487,7 @@ export const DeveloperStudio = ({
 
   // 1b. Withdraw Consent Handler
   const handleWithdrawConsent = async () => {
-    const confirmWithdraw = window.confirm(
-      'Withdraw Developer Consent:\n\nAre you sure you want to withdraw your consent? Withdrawing consent will deregister your developer profile and revoke direct software publishing privileges.\n\nDo you wish to proceed?'
-    );
+    const confirmWithdraw = window.confirm(UNIFIED_CONSENT.developerWithdrawConfirmMessage);
     if (!confirmWithdraw) return;
 
     setWithdrawingConsent(true);
@@ -2257,7 +2256,9 @@ export const DeveloperStudio = ({
                           required
                         />
                         <label htmlFor="dev-kyc-agree" style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5, cursor: 'pointer' }}>
-                          I have read the Developer Consent Notice and give affirmative consent to process my legal name, developer name, and contact phone number for developer publishing and platform accountability. I understand that I may withdraw this consent at any time.
+                          {UNIFIED_CONSENT.developerConsentLabel}{' '}
+                          (<a href="/policies#privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>Privacy Policy</a> &amp;{' '}
+                          <a href="/policies#terms" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>Terms of Service</a>)
                         </label>
                       </div>
 
@@ -2335,20 +2336,23 @@ export const DeveloperStudio = ({
                     </div>
 
                     <div className="dev-consent-modal-body">
-                      <p>
-                        <strong>1. Personal Data Collected:</strong> Full Legal Name, Public Developer Name, Mobile Phone Number, Developer Username, and Account Email.
+                      <p style={{ color: '#94a3b8', fontSize: '0.78rem', marginBottom: '0.9rem' }}>
+                        {UNIFIED_CONSENT.subtitle}
                       </p>
-                      <p>
-                        <strong>2. Zero Identity Document Policy:</strong> Upper Store does not collect, demand, or store government identity cards, Aadhaar numbers, or verification documents.
-                      </p>
-                      <p>
-                        <strong>3. Purpose of Processing:</strong> Your details are processed strictly to associate uploaded software releases with an authentic creator, provide public attribution on product pages, and ensure platform security against deceptive binaries.
-                      </p>
-                      <p>
-                        <strong>4. Right to Withdraw Consent:</strong> You have the right to withdraw your consent at any time. When you click the &quot;Withdraw Consent&quot; button in your Developer Studio, your developer profile and associated data will be immediately removed.
-                      </p>
-                      <p style={{ marginBottom: 0 }}>
-                        <strong>5. Grievance Redressal:</strong> Grievance Officer: Upper Store Compliance Team (upper.official.in@gmail.com).
+                      {UNIFIED_CONSENT.clauses.map((clause) => (
+                        <p key={clause.id}>
+                          <strong>{clause.title}:</strong> {clause.text}
+                        </p>
+                      ))}
+                      <p style={{ marginBottom: 0, marginTop: '0.75rem' }}>
+                        Full governance documentation:{' '}
+                        <a href="/policies#privacy" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                          Privacy Policy
+                        </a>
+                        {' '}·{' '}
+                        <a href="/policies#terms" target="_blank" rel="noopener noreferrer" style={{ color: '#ff4a4a', textDecoration: 'underline' }}>
+                          Terms of Service
+                        </a>
                       </p>
                     </div>
 
