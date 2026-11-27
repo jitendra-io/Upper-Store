@@ -48,7 +48,7 @@ export const DeveloperStudio = ({
   onClose,
   onProductPublished,
 }) => {
-  const { user: authUser, token: authToken, isLoggedIn: authLoggedIn, openAuthModal } = useAuth();
+  const { user: authUser, token: authToken, isLoggedIn: authLoggedIn, openAuthModal, refreshUserStatus } = useAuth();
   const location = useLocation();
 
   const mockUser = location.search.includes('mock=user-pro') ? {
@@ -89,6 +89,8 @@ export const DeveloperStudio = ({
     phone: '',
     agreed: false,
   });
+  const [isEditingDevProfile, setIsEditingDevProfile] = useState(false);
+  const [kycFieldErrors, setKycFieldErrors] = useState({});
   const [showConsentNoticeModal, setShowConsentNoticeModal] = useState(false);
   const [withdrawingConsent, setWithdrawingConsent] = useState(false);
   const [previousDevConsent, setPreviousDevConsent] = useState(null);
@@ -297,73 +299,184 @@ export const DeveloperStudio = ({
     );
   }
 
+  const RESERVED_DEV_USERNAMES = new Set([
+    'admin',
+    'administrator',
+    'upperstore',
+    'upper-store',
+    'upper_store',
+    'upper-admin',
+    'upperofficial',
+    'official',
+    'support',
+    'root',
+    'system',
+    'api',
+    'null',
+    'undefined',
+    'me',
+    'profile',
+    'developer',
+    'vip',
+  ]);
+
+  const validateKycForm = (formState) => {
+    const errors = {};
+
+    const cleanLegalName = (formState.legalName || '').trim().replace(/\s+/g, ' ');
+    const legalLetters = cleanLegalName.match(/\p{L}/gu) || [];
+    if (!cleanLegalName) {
+      errors.legalName = 'Full Legal Name is required.';
+    } else if (cleanLegalName.length < 2 || cleanLegalName.length > 80) {
+      errors.legalName = 'Full Legal Name must be between 2 and 80 characters.';
+    } else if (legalLetters.length < 2 || !/^[\p{L}\s.'-]+$/u.test(cleanLegalName)) {
+      errors.legalName = 'Only letters, spaces, dots, hyphens, and apostrophes are allowed (no numbers or symbols).';
+    }
+
+    const cleanDisplayName = (formState.displayName || '').trim().replace(/\s+/g, ' ');
+    const displayAlnum = cleanDisplayName.match(/[\p{L}\p{N}]/gu) || [];
+    if (!cleanDisplayName) {
+      errors.displayName = 'Public Developer / Studio Name is required.';
+    } else if (cleanDisplayName.length < 2 || cleanDisplayName.length > 60) {
+      errors.displayName = 'Developer / Studio Name must be between 2 and 60 characters.';
+    } else if (/[<>]/.test(cleanDisplayName) || displayAlnum.length < 2) {
+      errors.displayName = 'Must include at least 2 letters or numbers and no angle brackets (< or >).';
+    }
+
+    const cleanUsername = (formState.username || '').trim().replace(/^@+/, '').toLowerCase();
+    if (!cleanUsername) {
+      errors.username = 'Developer username is required.';
+    } else if (cleanUsername.length < 3 || cleanUsername.length > 30) {
+      errors.username = 'Username must be between 3 and 30 characters.';
+    } else if (!/^[a-z0-9_.]+$/.test(cleanUsername)) {
+      errors.username = 'Only small letters (a-z), numbers (0-9), underscores (_), and dots (.) are allowed.';
+    } else if (/^[._]|[._]$/.test(cleanUsername) || cleanUsername.includes('..')) {
+      errors.username = 'Username cannot start or end with a dot or underscore, or contain consecutive dots.';
+    } else if (/^\d+$/.test(cleanUsername)) {
+      errors.username = 'Username cannot be only numbers; include at least one lowercase letter.';
+    } else if (RESERVED_DEV_USERNAMES.has(cleanUsername)) {
+      errors.username = `Username @${cleanUsername} is reserved and cannot be used.`;
+    }
+
+    const rawPhone = (formState.phone || '').trim();
+    let cleanPhone = rawPhone.replace(/[\s\-()]/g, '');
+    if (/^\+91\d{10}$/.test(cleanPhone)) {
+      cleanPhone = cleanPhone.slice(3);
+    }
+    if (!rawPhone) {
+      errors.phone = 'Mobile Contact Number is required.';
+    } else if (/[a-zA-Z]/.test(rawPhone)) {
+      errors.phone = 'Mobile Contact Number cannot contain letters.';
+    } else if (
+      !/^\d{10}$/.test(cleanPhone) ||
+      cleanPhone.startsWith('0') ||
+      /^(\d)\1{9}$/.test(cleanPhone) ||
+      ['1234567890', '0123456789', '9876543210'].includes(cleanPhone)
+    ) {
+      errors.phone = 'Please enter a valid 10-digit mobile number.';
+    }
+
+    const cleanBio = (formState.bio || '').trim();
+    if (cleanBio.length > 300) {
+      errors.bio = 'Developer Bio cannot exceed 300 characters.';
+    } else if (/[<>]/.test(cleanBio)) {
+      errors.bio = 'Developer Bio cannot contain angle brackets (< or >).';
+    }
+
+    if (!formState.agreed) {
+      errors.agreed = 'Please review and accept the Developer Consent Notice before saving.';
+    }
+
+    return {
+      isValid: Object.keys(errors).length === 0,
+      errors,
+      cleaned: {
+        legalName: cleanLegalName,
+        displayName: cleanDisplayName,
+        username: cleanUsername,
+        phone: cleanPhone,
+        bio: cleanBio,
+      },
+    };
+  };
+
+  const startEditDevProfile = () => {
+    if (!devProfile) return;
+    setKycForm({
+      legalName: devProfile.legalName || '',
+      displayName: devProfile.displayName || user?.displayName || '',
+      username: devProfile.username || user?.username || '',
+      bio: devProfile.bio || '',
+      phone: devProfile.phone || '',
+      agreed: true,
+    });
+    setKycFieldErrors({});
+    setFeedback(null);
+    setIsEditingDevProfile(true);
+  };
+
+  const cancelEditDevProfile = () => {
+    if (devProfile) {
+      setKycForm({
+        legalName: devProfile.legalName || '',
+        displayName: devProfile.displayName || user?.displayName || '',
+        username: devProfile.username || user?.username || '',
+        bio: devProfile.bio || '',
+        phone: devProfile.phone || '',
+        agreed: true,
+      });
+    }
+    setKycFieldErrors({});
+    setFeedback(null);
+    setIsEditingDevProfile(false);
+  };
+
   // 1. Developer Onboarding & Consent Submission Handler
   const handleKycSubmit = async (e) => {
     e.preventDefault();
     setFeedback(null);
 
-    if (!kycForm.legalName.trim()) {
-      setFeedback({ type: 'error', message: 'Full Legal Name is required.' });
-      return;
-    }
-
-    if (!kycForm.displayName.trim()) {
-      setFeedback({ type: 'error', message: 'Public Developer / Studio Name is required.' });
-      return;
-    }
-
-    const cleanPhone = kycForm.phone.replace(/[\s-+()]/g, '');
-    if (!/^\d{10}$/.test(cleanPhone)) {
-      setFeedback({ type: 'error', message: 'Please enter a valid 10-digit mobile phone number.' });
-      return;
-    }
-
-    const cleanUsername = (kycForm.username || user?.username || '').trim().toLowerCase();
-    if (!cleanUsername || cleanUsername.length < 3 || cleanUsername.length > 30) {
-      setFeedback({ type: 'error', message: 'Developer username must be between 3 and 30 characters.' });
-      return;
-    }
-    if (!/^[a-z0-9_.]+$/.test(cleanUsername)) {
-      setFeedback({
-        type: 'error',
-        message: 'Developer username can only contain small letters (a-z), numbers (0-9), underscores (_), and dots (.). No other special characters are allowed.',
-      });
-      return;
-    }
-
-    if (!kycForm.agreed) {
-      setFeedback({ type: 'error', message: 'Please review and accept the consent notice before registering.' });
+    const { isValid, errors, cleaned } = validateKycForm(kycForm);
+    setKycFieldErrors(errors);
+    if (!isValid) {
+      const firstError = Object.values(errors)[0] || 'Please check the highlighted fields.';
+      setFeedback({ type: 'error', message: firstError });
       return;
     }
 
     setSubmittingKyc(true);
     try {
+      const wasRegistered = Boolean(devProfile);
       const res = await fetch(`${API_BASE}/api/developers/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          legalName: kycForm.legalName.trim(),
-          displayName: kycForm.displayName.trim(),
-          username: cleanUsername,
-          bio: (kycForm.bio || '').trim(),
-          phone: cleanPhone,
-        }),
+        body: JSON.stringify(cleaned),
       });
 
       const data = await res.json();
       if (!res.ok) {
+        if (data.field) {
+          setKycFieldErrors((prev) => ({ ...prev, [data.field]: data.message }));
+        }
         throw new Error(data.message || 'Developer registration failed.');
       }
 
       setDevProfile(data.developer);
+      setIsEditingDevProfile(false);
+      setKycFieldErrors({});
       setFeedback({
         type: 'success',
-        message: 'Developer profile registered successfully! Publishing privileges are now unlocked.',
+        message: wasRegistered
+          ? 'Developer profile details updated successfully!'
+          : 'Developer profile registered successfully! Publishing privileges are now unlocked.',
       });
       fetchDevData();
+      if (!mockUser && refreshUserStatus) {
+        refreshUserStatus();
+      }
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
     } finally {
@@ -394,6 +507,8 @@ export const DeveloperStudio = ({
       }
 
       setDevProfile(null);
+      setIsEditingDevProfile(false);
+      setKycFieldErrors({});
       setKycForm({
         legalName: '',
         displayName: user?.displayName || '',
@@ -1852,6 +1967,28 @@ export const DeveloperStudio = ({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      {!isEditingDevProfile ? (
+                        <button
+                          type="button"
+                          onClick={startEditDevProfile}
+                          className="dev-edit-profile-btn"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                          </svg>
+                          Edit Details
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={cancelEditDevProfile}
+                          className="dev-cancel-btn"
+                        >
+                          Cancel Edit
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => setShowConsentNoticeModal(true)}
@@ -1902,6 +2039,12 @@ export const DeveloperStudio = ({
                           : 'Recorded on registration'}
                       </strong>
                     </div>
+                    {devProfile.bio && (
+                      <div style={{ gridColumn: '1 / -1' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.5px', display: 'block' }}>Developer Bio &amp; Overview</span>
+                        <strong style={{ color: '#e2e8f0', fontWeight: 500 }}>{devProfile.bio}</strong>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -1951,124 +2094,208 @@ export const DeveloperStudio = ({
                 </>
               )}
 
-              <form id="dev-kyc-form" onSubmit={handleKycSubmit} className="dev-form-grid">
-                <div className="form-fields-grid grid-3">
-                  <div className="dev-field-group">
-                    <label>Full Legal Name <span className="req-star">*</span></label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Alex Morgan"
-                      value={kycForm.legalName}
-                      onChange={(e) => setKycForm({ ...kycForm, legalName: e.target.value })}
-                      required
-                    />
-                  </div>
-
-                  <div className="dev-field-group">
-                    <label>Public Developer / Studio Name <span className="req-star">*</span></label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Upper Studio"
-                      value={kycForm.displayName}
-                      onChange={(e) => setKycForm({ ...kycForm, displayName: e.target.value })}
-                      required
-                    />
-                  </div>
-
-                  <div className="dev-field-group">
-                    <label>
-                      Developer Username <span className="req-star">*</span>
-                      <small className="dev-hint-inline">(small letters, numbers, _, . only)</small>
-                    </label>
-                    <div className="dev-username-wrap">
-                      <span className="dev-username-prefix">@</span>
-                      <input
-                        type="text"
-                        placeholder="alex.dev_99"
-                        value={kycForm.username}
-                        onChange={(e) => {
-                          const val = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-                          setKycForm({ ...kycForm, username: val });
-                        }}
-                        maxLength={30}
-                        required
-                      />
+              {(!devProfile || isEditingDevProfile) && (
+                <form id="dev-kyc-form" onSubmit={handleKycSubmit} className="dev-form-grid" noValidate>
+                  {devProfile && isEditingDevProfile && (
+                    <div className="dev-kyc-edit-bar">
+                      <div>
+                        <h4 className="dev-kyc-edit-bar-title">Edit Developer Registration Details</h4>
+                        <p className="dev-kyc-edit-bar-sub">
+                          Update your verified developer details below and save to sync across your public profile and releases.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={cancelEditDevProfile}
+                        className="dev-cancel-edit-btn"
+                      >
+                        Cancel
+                      </button>
                     </div>
-                  </div>
-                </div>
-
-                <div className="form-fields-grid grid-2">
-                  <div className="dev-field-group">
-                    <label>Mobile Contact Number <span className="req-star">*</span></label>
-                    <input
-                      type="tel"
-                      placeholder="10-digit mobile number"
-                      value={kycForm.phone}
-                      onChange={(e) => setKycForm({ ...kycForm, phone: e.target.value })}
-                      maxLength={10}
-                      required
-                    />
-                  </div>
-
-                  <div className="dev-field-group">
-                    <label>Developer Bio &amp; Overview (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Building lightweight tools and creative suites..."
-                      value={kycForm.bio || ''}
-                      onChange={(e) => setKycForm({ ...kycForm, bio: e.target.value })}
-                      maxLength={300}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '1rem', marginTop: '0.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
-                      <input
-                        type="checkbox"
-                        id="dev-kyc-agree"
-                        checked={kycForm.agreed}
-                        onChange={(e) => setKycForm({ ...kycForm, agreed: e.target.checked })}
-                        style={{ marginTop: '3px', cursor: 'pointer', accentColor: '#ffd700' }}
-                        required
-                      />
-                      <label htmlFor="dev-kyc-agree" style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5, cursor: 'pointer' }}>
-                        I have read the Developer Consent Notice and give affirmative consent to process my legal name, developer name, and contact phone number for developer publishing and platform accountability. I understand that I may withdraw this consent at any time.
-                      </label>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setShowConsentNoticeModal(true)}
-                      style={{ background: 'rgba(212, 175, 55, 0.15)', border: '1px solid rgba(212, 175, 55, 0.4)', color: '#ffd700', borderRadius: '8px', padding: '0.45rem 0.85rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
-                    >
-                      Read Consent Notice
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                  {devProfile && (
-                    <button
-                      type="button"
-                      onClick={handleWithdrawConsent}
-                      disabled={withdrawingConsent}
-                      style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.45)', color: '#fca5a5', padding: '0.65rem 1.25rem', borderRadius: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600 }}
-                    >
-                      {withdrawingConsent ? 'Withdrawing...' : 'Withdraw Consent'}
-                    </button>
                   )}
 
-                  <button
-                    type="submit"
-                    className="dev-primary-btn"
-                    disabled={submittingKyc}
-                  >
-                    {submittingKyc ? 'Saving...' : devProfile ? 'Update Developer Profile' : 'Accept Consent & Register'}
-                  </button>
-                </div>
-              </form>
+                  <div className="form-fields-grid grid-3">
+                    <div className="dev-field-group">
+                      <label>Full Legal Name <span className="req-star">*</span></label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Alex Morgan"
+                        value={kycForm.legalName}
+                        onChange={(e) => {
+                          setKycForm({ ...kycForm, legalName: e.target.value });
+                          if (kycFieldErrors.legalName) {
+                            setKycFieldErrors((prev) => ({ ...prev, legalName: '' }));
+                          }
+                        }}
+                        maxLength={80}
+                        className={kycFieldErrors.legalName ? 'dev-input-error' : ''}
+                        aria-invalid={Boolean(kycFieldErrors.legalName)}
+                        required
+                      />
+                      {kycFieldErrors.legalName && (
+                        <span className="dev-field-error">{kycFieldErrors.legalName}</span>
+                      )}
+                    </div>
+
+                    <div className="dev-field-group">
+                      <label>Public Developer / Studio Name <span className="req-star">*</span></label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Upper Studio"
+                        value={kycForm.displayName}
+                        onChange={(e) => {
+                          setKycForm({ ...kycForm, displayName: e.target.value });
+                          if (kycFieldErrors.displayName) {
+                            setKycFieldErrors((prev) => ({ ...prev, displayName: '' }));
+                          }
+                        }}
+                        maxLength={60}
+                        className={kycFieldErrors.displayName ? 'dev-input-error' : ''}
+                        aria-invalid={Boolean(kycFieldErrors.displayName)}
+                        required
+                      />
+                      {kycFieldErrors.displayName && (
+                        <span className="dev-field-error">{kycFieldErrors.displayName}</span>
+                      )}
+                    </div>
+
+                    <div className="dev-field-group">
+                      <label>
+                        Developer Username <span className="req-star">*</span>
+                        <small className="dev-hint-inline">(small letters, numbers, _, . only)</small>
+                      </label>
+                      <div className={`dev-username-wrap ${kycFieldErrors.username ? 'dev-input-error' : ''}`}>
+                        <span className="dev-username-prefix">@</span>
+                        <input
+                          type="text"
+                          placeholder="alex.dev_99"
+                          value={kycForm.username}
+                          onChange={(e) => {
+                            const val = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '');
+                            setKycForm({ ...kycForm, username: val });
+                            if (kycFieldErrors.username) {
+                              setKycFieldErrors((prev) => ({ ...prev, username: '' }));
+                            }
+                          }}
+                          maxLength={30}
+                          aria-invalid={Boolean(kycFieldErrors.username)}
+                          required
+                        />
+                      </div>
+                      {kycFieldErrors.username && (
+                        <span className="dev-field-error">{kycFieldErrors.username}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="form-fields-grid grid-2">
+                    <div className="dev-field-group">
+                      <label>Mobile Contact Number <span className="req-star">*</span></label>
+                      <input
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="10-digit mobile number"
+                        value={kycForm.phone}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/[^0-9+\-\s()]/g, '');
+                          setKycForm({ ...kycForm, phone: val });
+                          if (kycFieldErrors.phone) {
+                            setKycFieldErrors((prev) => ({ ...prev, phone: '' }));
+                          }
+                        }}
+                        maxLength={14}
+                        className={kycFieldErrors.phone ? 'dev-input-error' : ''}
+                        aria-invalid={Boolean(kycFieldErrors.phone)}
+                        required
+                      />
+                      {kycFieldErrors.phone && (
+                        <span className="dev-field-error">{kycFieldErrors.phone}</span>
+                      )}
+                    </div>
+
+                    <div className="dev-field-group">
+                      <div className="dev-field-label-row">
+                        <label>Developer Bio &amp; Overview (Optional)</label>
+                        <span className={`dev-char-counter ${(kycForm.bio || '').length >= 300 ? 'over-limit' : ''}`}>
+                          {(kycForm.bio || '').length}/300
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g. Building lightweight tools and creative suites..."
+                        value={kycForm.bio || ''}
+                        onChange={(e) => {
+                          setKycForm({ ...kycForm, bio: e.target.value });
+                          if (kycFieldErrors.bio) {
+                            setKycFieldErrors((prev) => ({ ...prev, bio: '' }));
+                          }
+                        }}
+                        maxLength={300}
+                        className={kycFieldErrors.bio ? 'dev-input-error' : ''}
+                        aria-invalid={Boolean(kycFieldErrors.bio)}
+                      />
+                      {kycFieldErrors.bio && (
+                        <span className="dev-field-error">{kycFieldErrors.bio}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ background: 'rgba(255,255,255,0.03)', border: kycFieldErrors.agreed ? '1px solid rgba(239, 68, 68, 0.8)' : '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '1rem', marginTop: '0.5rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flex: 1 }}>
+                        <input
+                          type="checkbox"
+                          id="dev-kyc-agree"
+                          checked={kycForm.agreed}
+                          onChange={(e) => {
+                            setKycForm({ ...kycForm, agreed: e.target.checked });
+                            if (kycFieldErrors.agreed) {
+                              setKycFieldErrors((prev) => ({ ...prev, agreed: '' }));
+                            }
+                          }}
+                          style={{ marginTop: '3px', cursor: 'pointer', accentColor: '#ffd700' }}
+                          required
+                        />
+                        <label htmlFor="dev-kyc-agree" style={{ fontSize: '0.84rem', color: '#e2e8f0', lineHeight: 1.5, cursor: 'pointer' }}>
+                          I have read the Developer Consent Notice and give affirmative consent to process my legal name, developer name, and contact phone number for developer publishing and platform accountability. I understand that I may withdraw this consent at any time.
+                        </label>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setShowConsentNoticeModal(true)}
+                        style={{ background: 'rgba(212, 175, 55, 0.15)', border: '1px solid rgba(212, 175, 55, 0.4)', color: '#ffd700', borderRadius: '8px', padding: '0.45rem 0.85rem', fontSize: '0.8rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      >
+                        Read Consent Notice
+                      </button>
+                    </div>
+                    {kycFieldErrors.agreed && (
+                      <span className="dev-field-error" style={{ marginTop: '0.5rem' }}>{kycFieldErrors.agreed}</span>
+                    )}
+                  </div>
+
+                  <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+                    {devProfile && isEditingDevProfile && (
+                      <button
+                        type="button"
+                        onClick={cancelEditDevProfile}
+                        disabled={submittingKyc}
+                        className="dev-cancel-btn"
+                      >
+                        Cancel
+                      </button>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="dev-primary-btn"
+                      disabled={submittingKyc}
+                    >
+                      {submittingKyc ? 'Saving...' : devProfile ? 'Save Changes' : 'Accept Consent & Register'}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               {/* STATUTORY CONSENT NOTICE MODAL POPUP */}
               {showConsentNoticeModal && (
@@ -2207,14 +2434,36 @@ export const DeveloperStudio = ({
             )}
 
             {activeTab === 'kyc' && (
-              <button
-                type="submit"
-                form="dev-kyc-form"
-                className="dev-primary-btn"
-                disabled={submittingKyc}
-              >
-                {submittingKyc ? 'Submitting...' : devProfile ? 'Update Verification Details' : 'Submit & Unlock Publishing'}
-              </button>
+              devProfile && !isEditingDevProfile ? (
+                <button
+                  type="button"
+                  className="dev-primary-btn"
+                  onClick={startEditDevProfile}
+                >
+                  Edit Details
+                </button>
+              ) : (
+                <>
+                  {devProfile && isEditingDevProfile && (
+                    <button
+                      type="button"
+                      className="dev-cancel-btn"
+                      onClick={cancelEditDevProfile}
+                      disabled={submittingKyc}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    form="dev-kyc-form"
+                    className="dev-primary-btn"
+                    disabled={submittingKyc}
+                  >
+                    {submittingKyc ? 'Saving...' : devProfile ? 'Save Changes' : 'Submit & Unlock Publishing'}
+                  </button>
+                </>
+              )
             )}
 
             {activeTab === 'products' && (

@@ -151,6 +151,139 @@ const getMyDeveloperProfile = async (req, res) => {
   }
 };
 
+const RESERVED_DEV_USERNAMES = new Set([
+  'admin',
+  'administrator',
+  'upperstore',
+  'upper-store',
+  'upper_store',
+  'upper-admin',
+  'upperofficial',
+  'official',
+  'support',
+  'root',
+  'system',
+  'api',
+  'null',
+  'undefined',
+  'me',
+  'profile',
+  'developer',
+  'vip',
+]);
+
+/**
+ * Validate developer registration/profile fields strictly and normalize values.
+ */
+const validateDeveloperProfileInput = ({ legalName, displayName, username, bio, phone }) => {
+  const cleanLegalName = typeof legalName === 'string' ? legalName.trim().replace(/\s+/g, ' ') : '';
+  if (!cleanLegalName) {
+    return { valid: false, field: 'legalName', message: 'Full Legal Name is required.' };
+  }
+  if (cleanLegalName.length < 2 || cleanLegalName.length > 80) {
+    return { valid: false, field: 'legalName', message: 'Full Legal Name must be between 2 and 80 characters.' };
+  }
+  const legalLetters = cleanLegalName.match(/\p{L}/gu) || [];
+  if (legalLetters.length < 2 || !/^[\p{L}\s.'-]+$/u.test(cleanLegalName)) {
+    return {
+      valid: false,
+      field: 'legalName',
+      message: 'Full Legal Name can only contain letters, spaces, dots, hyphens, and apostrophes.',
+    };
+  }
+
+  const cleanDisplayName = typeof displayName === 'string' ? displayName.trim().replace(/\s+/g, ' ') : '';
+  if (!cleanDisplayName) {
+    return { valid: false, field: 'displayName', message: 'Public Developer / Studio Name is required.' };
+  }
+  if (cleanDisplayName.length < 2 || cleanDisplayName.length > 60) {
+    return {
+      valid: false,
+      field: 'displayName',
+      message: 'Public Developer / Studio Name must be between 2 and 60 characters.',
+    };
+  }
+  if (/[<>]/.test(cleanDisplayName) || (cleanDisplayName.match(/[\p{L}\p{N}]/gu) || []).length < 2) {
+    return {
+      valid: false,
+      field: 'displayName',
+      message: 'Public Developer / Studio Name must contain at least 2 valid letters or numbers and no angle brackets.',
+    };
+  }
+
+  const rawUsername = typeof username === 'string' ? username.trim().replace(/^@+/, '').toLowerCase() : '';
+  if (!rawUsername) {
+    return { valid: false, field: 'username', message: 'Developer username is required.' };
+  }
+  if (rawUsername.length < 3 || rawUsername.length > 30) {
+    return {
+      valid: false,
+      field: 'username',
+      message: 'Developer username must be between 3 and 30 characters in length.',
+    };
+  }
+  if (!/^[a-z0-9_.]+$/.test(rawUsername)) {
+    return {
+      valid: false,
+      field: 'username',
+      message: 'Username can only contain small letters (a-z), numbers (0-9), underscores (_), and dots (.).',
+    };
+  }
+  if (/^[._]|[._]$/.test(rawUsername) || rawUsername.includes('..')) {
+    return {
+      valid: false,
+      field: 'username',
+      message: 'Username cannot start or end with a dot or underscore, or contain consecutive dots.',
+    };
+  }
+  if (/^\d+$/.test(rawUsername)) {
+    return {
+      valid: false,
+      field: 'username',
+      message: 'Username cannot be only numbers; include at least one lowercase letter.',
+    };
+  }
+  if (RESERVED_DEV_USERNAMES.has(rawUsername)) {
+    return {
+      valid: false,
+      field: 'username',
+      message: `Username @${rawUsername} is reserved and cannot be claimed.`,
+    };
+  }
+
+  const rawPhoneStr = phone !== undefined && phone !== null ? String(phone).trim() : '';
+  if (!rawPhoneStr) {
+    return { valid: false, field: 'phone', message: 'Mobile Contact Number is required.' };
+  }
+  if (/[a-zA-Z]/.test(rawPhoneStr)) {
+    return { valid: false, field: 'phone', message: 'Mobile Contact Number cannot contain letters.' };
+  }
+  let cleanPhone = rawPhoneStr.replace(/[\s\-()]/g, '');
+  if (/^\+91\d{10}$/.test(cleanPhone)) {
+    cleanPhone = cleanPhone.slice(3);
+  }
+  if (!/^\d{10}$/.test(cleanPhone) || cleanPhone.startsWith('0') || /^(\d)\1{9}$/.test(cleanPhone) || ['1234567890', '0123456789', '9876543210'].includes(cleanPhone)) {
+    return { valid: false, field: 'phone', message: 'Please enter a valid 10-digit mobile number.' };
+  }
+
+  const cleanBio = typeof bio === 'string' ? bio.trim() : '';
+  if (cleanBio.length > 300) {
+    return { valid: false, field: 'bio', message: 'Developer Bio cannot exceed 300 characters.' };
+  }
+  if (/[<>]/.test(cleanBio)) {
+    return { valid: false, field: 'bio', message: 'Developer Bio cannot contain HTML angle brackets (< or >).' };
+  }
+
+  return {
+    valid: true,
+    cleanLegalName,
+    cleanDisplayName,
+    cleanUsername: rawUsername,
+    cleanPhone,
+    cleanBio,
+  };
+};
+
 // @desc    Register or Update Developer Profile with Consent (DPDP Act 2023 Compliant)
 // @route   POST /api/developers/register
 // @access  Private (Active VIP Member)
@@ -166,47 +299,45 @@ const registerDeveloperKyc = async (req, res) => {
   const userId = req.user.uid;
   const cleanEmail = (req.user.email || '').trim().toLowerCase();
 
-  // 1. Validation of required fields: ONLY legal name, developer name, and phone
-  if (!legalName || !displayName || !phone) {
+  // 1. Strict server-side validation across all profile fields
+  const validation = validateDeveloperProfileInput({ legalName, displayName, username, bio, phone });
+  if (!validation.valid) {
     return res.status(400).json({
-      message: 'All required fields must be provided: Full Legal Name, Public Developer Name, and Mobile Number.',
+      field: validation.field,
+      message: validation.message,
     });
   }
 
-  // 2. Validate Phone Number (10 digits)
-  const cleanPhone = phone.toString().replace(/[\s-+()]/g, '');
-  if (!/^\d{10}$/.test(cleanPhone)) {
-    return res.status(400).json({
-      message: 'Invalid phone number. Must be a valid 10-digit mobile number.',
-    });
-  }
-
-  // 3. Validate Developer Username: lowercase letters, numbers, _, and . only
-  let cleanDevUsername = null;
-  if (username) {
-    const cand = username.trim().toLowerCase();
-    if (cand.length < 3 || cand.length > 30) {
-      return res.status(400).json({
-        message: 'Developer username must be between 3 and 30 characters in length.',
-      });
-    }
-    if (!/^[a-z0-9_.]+$/.test(cand)) {
-      return res.status(400).json({
-        message: 'Username can only contain small letters (a-z), numbers (0-9), underscores (_), and dots (.). No other special characters are allowed.',
-      });
-    }
-    // Check uniqueness across users
-    const userSnap = await db.collection('users').where('username', '==', cand).limit(1).get();
-    if (!userSnap.empty && userSnap.docs[0].id !== userId) {
-      return res.status(400).json({
-        message: 'Username @' + cand + ' is already taken. Please choose another.',
-      });
-    }
-    cleanDevUsername = cand;
-  }
+  const {
+    cleanLegalName,
+    cleanDisplayName,
+    cleanUsername: cleanDevUsername,
+    cleanPhone,
+    cleanBio,
+  } = validation;
 
   try {
-    // 4. Verify User exists and has active VIP membership
+    // 2. Check username uniqueness across BOTH users and developers collections
+    const userSnap = await db.collection('users').where('username', '==', cleanDevUsername).limit(1).get();
+    if (!userSnap.empty && userSnap.docs[0].id !== userId) {
+      return res.status(400).json({
+        field: 'username',
+        message: 'Username @' + cleanDevUsername + ' is already taken. Please choose another.',
+      });
+    }
+
+    const devUsernameSnap = await db.collection('developers').where('username', '==', cleanDevUsername).limit(1).get();
+    if (!devUsernameSnap.empty) {
+      const takenData = devUsernameSnap.docs[0].data();
+      if (takenData.userId !== userId && (takenData.email || '').toLowerCase() !== cleanEmail) {
+        return res.status(400).json({
+          field: 'username',
+          message: 'Username @' + cleanDevUsername + ' is already taken. Please choose another.',
+        });
+      }
+    }
+
+    // 3. Verify User exists and has active VIP membership
     let userDocRef = null;
     let userData = null;
 
@@ -242,21 +373,29 @@ const registerDeveloperKyc = async (req, res) => {
       });
     }
 
-    // 5. Check for existing developer document
+    // 4. Check for existing developer document
     let existingDevSnap = await db.collection('developers').where('userId', '==', userId).limit(1).get();
     if (existingDevSnap.empty && cleanEmail) {
       existingDevSnap = await db.collection('developers').where('email', '==', cleanEmail).limit(1).get();
     }
 
+    const oldUsername = !existingDevSnap.empty
+      ? (existingDevSnap.docs[0].data().username || userData.username || '')
+      : (userData.username || '');
+    const oldDisplayName = !existingDevSnap.empty
+      ? (existingDevSnap.docs[0].data().displayName || userData.displayName || '')
+      : (userData.displayName || '');
+
     const now = new Date();
     const nowIso = now.toISOString();
+    const resolvedBio = bio !== undefined ? cleanBio : (userData.bio || '').trim().slice(0, 300);
     const devPayload = {
       userId,
       email: cleanEmail,
       username: cleanDevUsername || userData.username || null,
-      legalName: legalName.trim(),
-      displayName: displayName.trim(),
-      bio: (bio || userData.bio || '').trim().slice(0, 500),
+      legalName: cleanLegalName,
+      displayName: cleanDisplayName,
+      bio: resolvedBio,
       phone: cleanPhone,
       vipPlan: membership?.plan || 'pro',
       avatar: userData.photoURL || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(cleanEmail)}`,
@@ -311,7 +450,7 @@ const registerDeveloperKyc = async (req, res) => {
       try {
         const uUpdate = {
           isDeveloper: true,
-          developerDisplayName: displayName.trim(),
+          developerDisplayName: cleanDisplayName,
           developerJoinedAt: devJoinedAt,
           developerUpdatedAt: nowIso,
           developerConsentStatus: 'active',
@@ -322,7 +461,7 @@ const registerDeveloperKyc = async (req, res) => {
           uUpdate.username = cleanDevUsername;
         }
         if (bio !== undefined) {
-          uUpdate.bio = (bio || '').trim().slice(0, 500);
+          uUpdate.bio = cleanBio;
         }
         await userDocRef.update(uUpdate);
       } catch (uErr) {
@@ -330,15 +469,91 @@ const registerDeveloperKyc = async (req, res) => {
       }
     }
 
-    // Invalidate search cache
+    // Sync changed username / displayName to published products, notifications, and follows
+    const usernameChanged = Boolean(cleanDevUsername && oldUsername.toLowerCase() !== cleanDevUsername.toLowerCase());
+    const displayNameChanged = Boolean(cleanDisplayName && oldDisplayName !== cleanDisplayName);
+    if (usernameChanged || displayNameChanged) {
+      try {
+        const prodDocsMap = new Map();
+        if (userId) {
+          const pById = await db.collection('products').where('developerId', '==', userId).get();
+          pById.docs.forEach((d) => prodDocsMap.set(d.id, d));
+        }
+        if (cleanEmail) {
+          const pByEmail = await db.collection('products').where('developerEmail', '==', cleanEmail).get();
+          pByEmail.docs.forEach((d) => prodDocsMap.set(d.id, d));
+        }
+        if (prodDocsMap.size > 0) {
+          const batch = db.batch();
+          prodDocsMap.forEach((pDoc) => {
+            const pUpdate = {};
+            if (usernameChanged) pUpdate.developerUsername = cleanDevUsername;
+            if (displayNameChanged) pUpdate.developerName = cleanDisplayName;
+            batch.update(pDoc.ref, pUpdate);
+          });
+          await batch.commit();
+        }
+      } catch (pSyncErr) {
+        console.warn('Sync products author error:', pSyncErr.message);
+      }
+
+      try {
+        const notifDocsMap = new Map();
+        if (userId) {
+          const nById = await db.collection('notifications').where('authorId', '==', userId).get();
+          nById.docs.forEach((d) => notifDocsMap.set(d.id, d));
+        }
+        if (cleanEmail) {
+          const nByEmail = await db.collection('notifications').where('authorEmail', '==', cleanEmail).get();
+          nByEmail.docs.forEach((d) => notifDocsMap.set(d.id, d));
+        }
+        if (notifDocsMap.size > 0) {
+          const nBatch = db.batch();
+          notifDocsMap.forEach((nDoc) => {
+            const nUpdate = {};
+            if (usernameChanged) nUpdate.authorUsername = cleanDevUsername;
+            if (displayNameChanged) nUpdate.authorName = cleanDisplayName;
+            nBatch.update(nDoc.ref, nUpdate);
+          });
+          await nBatch.commit();
+        }
+      } catch (nSyncErr) {
+        console.warn('Sync notifications author error:', nSyncErr.message);
+      }
+
+      if (usernameChanged && oldUsername) {
+        try {
+          const oldUname = oldUsername.toLowerCase().trim();
+          const asFollowerSnap = await db.collection('developer_follows').where('followerId', '==', userId).get();
+          for (const fDoc of asFollowerSnap.docs) {
+            await fDoc.ref.update({ followerUsername: cleanDevUsername }).catch(() => {});
+          }
+          const asDevSnap = await db.collection('developer_follows').where('developerUserId', '==', userId).get();
+          for (const fDoc of asDevSnap.docs) {
+            await fDoc.ref.update({ developerUsername: cleanDevUsername }).catch(() => {});
+          }
+          const asDevOldSnap = await db.collection('developer_follows').where('developerUsername', '==', oldUname).get();
+          for (const fDoc of asDevOldSnap.docs) {
+            await fDoc.ref.update({ developerUsername: cleanDevUsername, developerUserId: userId }).catch(() => {});
+          }
+        } catch (fSyncErr) {
+          console.warn('Sync developer_follows author error:', fSyncErr.message);
+        }
+      }
+    }
+
+    // Invalidate search and products caches
     try {
       invalidateSearchCache();
+      cacheService.invalidate('products_list');
     } catch (e) {
       // ignore
     }
 
     res.json({
-      message: 'Developer profile registered successfully with statutory consent. You can now publish software releases and send notifications.',
+      message: !existingDevSnap.empty
+        ? 'Developer profile details updated successfully.'
+        : 'Developer profile registered successfully with statutory consent. You can now publish software releases and send notifications.',
       developer: {
         id: devId,
         ...devPayload,

@@ -581,10 +581,11 @@
   background: rgba(34, 197, 94, 0.08);
   border: 1px solid rgba(34, 197, 94, 0.25);
   border-radius: 14px;
-  padding: 1rem 1.25rem;
+  padding: 1.25rem 1.4rem;
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
 }
 
 .status-badge-circle {
@@ -1315,6 +1316,90 @@
   padding-left: 0.25rem !important;
   box-shadow: none !important;
   flex: 1;
+}
+
+/* Inline Field Validation & Edit Details Controls */
+.dev-field-group input.dev-input-error,
+.dev-field-group textarea.dev-input-error,
+.dev-username-wrap.dev-input-error {
+  border-color: rgba(239, 68, 68, 0.85) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
+}
+
+.dev-field-error {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #fca5a5;
+  line-height: 1.35;
+  margin-top: 0.15rem;
+  display: block;
+}
+
+.dev-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dev-char-counter {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.dev-char-counter.over-limit {
+  color: #fca5a5;
+}
+
+.dev-edit-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, rgba(230, 25, 25, 0.22) 0%, rgba(255, 42, 42, 0.14) 100%);
+  border: 1px solid rgba(255, 42, 42, 0.55);
+  color: #ffffff;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.dev-edit-profile-btn:hover {
+  background: linear-gradient(135deg, #ff2a2a 0%, #e61919 100%);
+  border-color: #ff2a2a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(230, 25, 25, 0.32);
+}
+
+.dev-kyc-edit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 42, 42, 0.3);
+  border-radius: 12px;
+  padding: 0.85rem 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.dev-kyc-edit-bar-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.dev-kyc-edit-bar-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
 }
 
 /* 13. Limit Alert Card & Allowance Strip */
