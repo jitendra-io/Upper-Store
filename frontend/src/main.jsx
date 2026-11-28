@@ -20,9 +20,19 @@ if (typeof window !== 'undefined' && window.fetch) {
       }
       return res;
     } catch (err) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        window.dispatchEvent(new CustomEvent('upperNetworkOffline'));
+      }
       throw err;
     }
   };
+}
+
+// Register lightweight offline Service Worker in production
+if (import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
 }
 
 // Security notice: Warn against DevTools tampering and Self-XSS attacks

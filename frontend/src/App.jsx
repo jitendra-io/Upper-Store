@@ -18,7 +18,9 @@ import DeveloperProfile from './pages/DeveloperProfile';
 import DeveloperStudio from './pages/DeveloperStudio';
 import NotFound from './pages/NotFound';
 import Forbidden from './pages/Forbidden';
+import Offline from './pages/Offline';
 import MaintenanceBreak from './components/MaintenanceBreak';
+import OfflineBanner from './components/OfflineBanner';
 import FallingSnowDecoration from './components/FallingSnowDecoration';
 import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
@@ -159,6 +161,7 @@ function AppContent() {
     '/vip-club',
     '/developer-studio',
     '/studio',
+    '/offline',
   ];
   const isKnownRoute =
     exactKnownPaths.includes(location.pathname) ||
@@ -173,12 +176,14 @@ function AppContent() {
     !isKnownRoute ||
     location.pathname === '/404' ||
     location.pathname === '/403' ||
-    location.pathname === '/forbidden';
+    location.pathname === '/forbidden' ||
+    location.pathname === '/offline';
 
   const showFullFooter = !isMaintenance && !isAdmin && !modalOpen && !isErrorRoute;
 
   return (
     <div className="app-container">
+      <OfflineBanner />
       <BackgroundAnimation />
       <FallingSnowDecoration />
       <Navbar onOpenSearch={openSearch} disabled={isMaintenance} />
@@ -211,6 +216,7 @@ function AppContent() {
             <Route path="/404" element={<NotFound />} />
             <Route path="/403" element={<Forbidden />} />
             <Route path="/forbidden" element={<Forbidden />} />
+            <Route path="/offline" element={<Offline />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </div>
