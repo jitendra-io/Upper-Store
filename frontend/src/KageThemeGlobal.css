@@ -404,3 +404,18 @@ button svg,
     will-change: auto !important;
   }
 }
+
+/* ── Hamburger vertical stack & crisp bar sizing ────────────────────────── */
+.mobile-toggle-btn span {
+  width: 20px !important;
+  height: 2px !important;
+  border-radius: 2px !important;
+  flex-shrink: 0 !important;
+}
+
+@media (max-width: 860px) {
+  .mobile-toggle-btn {
+    flex-direction: column !important;
+    gap: 5px !important;
+  }
+}
