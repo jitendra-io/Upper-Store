@@ -326,3 +326,76 @@ button svg,
   padding: 0 !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   MOBILE NAVBAR & 60FPS SCROLL PERFORMANCE FIXES
+   ========================================================================== */
+@media (max-width: 860px) {
+  .mobile-toggle-btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    z-index: 1005 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .navbar-inner,
+  .nav-container {
+    height: 56px !important;
+    padding: 0 0.75rem !important;
+    gap: 6px !important;
+  }
+
+  .nav-logo,
+  .navbar-brand {
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
+    gap: 6px !important;
+  }
+
+  .nav-logo-text {
+    font-size: 0.95rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .nav-actions {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .nav-icon-btn,
+  .nav-search-btn,
+  .notification-bell-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+  }
+
+  .nav-signin-btn {
+    padding: 5px 10px !important;
+    font-size: 0.74rem !important;
+    min-height: 32px !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Smooth 60fps mobile scrolling: disable heavy canvas & blur repaints on phone */
+@media (max-width: 768px) {
+  .kage-botanical-canvas {
+    display: none !important;
+  }
+  .kage-botanical-layer {
+    will-change: auto !important;
+  }
+}
