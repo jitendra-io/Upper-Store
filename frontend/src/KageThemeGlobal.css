@@ -459,3 +459,13 @@ button svg,
     flex-shrink: 0 !important;
   }
 }
+
+/* ── Disable Home screen 3D WebGL background animation on mobile phones ── */
+@media (max-width: 768px) {
+  .kage-home-root canvas,
+  #kage-stage canvas,
+  .stage canvas,
+  canvas.webgl {
+    display: none !important;
+  }
+}
