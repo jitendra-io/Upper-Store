@@ -419,3 +419,20 @@ button svg,
     gap: 5px !important;
   }
 }
+
+/* ── Product card "Details →" button: Obsidian Black Glass ──────────────── */
+.bento-action-btn {
+  background: rgba(10, 14, 18, 0.72) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(223, 231, 224, 0.16) !important;
+  color: #dfe7e0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.bento-action-btn:hover {
+  background: rgba(16, 22, 28, 0.88) !important;
+  border-color: rgba(224, 35, 28, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 16px rgba(224, 35, 28, 0.18) !important;
+}
