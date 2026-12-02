@@ -346,9 +346,13 @@ html {
     }
   }
   .modal-mobile-drag-bar {
-    display: flex !important;
-    justify-content: center !important;
-    padding: 10px 0 4px !important;
+    display: block !important;
+    width: 40px !important;
+    height: 4px !important;
+    padding: 0 !important;
+    margin: 10px auto 4px !important;
+    border-radius: 999px !important;
+    background: rgba(223, 231, 224, 0.28) !important;
   }
   .modal-content-grid {
     grid-template-columns: 1fr !important;
