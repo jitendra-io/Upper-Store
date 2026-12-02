@@ -469,3 +469,14 @@ button svg,
     display: none !important;
   }
 }
+
+/* ── Ensure all Home 3D WebGL canvases are stopped/hidden on mobile ──────── */
+@media (max-width: 768px) {
+  .kage-shell canvas,
+  .kage-stage canvas,
+  body > canvas {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
