@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import logoImg from '../assets/logo.jpg';
+import eliteBadgeImg from '../assets/elite-badge-preview.png';
+import proBadgeImg from '../assets/pro-badge-preview.png';
 import './Press.css';
 
 const PRESS_RELEASES = [
@@ -14,36 +16,36 @@ const PRESS_RELEASES = [
     id: 'pr-2',
     date: 'September 28, 2026',
     tag: 'Security Milestone',
-    title: 'Upper Store Enforces 100% Cryptographic SHA-256 Package Verification',
-    summary: 'All software packages distributed across the platform are now cryptographically verified prior to publishing to guarantee zero malware risk.'
+    title: 'Upper Store Enforces Cryptographic SHA-256 Package Inspection',
+    summary: 'Software packages distributed across the platform include cryptographic SHA-256 digest metadata prior to publishing.'
   },
   {
     id: 'pr-3',
     date: 'September 25, 2026',
     tag: 'Infrastructure',
-    title: 'Global Edge CDN Integration with ImageKit for Ultra-Fast Media Rendering',
-    summary: 'Partnered with ImageKit CDN to serve web branding, application screenshots, and digital assets globally with SSL edge optimization.'
+    title: 'Global Edge CDN Integration with ImageKit for Fast Media Rendering',
+    summary: 'Integrated ImageKit CDN to serve web branding, application screenshots, and digital assets globally with SSL edge optimization.'
   }
 ];
 
 const EDITORIAL_IMAGERY = [
   {
     id: 'img-1',
-    title: 'Upper Store Web Interface',
-    type: 'Desktop Screenshot',
-    url: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=600'
+    title: 'Upper Store Official Crest',
+    type: 'Brand Mark',
+    url: logoImg
   },
   {
     id: 'img-2',
-    title: 'Mobile Client Preview',
-    type: 'Android App Mockup',
-    url: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&q=80&w=600'
+    title: 'Elite VIP Creator Preview',
+    type: 'Membership UI',
+    url: eliteBadgeImg
   },
   {
     id: 'img-3',
-    title: 'Obsidian & Crimson UI Design Assets',
-    type: 'Vector Package Banner',
-    url: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600'
+    title: 'Pro Creator Ring Preview',
+    type: 'Membership UI',
+    url: proBadgeImg
   }
 ];
 
@@ -230,20 +232,20 @@ const Press = () => {
 
         <div className="stats-metric-grid">
           <div className="metric-card">
-            <span className="metric-val gold-text">100%</span>
-            <span className="metric-lbl">Verified Packages (SHA-256)</span>
+            <span className="metric-val gold-text">SHA-256</span>
+            <span className="metric-lbl">Cryptographic Checksums</span>
           </div>
           <div className="metric-card">
-            <span className="metric-val green-text">99.9%</span>
-            <span className="metric-lbl">Infrastructure Uptime</span>
+            <span className="metric-val green-text">Monitored</span>
+            <span className="metric-lbl">Live API Health Status</span>
           </div>
           <div className="metric-card">
             <span className="metric-val blue-text">Global</span>
             <span className="metric-lbl">ImageKit Edge CDN Reach</span>
           </div>
           <div className="metric-card">
-            <span className="metric-val purple-text">Zero</span>
-            <span className="metric-lbl">Adware & Bloatware Policy</span>
+            <span className="metric-val purple-text">Direct</span>
+            <span className="metric-lbl">GitHub Release Distribution</span>
           </div>
         </div>
       </section>

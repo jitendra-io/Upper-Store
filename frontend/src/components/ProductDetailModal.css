@@ -5,6 +5,20 @@
    Zero horizontal overflow guaranteed on all device viewports.
    ========================================================================= */
 
+/* Backdrop fade-in with progressive blur */
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  to {
+    opacity: 1;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+}
+
 .modal-backdrop-overlay {
   position: fixed;
   inset: 0;
@@ -23,6 +37,7 @@
   overscroll-behavior: contain;
   overflow-x: hidden;
   box-sizing: border-box;
+  animation: backdropFadeIn 0.32s ease both;
 }
 
 .modal-card-container {
@@ -41,8 +56,10 @@
   background: rgba(15, 15, 22, 0.98);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
-  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(230, 25, 25, 0.2);
-  animation: modalPopUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95),
+              0 0 55px rgba(230, 25, 25, 0.24),
+              inset 0 1px 0 rgba(255,255,255,0.05);
+  animation: modalPopUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .modal-card-container::-webkit-scrollbar {
@@ -51,14 +68,20 @@
   height: 0;
 }
 
+/* Richer entrance: scale + lift + blur dissolve */
 @keyframes modalPopUp {
   0% {
     opacity: 0;
-    transform: scale(0.96) translateY(20px);
+    transform: scale(0.90) translateY(44px);
+    filter: blur(8px);
+  }
+  50% {
+    filter: blur(0px);
   }
   100% {
     opacity: 1;
     transform: scale(1) translateY(0);
+    filter: blur(0);
   }
 }
 

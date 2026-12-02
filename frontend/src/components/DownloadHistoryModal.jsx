@@ -6,6 +6,7 @@ import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, clearUserDownlo
 import { VipAvatar, VipFlairBadge } from './VipAvatar';
 import { getUserVipTier } from '../utils/vipValidator';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
+import logoImg from '../assets/logo.jpg';
 import './DownloadHistoryModal.css';
 
 const DownloadHistoryModal = ({ isOpen, onClose }) => {
@@ -206,7 +207,7 @@ const DownloadHistoryModal = ({ isOpen, onClose }) => {
                 <div key={item.downloadId} className="history-item-card">
                   <div className="history-item-thumb">
                     <img
-                      src={item.image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200'}
+                      src={item.image || logoImg}
                       alt={item.title}
                     />
                   </div>

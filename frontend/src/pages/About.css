@@ -14,6 +14,11 @@
   z-index: 1;
 }
 
+.about-container > section {
+  position: relative;
+  z-index: 2;
+}
+
 /* 1. Hero */
 .about-hero {
   text-align: center;

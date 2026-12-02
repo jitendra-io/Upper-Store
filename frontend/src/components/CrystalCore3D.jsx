@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LayersIcon, StarIcon, ActivityIcon, ShieldCheckIcon } from './Icons';
 import './CrystalCore3D.css';
 
-const CrystalCore3D = ({ minimal = false }) => {
+const CrystalCore3D = ({ minimal = false, telemetry = null }) => {
   const mountRef = useRef(null);
 
   useEffect(() => {
@@ -259,10 +259,16 @@ const CrystalCore3D = ({ minimal = false }) => {
             </div>
           </div>
 
-          {/* Floating Top-Right Uptime Pill */}
+          {/* Floating Top-Right Live Status Pill */}
           <div className="floating-badge badge-top-right">
             <span className="uptime-status-dot" />
-            <span className="uptime-text">99.05% System Uptime</span>
+            <span className="uptime-text">
+              {telemetry?.healthStatus === 'Online'
+                ? 'Backend API Online'
+                : telemetry?.healthStatus === 'Offline'
+                  ? 'API Offline Check'
+                  : 'Syncing Live Catalog'}
+            </span>
           </div>
 
           {/* Floating Bottom-Left Pre-Publish Verification Badge */}
@@ -272,22 +278,24 @@ const CrystalCore3D = ({ minimal = false }) => {
             </div>
             <div className="badge-text-col">
               <span className="badge-title">Pre-Publish Tested</span>
-              <span className="badge-subtitle">Zero-Trust Sandbox Audit</span>
+              <span className="badge-subtitle">SHA-256 Binary Audit</span>
             </div>
           </div>
 
-          {/* Floating Bottom-Right Telemetry Card */}
+          {/* Floating Bottom-Right Real Catalog Telemetry Card */}
           <div className="floating-badge badge-bottom-right">
             <div className="telemetry-stat">
-              <span className="telemetry-value">5+</span>
-              <span className="telemetry-label">Curated Products</span>
+              <span className="telemetry-value">
+                {typeof telemetry?.productCount === 'number' ? telemetry.productCount : '--'}
+              </span>
+              <span className="telemetry-label">Live Products</span>
             </div>
             <div className="telemetry-divider" />
             <div className="telemetry-stat">
               <span className="telemetry-value-flex">
-                100% <StarIcon size={14} className="crimson-star" />
+                {typeof telemetry?.verifiedCount === 'number' ? telemetry.verifiedCount : '--'} <StarIcon size={14} className="crimson-star" />
               </span>
-              <span className="telemetry-label">SHA-256 Verified</span>
+              <span className="telemetry-label">SHA-256 Audited</span>
             </div>
           </div>
 

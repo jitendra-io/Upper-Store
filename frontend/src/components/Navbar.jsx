@@ -36,22 +36,7 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
   const [downloadCount, setDownloadCount] = useState(0);
   const [licenseCount, setLicenseCount] = useState(0);
   const location = useLocation();
-  const { user: authUser, token, isLoggedIn: authLoggedIn, openAuthModal, logout } = useAuth();
-  const mockUser = location.search.includes('mock=user-pro') ? {
-    displayName: 'Alex Rivers',
-    username: 'alexrivers',
-    email: 'alex@horizex.io',
-    provider: 'google',
-    membership: { plan: 'pro', validUntil: '2027-11-07T00:00:00.000Z' }
-  } : location.search.includes('mock=user') ? {
-    displayName: 'Jitendra Sharma',
-    username: 'jitendra',
-    email: 'jitendra@horizex.io',
-    provider: 'google',
-    membership: { plan: 'elite', validUntil: '2027-11-07T00:00:00.000Z' }
-  } : null;
-  const user = authUser || mockUser;
-  const isLoggedIn = authLoggedIn || Boolean(mockUser);
+  const { user, token, isLoggedIn, openAuthModal, logout } = useAuth();
   const dropdownRef = useRef(null);
 
   useEffect(() => {
