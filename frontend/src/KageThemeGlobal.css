@@ -310,13 +310,18 @@
   color: #ff8c86 !important;
 }
 
-/* 3. Ensure inner spans/icons inside buttons never get a background box */
-button span,
+/* 3. Ensure inner spans/icons inside buttons never get a background box (except hamburger bars) */
+button:not(.mobile-toggle-btn) span,
 button svg,
-[class*="btn"] span,
+[class*="btn"]:not(.mobile-toggle-btn) span,
 [class*="btn"] svg {
   background: transparent !important;
   border: none !important;
+}
+
+.mobile-toggle-btn span {
+  background: #dfe7e0 !important;
+  display: block !important;
 }
 
 /* Keep card price text clean without a box/border */
