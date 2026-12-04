@@ -1175,7 +1175,14 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <button className="admin-logout-btn" onClick={handleLogout}>
+        <button
+          className="admin-logout-btn"
+          onClick={() => {
+            if (window.confirm('Are you sure you want to sign out of the Admin Dashboard?')) {
+              handleLogout();
+            }
+          }}
+        >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>

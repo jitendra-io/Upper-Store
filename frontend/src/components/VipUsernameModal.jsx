@@ -98,11 +98,9 @@ export const VipUsernameModal = ({ isOpen, onClose, onOpenVipClub }) => {
       val = val.replace(/^@+/, '');
     }
     // Filter out disallowed characters on the fly
-    val = val.replace(/[^a-z0-9_.]/g, '');
-    if (val.length <= 30) {
-      setNewUsername(val);
-      setErrorMsg('');
-    }
+    val = val.replace(/[^a-z0-9_.]/g, '').slice(0, 16);
+    setNewUsername(val);
+    setErrorMsg('');
   };
 
   // Form Submission
@@ -123,8 +121,8 @@ export const VipUsernameModal = ({ isOpen, onClose, onOpenVipClub }) => {
       return;
     }
 
-    if (!clean || clean.length < 3) {
-      setErrorMsg('Username must be at least 3 characters long.');
+    if (!clean || clean.length < 3 || clean.length > 16) {
+      setErrorMsg('Username must be between 3 and 16 characters long.');
       return;
     }
 
@@ -285,7 +283,7 @@ export const VipUsernameModal = ({ isOpen, onClose, onOpenVipClub }) => {
                   value={newUsername}
                   onChange={handleInputChange}
                   disabled={loading || isAtLimit || statusLoading}
-                  maxLength={30}
+                  maxLength={16}
                   autoComplete="off"
                   autoCapitalize="none"
                   autoCorrect="off"
@@ -314,7 +312,7 @@ export const VipUsernameModal = ({ isOpen, onClose, onOpenVipClub }) => {
               )}
 
               <small className="handle-rules-note">
-                Allowed: lowercase letters (a-z), numbers (0-9), underscores (_), and dots (.). Length: 3-30 chars.
+                Allowed: lowercase letters (a-z), numbers (0-9), underscores (_), and dots (.). Length: 3-16 chars.
               </small>
             </div>
 

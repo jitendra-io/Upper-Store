@@ -441,39 +441,56 @@ const Products = () => {
           </div>
 
           {activeSection === 'products' && (
-            <div className="products-view-toggle" role="group" aria-label="Catalog View Mode">
-              <button
-                type="button"
-                className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                onClick={() => handleViewModeChange('grid')}
-                title="Cards View"
-                aria-label="Cards View"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="3" width="7" height="7"></rect>
-                  <rect x="14" y="14" width="7" height="7"></rect>
-                  <rect x="3" y="14" width="7" height="7"></rect>
-                </svg>
-                <span>Cards</span>
-              </button>
-              <button
-                type="button"
-                className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
-                onClick={() => handleViewModeChange('list')}
-                title="List View"
-                aria-label="List View"
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="8" y1="6" x2="21" y2="6"></line>
-                  <line x1="8" y1="12" x2="21" y2="12"></line>
-                  <line x1="8" y1="18" x2="21" y2="18"></line>
-                  <line x1="3" y1="6" x2="3.01" y2="6"></line>
-                  <line x1="3" y1="12" x2="3.01" y2="12"></line>
-                  <line x1="3" y1="18" x2="3.01" y2="18"></line>
-                </svg>
-                <span>List</span>
-              </button>
+            <div className="products-controls-right-group">
+              <div className="products-view-toggle" role="group" aria-label="Catalog View Mode">
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  onClick={() => handleViewModeChange('grid')}
+                  title="Cards View"
+                  aria-label="Cards View"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                  <span>Cards</span>
+                </button>
+                <button
+                  type="button"
+                  className={`view-toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
+                  onClick={() => handleViewModeChange('list')}
+                  title="List View"
+                  aria-label="List View"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                    <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                    <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                  </svg>
+                  <span>List</span>
+                </button>
+              </div>
+
+              {/* Quick Category Filter Button (Shown next to Cards/List on mobile & when right sidebar is open) */}
+              <div className="sidebar-open-filter-wrap">
+                <button
+                  type="button"
+                  className={`sidebar-filter-pill-btn ${mobileFilterOpen ? 'active' : ''}`}
+                  onClick={() => setMobileFilterOpen((prev) => !prev)}
+                  aria-expanded={mobileFilterOpen}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                  <span>Filter: {selectedCategory}</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -635,37 +652,69 @@ const Products = () => {
             <div className="products-list-view">
               {paginatedProducts.map((product) => {
                 const safeLogo = getSafeImageUrl(product.logo);
+                const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
+                const rawUsername = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '')).trim();
+                const isOfficial = !product.developerId && (!rawUsername || rawUsername.toLowerCase() === 'upperstore' || product.isStoreOfficial);
+                const devHandle = isOfficial ? 'upperstore' : rawUsername.replace(/^@/, '');
+                const isInspecting = selectedProduct?.id === product.id;
+
                 return (
                   <div
                     key={product.id}
-                    className="product-list-row"
+                    className={`product-list-row ${isInspecting ? 'inspecting' : ''}`}
+                    data-cursor="interactive"
                     onClick={() => setSelectedProduct(product)}
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                    }}
                   >
                     <div className="product-list-left">
-                      {product.logo ? (
-                        <img
-                          src={safeLogo}
-                          alt=""
-                          className="product-list-logo"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                            const sibling = e.currentTarget.parentElement?.querySelector('.product-list-logo-fallback');
-                            if (sibling) sibling.style.display = 'flex';
-                          }}
-                        />
-                      ) : null}
-                      <div
-                        className="product-list-logo-fallback"
-                        style={{ display: product.logo ? 'none' : 'flex' }}
-                      >
-                        <LayersIcon size={16} />
+                      <div className="product-list-icon-box">
+                        {product.logo ? (
+                          <img
+                            src={safeLogo}
+                            alt=""
+                            className="product-list-logo"
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                              const sibling = e.currentTarget.parentElement?.querySelector('.product-list-logo-fallback');
+                              if (sibling) sibling.style.display = 'flex';
+                            }}
+                          />
+                        ) : null}
+                        <div
+                          className="product-list-logo-fallback"
+                          style={{ display: product.logo ? 'none' : 'flex' }}
+                        >
+                          <LayersIcon size={16} />
+                        </div>
                       </div>
-                      <span className="product-list-title" title={product.title}>
-                        {product.title}
-                      </span>
+
+                      <div className="product-list-info">
+                        <div className="product-list-title-row">
+                          <span className="product-list-title" title={product.title}>
+                            {product.title}
+                          </span>
+                          {product.version && (
+                            <span className="product-list-version">v{product.version}</span>
+                          )}
+                          <Link
+                            to={'/developer/' + devHandle}
+                            className="product-list-dev"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            @{devHandle}
+                          </Link>
+                        </div>
+                        <p className="product-list-desc" title={product.description}>
+                          {product.description}
+                        </p>
+                      </div>
                     </div>
 
                     <div className="product-list-right">
@@ -681,16 +730,22 @@ const Products = () => {
                         />
                       </div>
 
+                      <span className="product-list-sep">·</span>
+                      <span className="product-list-downloads">↓ {downloadsCount}</span>
+                      <span className="product-list-price">
+                        {product.price ? String(product.price).replace(/\$\s*₹/g, '₹').replace(/₹\s*\$/g, '₹') : 'Free'}
+                      </span>
+
                       <button
                         type="button"
+                        data-cursor="interactive"
                         className="product-list-details-btn"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedProduct(product);
                         }}
                       >
-                        <span>Details</span>
-                        <ArrowRightIcon size={13} />
+                        <span>{isInspecting ? 'Inspecting' : 'Details →'}</span>
                       </button>
                     </div>
                   </div>

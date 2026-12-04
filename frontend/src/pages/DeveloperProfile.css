@@ -1439,3 +1439,374 @@
     font-size: 0.58rem;
   }
 }
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON THEME (DEVELOPER PROFILE)
+   ========================================================================== */
+body.swiss-theme-active .dev-profile-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+  color: #F3F3F5;
+}
+
+body.swiss-theme-active .dev-cover-banner,
+body.swiss-theme-active .dev-banner-wrapper {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+}
+
+body.swiss-theme-active .dev-sidebar-card,
+body.swiss-theme-active .dev-profile-card,
+body.swiss-theme-active .dev-app-card,
+body.swiss-theme-active .dev-product-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.swiss-theme-active .dev-app-card:hover,
+body.swiss-theme-active .dev-product-card:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .dev-stat-box,
+body.swiss-theme-active .dev-metric-pill,
+body.swiss-theme-active .dev-mini-stat {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 10px !important;
+}
+
+body.swiss-theme-active .dev-follow-btn:not(.following) {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .dev-share-btn,
+body.swiss-theme-active .dev-edit-btn,
+body.swiss-theme-active .dev-follow-btn.following {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .dev-share-btn:hover,
+body.swiss-theme-active .dev-edit-btn:hover {
+  border-color: #e0231c !important;
+}
+
+body.swiss-theme-active .dev-handle-text,
+body.swiss-theme-active .dev-username-handle {
+  color: #e0231c !important;
+}
+
+/* Remove unnecessary multi-color badges/tags */
+body.swiss-theme-active .dev-profile-container [class*="badge"]:not(.vip-badge):not(.crimson-dot-pulse),
+body.swiss-theme-active .dev-profile-container [class*="tag"] {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+}
+
+/* Mobile & Phone Responsiveness for Developer Profile */
+@media (max-width: 768px) {
+  body.swiss-theme-active .dev-profile-container {
+    padding: 1rem 0.85rem 4rem !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  body.swiss-theme-active .dev-profile-layout,
+  body.swiss-theme-active .dev-main-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1.25rem !important;
+  }
+
+  body.swiss-theme-active .dev-products-grid,
+  body.swiss-theme-active .dev-apps-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.9rem !important;
+  }
+
+  body.swiss-theme-active .dev-banner-wrapper,
+  body.swiss-theme-active .dev-cover-banner {
+    height: 150px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* ==========================================================================
+   EXACT .dev-ref-* SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON OVERRIDES
+   (No Creators bar; clean mobile & desktop responsiveness)
+   ========================================================================== */
+body.swiss-theme-active .dev-ref-page-container {
+  max-width: 1280px !important;
+  margin: 0 auto !important;
+  padding-bottom: 5.5rem !important;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .dev-ref-back-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+body.swiss-theme-active .dev-ref-back-btn:hover {
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+body.swiss-theme-active .dev-ref-banner-frame {
+  position: relative !important;
+  width: 100% !important;
+  height: 260px !important;
+  min-height: 260px !important;
+  max-height: 260px !important;
+  flex-shrink: 0 !important;
+  contain: strict !important;
+  overflow: hidden !important;
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.swiss-theme-active .dev-ref-banner-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+}
+
+body.swiss-theme-active .dev-ref-display-name {
+  color: #F3F3F5 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+body.swiss-theme-active .dev-ref-username-tag {
+  color: #e0231c !important;
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+}
+
+body.swiss-theme-active .dev-ref-community-pill,
+body.swiss-theme-active .dev-ref-official-pill,
+body.swiss-theme-active .dev-ref-count-chip {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  box-shadow: none !important;
+}
+
+body.swiss-theme-active .dev-ref-bio-text,
+body.swiss-theme-active .dev-ref-bio-default,
+body.swiss-theme-active .dev-ref-meta-item {
+  color: #9494A0 !important;
+}
+
+body.swiss-theme-active .dev-ref-metric-card,
+body.swiss-theme-active .dev-ref-empty-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+body.swiss-theme-active .dev-ref-metric-card.metric-clickable:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .dev-ref-action-pill-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .dev-ref-action-pill-btn:hover {
+  border-color: #e0231c !important;
+}
+
+body.swiss-theme-active .dev-ref-action-pill-btn.follow-btn:not(.following),
+body.swiss-theme-active .dev-ref-action-pill-btn.edit-btn {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+}
+
+body.swiss-theme-active .dev-ref-action-pill-btn.follow-btn:not(.following):hover,
+body.swiss-theme-active .dev-ref-action-pill-btn.edit-btn:hover {
+  background: linear-gradient(135deg, #ff2a2a 0%, #b31212 100%) !important;
+}
+
+@media (max-width: 768px) {
+  body.swiss-theme-active .dev-ref-page-container {
+    padding: 1rem 0.85rem 4rem !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  body.swiss-theme-active .dev-ref-banner-frame {
+    height: 180px !important;
+    min-height: 180px !important;
+    max-height: 180px !important;
+    border-radius: 12px !important;
+  }
+
+  body.swiss-theme-active .dev-ref-header-actions-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.9rem !important;
+  }
+
+  body.swiss-theme-active .dev-ref-actions-group {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
+
+  body.swiss-theme-active .dev-ref-metrics-bar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.65rem !important;
+  }
+}
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL PROFILE SIDEBAR, STATS & PUBLISHED CARDS (EXACT CLASSES)
+   ========================================================================== */
+body.swiss-theme-active .dev-storefront-layout {
+  display: grid !important;
+  grid-template-columns: 360px 1fr !important;
+  gap: 1.75rem !important;
+  align-items: start !important;
+}
+
+body.swiss-theme-active .dev-profile-sidebar {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+  padding: 1.5rem !important;
+  margin-top: -56px !important;
+  position: relative !important;
+  z-index: 10 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7) !important;
+}
+
+body.swiss-theme-active .dev-sidebar-social-strip,
+body.swiss-theme-active .dev-segmented-stats-bar.stats-3-col {
+  background: transparent !important;
+  border: none !important;
+  gap: 0.5rem !important;
+  padding: 0 !important;
+}
+
+body.swiss-theme-active .dev-sidebar-social-strip .stat-segment,
+body.swiss-theme-active .dev-segmented-stats-bar .stat-segment {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 10px !important;
+  padding: 0.6rem 0.5rem !important;
+}
+
+body.swiss-theme-active .dev-sidebar-social-strip .stat-segment.stat-clickable:hover,
+body.swiss-theme-active .dev-segmented-stats-bar .stat-segment.stat-clickable:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .stat-segment-val {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .stat-segment-val.highlight-crimson {
+  color: #e0231c !important;
+}
+
+body.swiss-theme-active .stat-segment-lbl {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  color: #686875 !important;
+}
+
+body.swiss-theme-active .dev-showcase-title {
+  color: #F3F3F5 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+body.swiss-theme-active .dev-mini-product-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.swiss-theme-active .dev-mini-product-card:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .dev-mini-card-cat,
+body.swiss-theme-active .dev-mini-card-price {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+}
+
+/* Mobile & Phone Responsiveness for .dev-storefront-layout */
+@media (max-width: 960px) {
+  body.swiss-theme-active .dev-storefront-layout {
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem !important;
+  }
+
+  body.swiss-theme-active .dev-profile-sidebar {
+    margin-top: -36px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.swiss-theme-active .dev-profile-sidebar {
+    margin-top: -24px !important;
+    padding: 1.15rem !important;
+    border-radius: 14px !important;
+  }
+
+  body.swiss-theme-active .dev-sidebar-header-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+  }
+
+  body.swiss-theme-active .dev-ref-page-container {
+    padding-bottom: 3.5rem !important;
+  }
+
+  body.swiss-theme-active .dev-ref-banner-frame {
+    height: 145px !important;
+    min-height: 145px !important;
+    max-height: 145px !important;
+    border-radius: 12px !important;
+  }
+
+  body.swiss-theme-active .dev-products-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+}

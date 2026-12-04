@@ -384,12 +384,19 @@ const ProductDetailModal = ({ product, onClose }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [termsModalOpen, permissionsModalOpen, reviewModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
 
-  // Smooth scroll lock without resetting scroll position or triggering immediate layout thrash
+  // Reflow left content on desktop when right sidebar is open; lock scroll only on mobile
   useEffect(() => {
+    document.body.classList.add('inspector-sidebar-open');
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640;
+    if (!isMobile) {
+      return () => {
+        document.body.classList.remove('inspector-sidebar-open');
+      };
+    }
+
     const prevBodyOverflow = document.body.style.overflow;
     const prevTouchAction = document.body.style.touchAction;
 
-    // Use requestAnimationFrame so the opening slide-up animation begins before forced layout recalculation
     const rafId = requestAnimationFrame(() => {
       document.body.style.overflow = 'hidden';
       document.body.style.touchAction = 'none';
@@ -397,6 +404,7 @@ const ProductDetailModal = ({ product, onClose }) => {
 
     return () => {
       cancelAnimationFrame(rafId);
+      document.body.classList.remove('inspector-sidebar-open');
       document.body.style.overflow = prevBodyOverflow;
       document.body.style.touchAction = prevTouchAction;
     };
@@ -416,11 +424,53 @@ const ProductDetailModal = ({ product, onClose }) => {
         {/* Mobile Drag Indicator */}
         <div className="modal-mobile-drag-bar" onClick={onClose} role="button" tabIndex={0} aria-label="Dismiss modal" />
 
-        {/* Close Icon */}
-        <button className="modal-close-icon" onClick={onClose} aria-label="Close modal">
-          <CloseIcon size={16} />
-        </button>
+        {/* Sticky Sidebar Top Header ("PRODUCT DETAILS" or Sub-View Back + Close) */}
+        <div className="sidebar-sticky-header">
+          {releaseNotesModalOpen || permissionsModalOpen ? (
+            <button
+              type="button"
+              className="sidebar-back-btn"
+              onClick={() => {
+                setReleaseNotesModalOpen(false);
+                setPermissionsModalOpen(false);
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <span>{releaseNotesModalOpen ? 'RELEASE NOTES' : 'DECLARED PERMISSIONS'}</span>
+            </button>
+          ) : (
+            <div className="sidebar-sticky-title">
+              <span className="sidebar-sticky-dot" />
+              <span>PRODUCT DETAILS</span>
+            </div>
+          )}
+          <button className="modal-close-icon sidebar-close-btn" onClick={onClose} aria-label="Close modal">
+            <CloseIcon size={16} />
+          </button>
+        </div>
 
+        {releaseNotesModalOpen ? (
+          <div className="sidebar-inline-subview">
+            <h3 className="sidebar-subview-heading">{product.title} — Full Release Notes</h3>
+            <div className="sidebar-subview-body">
+              <MarkdownViewer content={product.releaseNotes || (Array.isArray(product.features) ? product.features.join('\n') : '') || 'No release notes provided.'} />
+            </div>
+          </div>
+        ) : permissionsModalOpen ? (
+          <div className="sidebar-inline-subview">
+            <h3 className="sidebar-subview-heading">Declared Runtime Permissions ({product.securityDetails?.permissions?.length || 0})</h3>
+            <div className="sidebar-permissions-list">
+              {(product.securityDetails?.permissions || []).map((perm, idx) => (
+                <div key={idx} className="sidebar-permission-item">
+                  <span className="sidebar-perm-dot" />
+                  <span>{typeof perm === 'string' ? perm : (perm?.name || perm?.label || JSON.stringify(perm))}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
         <div className="modal-content-grid">
           {/* LEFT COLUMN: Media Preview & Persona Trust Highlights */}
           <div className="modal-media-column">
@@ -505,16 +555,45 @@ const ProductDetailModal = ({ product, onClose }) => {
                 </div>
               )}
               <div className="modal-header-info">
-                <h2 className="modal-product-title">{product.title}</h2>
+                <div className="modal-title-dev-row">
+                  <h2 className="modal-product-title">{product.title}</h2>
+                  {(() => {
+                    const devHandle = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '') || 'upperstore').replace(/^@/, '');
+                    return (
+                      <Link
+                        to={'/developer/' + devHandle}
+                        className="modal-developer-attribution clickable-dev-link"
+                        title={'View @' + devHandle + ' Profile'}
+                        onClick={() => { if (onClose) onClose(); }}
+                      >
+                        <VipAvatar
+                          src={product.developerAvatar || '/logo.png'}
+                          alt={'@' + devHandle}
+                          plan={getProductDevTier(product)}
+                          size="xs"
+                          fallbackSeed={devHandle}
+                        />
+                        <span className="modal-dev-handle-text">@{devHandle}</span>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="dev-redirect-icon">
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                          <polyline points="15 3 21 3 21 9"></polyline>
+                          <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                      </Link>
+                    );
+                  })()}
+                </div>
+
                 <div className="modal-meta-pills">
-                  <span className="pill-item">v{product.version || '1.0.0'}</span>
-                  {/* 5-Star Review Rating Button */}
+                  <span className="pill-item version-pill">v{product.version || '1.0.0'}</span>
+                  <span className="modal-meta-sep">·</span>
                   <StarRatingBadge
                     productId={product.id}
                     initialRating={product.averageRating || 5.0}
                     initialCount={product.reviewsCount || 0}
                     onClick={() => setReviewModalOpen(true)}
                   />
+                  <span className="modal-meta-sep">·</span>
                   <span className="pill-item download-count-pill">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: '4px', verticalAlign: 'middle' }}>
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -523,45 +602,14 @@ const ProductDetailModal = ({ product, onClose }) => {
                     </svg>
                     {formatDownloadCount(downloadCount)} Downloads
                   </span>
+                  <span className="modal-meta-sep">·</span>
                   <span className="pill-item price-pill">{product.price}</span>
                 </div>
-                {(() => {
-                  const devHandle = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '') || 'upperstore').replace(/^@/, '');
-                  return (
-                    <Link
-                      to={'/developer/' + devHandle}
-                      className="modal-developer-attribution clickable-dev-link"
-                      title={'View @' + devHandle + ' Profile'}
-                      onClick={() => { if (onClose) onClose(); }}
-                    >
-                      <VipAvatar
-                        src={product.developerAvatar || '/logo.png'}
-                        alt={'@' + devHandle}
-                        plan={getProductDevTier(product)}
-                        size="sm"
-                        fallbackSeed={devHandle}
-                      />
-                      <span className="modal-dev-handle-text">@{devHandle}</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="dev-redirect-icon" style={{ marginLeft: '4px' }}>
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                        <polyline points="15 3 21 3 21 9"></polyline>
-                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                      </svg>
-                    </Link>
-                  );
-                })()}
+
                 {Array.isArray(product.tags) && product.tags.filter(Boolean).length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginTop: '0.45rem' }}>
-                    {product.tags.filter(Boolean).slice(0, 2).map((tag, idx) => (
-                      <span key={idx} style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 600,
-                        color: '#ff4d4d',
-                        background: 'rgba(230, 25, 25, 0.1)',
-                        border: '1px solid rgba(230, 25, 25, 0.3)',
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '6px'
-                      }}>
+                  <div className="modal-keywords-row">
+                    {product.tags.filter(Boolean).slice(0, 4).map((tag, idx) => (
+                      <span key={idx} className="modal-keyword-item">
                         {tag}
                       </span>
                     ))}
@@ -893,6 +941,7 @@ const ProductDetailModal = ({ product, onClose }) => {
             </div>
           )}
         </div>
+        )}
       </div>
 
       {/* ONE-TIME TERMS & CONDITIONS ACCEPTANCE MODAL */}
@@ -904,21 +953,13 @@ const ProductDetailModal = ({ product, onClose }) => {
         onClose={() => setTermsModalOpen(false)}
       />
 
-      {/* PRODUCT REVIEWS POPUP FROM DETAILS */}
+      {/* PRODUCT REVIEWS (DOCKED IN SAME SIDEBAR ON DESKTOP) */}
       {reviewModalOpen && (
         <ProductReviewsModal
           product={product}
           isOpen={reviewModalOpen}
           onClose={() => setReviewModalOpen(false)}
-        />
-      )}
-
-      {/* PRODUCT DECLARED PERMISSIONS POPUP FROM DETAILS */}
-      {permissionsModalOpen && (
-        <ProductPermissionsModal
-          product={product}
-          isOpen={permissionsModalOpen}
-          onClose={() => setPermissionsModalOpen(false)}
+          showBack={true}
         />
       )}
 
@@ -938,15 +979,6 @@ const ProductDetailModal = ({ product, onClose }) => {
         <VipClubModal
           isOpen={vipModalOpen}
           onClose={() => setVipModalOpen(false)}
-        />
-      )}
-
-      {/* FULL RELEASE NOTES & CHANGELOG READER MODAL */}
-      {releaseNotesModalOpen && (
-        <ReleaseNotesModal
-          product={product}
-          isOpen={releaseNotesModalOpen}
-          onClose={() => setReleaseNotesModalOpen(false)}
         />
       )}
     </div>

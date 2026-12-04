@@ -861,3 +861,70 @@
     padding: 0.5rem 0.6rem;
   }
 }
+
+/* =========================================================================
+   SWISS-INDUSTRIAL GRAY UNIFICATION FOR ALL REVIEW TAGS, BADGES & BUTTONS
+   ========================================================================= */
+.reviews-modal-card .reviews-count-badge,
+.reviews-modal-card .reviews-avg-rating,
+.reviews-modal-card .review-pinned-badge,
+.reviews-modal-card .review-verified-badge,
+.reviews-modal-card .reviews-already-banner,
+.reviews-modal-card [class*="badge"],
+.reviews-modal-card [class*="tag"],
+.reviews-modal-card [class*="pill"] {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  box-shadow: none !important;
+}
+
+.reviews-modal-card .reviews-count-badge svg,
+.reviews-modal-card .reviews-avg-rating svg,
+.reviews-modal-card .review-verified-badge svg,
+.reviews-modal-card .review-pinned-badge svg,
+.reviews-modal-card .reviews-already-banner svg {
+  color: #9494A0 !important;
+  stroke: #9494A0 !important;
+  fill: none !important;
+}
+
+.reviews-modal-card .review-delete-btn,
+.reviews-modal-card .reviews-delete-btn,
+.reviews-modal-card button[class*="delete"] {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  box-shadow: none !important;
+}
+
+.reviews-modal-card .review-delete-btn:hover,
+.reviews-modal-card .reviews-delete-btn:hover,
+.reviews-modal-card button[class*="delete"]:hover {
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+/* Make Already Reviewed notice banner & review card borders clean Swiss-Industrial Gray */
+.reviews-modal-card .reviews-banner-notice,
+.reviews-modal-card .reviews-banner-notice.existing-review,
+.reviews-modal-card .reviews-banner-notice.auth-prompt,
+.reviews-modal-card .reviews-banner-notice.info {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  box-shadow: none !important;
+}
+
+.reviews-modal-card .reviews-banner-notice p svg {
+  color: #9494A0 !important;
+  stroke: #9494A0 !important;
+}
+
+.reviews-modal-card .review-card,
+.reviews-modal-card .review-card.is-own,
+.reviews-modal-card .review-card.pinned {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  box-shadow: none !important;
+}

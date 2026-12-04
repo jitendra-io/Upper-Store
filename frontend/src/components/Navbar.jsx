@@ -760,8 +760,12 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                         title="Account Settings"
                         aria-label="Account Settings"
                       >
-                        <GearIcon size={17} />
+                        <GearIcon size={15} />
                       </button>
+                      <span className="dropdown-active-pill">
+                        <span className="dropdown-active-dot" />
+                        ACTIVE
+                      </span>
                       <div className="dropdown-avatar-wrapper">
                         <VipAvatar
                           src={userAvatar}
@@ -782,13 +786,33 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                           onClick={closeMenu}
                           title="View your profile"
                         >
-                          @{user?.username || user?.email?.split('@')[0]}
+                          <span>@{user?.username || user?.email?.split('@')[0]}</span>
+                          <span aria-hidden="true">↗</span>
                         </Link>
                       </div>
                     </div>
 
                     <div className="dropdown-menu-list">
-                      {/* DEVELOPER STUDIO BUTTON FOR ACTIVE VIPs */}
+                      <Link
+                        to={`/developer/${user?.username || user?.email?.split('@')[0]}`}
+                        className="dropdown-item-btn"
+                        onClick={closeMenu}
+                      >
+                        <div className="dropdown-item-left">
+                          <span className="dropdown-item-icon neutral">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                              <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                          </span>
+                          <div className="dropdown-item-text-col">
+                            <span className="dropdown-item-label">Public Profile</span>
+                            <span className="dropdown-item-sub">View creator page</span>
+                          </div>
+                        </div>
+                        <span className="dropdown-item-arrow">→</span>
+                      </Link>
+
                       {isUserVipActive(user) && (
                         <Link
                           to="/developer-studio"
@@ -797,15 +821,41 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                         >
                           <div className="dropdown-item-left">
                             <span className="dropdown-item-icon dev-icon-box">
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M16 18l6-6-6-6"></path>
                                 <path d="M8 6l-6 6 6 6"></path>
                               </svg>
                             </span>
-                            <span className="dropdown-item-label">Developer Studio</span>
+                            <div className="dropdown-item-text-col">
+                              <span className="dropdown-item-label">Developer Studio</span>
+                              <span className="dropdown-item-sub">Manage releases &amp; audits</span>
+                            </div>
                           </div>
+                          <span className="dropdown-item-arrow">→</span>
                         </Link>
                       )}
+
+                      <div className="dropdown-menu-divider" />
+
+                      <button
+                        type="button"
+                        className="dropdown-item-btn dropdown-signout-btn"
+                        onClick={() => {
+                          closeMenu();
+                          if (window.confirm('Are you sure you want to sign out of your account?')) {
+                            logout();
+                          }
+                        }}
+                      >
+                        <div className="dropdown-item-left">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#686875' }}>
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                          </svg>
+                          <span className="dropdown-signout-label">Sign Out</span>
+                        </div>
+                      </button>
                     </div>
                   </div>
                 );

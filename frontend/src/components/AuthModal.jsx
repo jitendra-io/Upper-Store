@@ -90,14 +90,14 @@ const AuthModal = () => {
 
   const handleUsernameChange = (e) => {
     const raw = e.target.value.toLowerCase();
-    const filtered = raw.replace(/[^a-z0-9_.]/g, '');
+    const filtered = raw.replace(/[^a-z0-9_.]/g, '').slice(0, 16);
     setUsername(filtered);
     if (!filtered) {
       setUsernameError('Username is required.');
     } else if (filtered.length < 3) {
       setUsernameError('Username must be at least 3 characters.');
-    } else if (filtered.length > 30) {
-      setUsernameError('Username cannot exceed 30 characters.');
+    } else if (filtered.length > 16) {
+      setUsernameError('Username cannot exceed 16 characters.');
     } else if (!/^[a-z0-9_.]+$/.test(filtered)) {
       setUsernameError('Only small letters, numbers, _ and . allowed.');
     } else {
@@ -125,8 +125,8 @@ const AuthModal = () => {
           return;
         }
         const cleanUser = username.trim().toLowerCase();
-        if (!cleanUser || cleanUser.length < 3) {
-          setErrorMsg('Username must be at least 3 characters long.');
+        if (!cleanUser || cleanUser.length < 3 || cleanUser.length > 16) {
+          setErrorMsg('Username must be between 3 and 16 characters.');
           setLoading(false);
           return;
         }
@@ -291,7 +291,7 @@ const AuthModal = () => {
             <div className="auth-field">
               <label>
                 Username <span className="req-star">*</span>
-                <span className="auth-field-subhint">(small letters, numbers, _, . only)</span>
+                <span className="auth-field-subhint">(a-z, 0-9, _, . only, max 16 chars)</span>
               </label>
               <div className="auth-username-input-wrap">
                 <span className="auth-username-prefix">@</span>
@@ -300,10 +300,10 @@ const AuthModal = () => {
                   name="user_username_new"
                   autoComplete="off"
                   required
-                  placeholder="alex.dev_99"
+                  placeholder="alex.dev_9"
                   value={username}
                   onChange={handleUsernameChange}
-                  maxLength={30}
+                  maxLength={16}
                 />
               </div>
               {usernameError && <small className="auth-field-error-msg">{usernameError}</small>}

@@ -216,11 +216,11 @@ const validateDeveloperProfileInput = ({ legalName, displayName, username, bio, 
   if (!rawUsername) {
     return { valid: false, field: 'username', message: 'Developer username is required.' };
   }
-  if (rawUsername.length < 3 || rawUsername.length > 30) {
+  if (rawUsername.length < 3 || rawUsername.length > 16) {
     return {
       valid: false,
       field: 'username',
-      message: 'Developer username must be between 3 and 30 characters in length.',
+      message: 'Developer username must be between 3 and 16 characters in length.',
     };
   }
   if (!/^[a-z0-9_.]+$/.test(rawUsername)) {

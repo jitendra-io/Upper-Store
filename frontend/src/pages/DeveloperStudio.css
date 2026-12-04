@@ -236,3 +236,83 @@
     margin: 1.5rem auto;
   }
 }
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON DEVELOPER STUDIO
+   ========================================================================== */
+body.swiss-theme-active .studio-page-container,
+body.swiss-theme-active .dev-studio-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+}
+
+body.swiss-theme-active .studio-card,
+body.swiss-theme-active .dev-studio-card,
+body.swiss-theme-active .studio-main-card,
+body.swiss-theme-active .studio-section-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.72) !important;
+}
+
+body.swiss-theme-active .studio-tab-btn,
+body.swiss-theme-active .dev-studio-tab {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .studio-tab-btn.active,
+body.swiss-theme-active .dev-studio-tab.active {
+  background: rgba(224, 35, 28, 0.14) !important;
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .studio-page-container input,
+body.swiss-theme-active .studio-page-container textarea,
+body.swiss-theme-active .studio-page-container select,
+body.swiss-theme-active .dev-studio-container input,
+body.swiss-theme-active .dev-studio-container textarea,
+body.swiss-theme-active .dev-studio-container select {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .studio-page-container input:focus,
+body.swiss-theme-active .studio-page-container textarea:focus,
+body.swiss-theme-active .studio-page-container select:focus,
+body.swiss-theme-active .dev-studio-container input:focus,
+body.swiss-theme-active .dev-studio-container textarea:focus {
+  border-color: #e0231c !important;
+  outline: none !important;
+}
+
+body.swiss-theme-active .studio-submit-btn,
+body.swiss-theme-active .studio-primary-btn {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+/* Mobile & Phone Responsiveness for Developer Studio */
+@media (max-width: 768px) {
+  body.swiss-theme-active .studio-page-container,
+  body.swiss-theme-active .dev-studio-container {
+    padding: 1rem 0.85rem 4rem !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  body.swiss-theme-active .studio-form-row,
+  body.swiss-theme-active .studio-grid-2,
+  body.swiss-theme-active .studio-grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+}

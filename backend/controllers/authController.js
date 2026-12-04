@@ -183,7 +183,7 @@ const setupAdmin = async (req, res) => {
  * - Unique across users
  * - Can contain small letters (a-z), numbers (0-9), underscores (_), and dots (.) only
  * - No uppercase letters, spaces, or other special characters
- * - Length: 3 to 30 characters
+ * - Length: 3 to 16 characters
  */
 const validateUsernameFormat = (username) => {
   if (!username || typeof username !== 'string') {
@@ -197,8 +197,8 @@ const validateUsernameFormat = (username) => {
   if (clean.length < 3) {
     return { valid: false, message: 'Username must be at least 3 characters long.' };
   }
-  if (clean.length > 30) {
-    return { valid: false, message: 'Username cannot exceed 30 characters.' };
+  if (clean.length > 16) {
+    return { valid: false, message: 'Username cannot exceed 16 characters.' };
   }
   if (!/^[a-z0-9_.]+$/.test(clean)) {
     return {
@@ -210,18 +210,17 @@ const validateUsernameFormat = (username) => {
 };
 
 /**
- * Generate a unique compliant username from email/name
+ * Generate a unique compliant username from the first 16 characters of the email prefix
  */
 const generateUniqueUsername = async (identifier, excludeUserId = null) => {
   let base = (identifier || 'user')
     .split('@')[0]
     .toLowerCase()
     .replace(/[^a-z0-9_.]/g, '_')
-    .slice(0, 20);
+    .slice(0, 16);
   if (!base || base.length < 3) {
-    base = 'user_' + Math.floor(100 + Math.random() * 900);
+    base = ('user_' + Math.floor(100 + Math.random() * 900)).slice(0, 16);
   }
-  base = base.replace(/[^a-z0-9_.]/g, '_');
   let candidate = base;
   let counter = 1;
   while (true) {
@@ -233,7 +232,8 @@ const generateUniqueUsername = async (identifier, excludeUserId = null) => {
     if (excludeUserId && doc.id === excludeUserId) {
       return candidate;
     }
-    candidate = base.slice(0, 22) + '_' + counter;
+    const suffix = '_' + counter;
+    candidate = base.slice(0, Math.max(1, 16 - suffix.length)) + suffix;
     counter++;
   }
 };
@@ -286,12 +286,17 @@ const registerUser = async (req, res) => {
     return res.status(400).json({ message: 'Display name cannot exceed 50 characters.' });
   }
 
-  // Validate Username: must be unique, lowercase letters, numbers, _, and . only
-  const uv = validateUsernameFormat(username);
-  if (!uv.valid) {
-    return res.status(400).json({ message: uv.message });
+  // Validate Username (if provided) or generate from first 10 chars of email prefix
+  let cleanUsername;
+  if (username && String(username).trim()) {
+    const uv = validateUsernameFormat(username);
+    if (!uv.valid) {
+      return res.status(400).json({ message: uv.message });
+    }
+    cleanUsername = uv.clean;
+  } else {
+    cleanUsername = await generateUniqueUsername(cleanEmail);
   }
-  const cleanUsername = uv.clean;
 
   try {
     

@@ -64,7 +64,10 @@ function AppContent() {
     location.pathname === '/products' ||
     location.pathname === '/about' ||
     location.pathname === '/faq' ||
-    location.pathname === '/contact';
+    location.pathname === '/contact' ||
+    location.pathname.startsWith('/developer') ||
+    location.pathname.startsWith('/dev/') ||
+    location.pathname === '/studio';
 
   // Apply Swiss-Industrial dark theme body class on core storefront routes
   useEffect(() => {
@@ -80,9 +83,9 @@ function AppContent() {
     };
   }, [isSwissThemeRoute]);
 
-  // Global Precision Custom Cursor on Swiss-Industrial routes (Desktop fine pointer only)
+  // Global Precision Custom Cursor across ALL routes & modals (Desktop fine pointer only)
   useEffect(() => {
-    if (!isSwissThemeRoute || typeof window === 'undefined') return;
+    if (typeof window === 'undefined') return;
     if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const dot = cursorDotRef.current;
@@ -98,7 +101,7 @@ function AppContent() {
       mouseY = e.clientY;
       document.body.classList.add('cursor-active');
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      const interactive = e.target.closest('button, a, input, textarea, select, [data-cursor="interactive"]');
+      const interactive = e.target.closest('button, a, input, textarea, select, [role="button"], [data-cursor="interactive"]');
       document.body.classList.toggle('cursor-hover', Boolean(interactive));
     };
 
@@ -126,7 +129,7 @@ function AppContent() {
       document.removeEventListener('mouseleave', onMouseLeave);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [isSwissThemeRoute]);
+  }, []);
 
   // Auto scroll to top on every navigation route, hash, or search change
   useEffect(() => {
@@ -255,7 +258,7 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      {isSwissThemeRoute && typeof document !== 'undefined' && createPortal(
+      {typeof document !== 'undefined' && createPortal(
         <>
           <div id="swiss-cursor-dot" ref={cursorDotRef} aria-hidden="true" />
           <div id="swiss-cursor-ring" ref={cursorRingRef} aria-hidden="true" />

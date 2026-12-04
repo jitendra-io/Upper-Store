@@ -134,6 +134,8 @@
 
 .nav-user-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .nav-user-pill {
@@ -1133,43 +1135,40 @@
     display: flex !important;
     align-items: center;
     gap: 0.75rem;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 600;
     width: 100%;
-    padding: 0.85rem 1.15rem;
-    border-radius: 12px;
-    color: #ffffff;
-    background: rgba(20, 20, 27, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    transition: all 0.25s ease;
+    padding: 0.78rem 0.95rem;
+    border-radius: 10px;
+    color: #F3F3F5;
+    background: #18181D;
+    border: 1px solid #25252B;
+    transition: border-color 0.18s ease, background 0.18s ease;
     cursor: pointer;
     text-align: left;
     box-sizing: border-box;
     font-family: inherit;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.25rem;
   }
 
   .mobile-drawer-search-btn svg {
-    color: #ff2a2a;
-    stroke: #ff2a2a;
+    color: #9494A0;
+    stroke: #9494A0;
     flex-shrink: 0;
-    transition: transform 0.2s ease, filter 0.2s ease;
+    transition: color 0.18s ease, stroke 0.18s ease;
   }
 
   .mobile-drawer-search-btn:hover,
   .mobile-drawer-search-btn:active {
-    background: rgba(230, 25, 25, 0.16);
-    border-color: rgba(230, 25, 25, 0.55);
-    color: #ffffff;
-    box-shadow: 0 0 20px rgba(230, 25, 25, 0.3);
-    transform: translateY(-1px);
+    background: #202026;
+    border-color: #3A3A44;
+    color: #F3F3F5;
   }
 
   .mobile-drawer-search-btn:hover svg,
   .mobile-drawer-search-btn:active svg {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 8px rgba(230, 25, 25, 0.6));
+    color: #F3F3F5;
+    stroke: #F3F3F5;
   }
 
   /* Backdrop: Sits between the page and the sliding drawer */
@@ -1180,11 +1179,11 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(6, 6, 8, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 10001;
-    animation: backdropFade 0.25s ease;
+    animation: backdropFade 0.22s ease;
   }
 
   @keyframes backdropFade {
@@ -1197,41 +1196,42 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(230, 25, 25, 0.25);
-    margin-bottom: 0.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #25252B;
+    margin-bottom: 0.65rem;
   }
 
   .drawer-title {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #e61919;
+    font-family: 'JetBrains Mono', var(--font-mono), monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #686875;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.1em;
   }
 
   .drawer-close-btn {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    background: #1B1B20;
+    border: 1px solid #25252B;
+    color: #9494A0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
   }
 
   .drawer-close-btn:hover {
-    background: rgba(239, 68, 68, 0.35);
-    border-color: #ef4444;
-    color: #ffffff;
+    background: #202026;
+    border-color: #3A3A44;
+    color: #F3F3F5;
   }
 
-  /* Solid opaque dark drawer strictly above backdrop */
+  /* Solid opaque Swiss-Industrial drawer strictly above backdrop */
   .nav-links {
     position: fixed !important;
     top: 0 !important;
@@ -1240,15 +1240,15 @@
     max-width: 320px !important;
     height: 100vh !important;
     height: 100dvh !important;
-    background: #0f0f14 !important;
-    border-left: 1px solid rgba(230, 25, 25, 0.35) !important;
-    box-shadow: -15px 0 50px rgba(0, 0, 0, 0.98) !important;
+    background: #131316 !important;
+    border-left: 1px solid #25252B !important;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.75) !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
     align-items: stretch !important;
-    padding: 1.5rem 1.25rem 2.5rem !important;
-    gap: 0.5rem !important;
-    transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    padding: 1.25rem 1.15rem max(1.5rem, env(safe-area-inset-bottom, 20px)) !important;
+    gap: 0.45rem !important;
+    transition: right 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
     z-index: 10002 !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
@@ -1264,64 +1264,67 @@
   .nav-links a {
     display: flex;
     align-items: center;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 0.92rem;
+    font-weight: 500;
     width: 100%;
-    padding: 0.85rem 1rem;
+    padding: 0.78rem 0.95rem;
     border-radius: 10px;
-    color: #f1f5f9;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    transition: all 0.2s ease;
+    color: #9494A0;
+    background: #18181D;
+    border: 1px solid #25252B;
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
     text-decoration: none;
     box-sizing: border-box;
   }
 
+  .nav-links a::after {
+    display: none !important;
+  }
+
   .nav-links a:hover {
-    background: rgba(230, 25, 25, 0.1);
-    color: #e61919;
-    border-color: rgba(230, 25, 25, 0.25);
+    background: #202026;
+    color: #F3F3F5;
+    border-color: #3A3A44;
   }
 
   .nav-links a.active-link {
-    background: rgba(230, 25, 25, 0.16);
-    color: #e61919;
-    border-color: rgba(230, 25, 25, 0.4);
-    border-left: 4px solid #e61919;
-    font-weight: 700;
+    background: #1B1B20;
+    color: #F3F3F5;
+    border-color: #3A3A44;
+    border-left: 2px solid #e0231c;
+    font-weight: 600;
   }
 
   .mobile-drawer-signout-btn {
     display: flex !important;
     align-items: center;
     justify-content: center;
-    gap: 0.65rem;
+    gap: 0.6rem;
     width: 100%;
-    margin: 1.25rem 0 0.5rem;
-    padding: 0.85rem 1rem;
-    border-radius: 12px;
-    background: rgba(239, 68, 68, 0.12);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: #ff6666;
-    font-size: 0.95rem;
-    font-weight: 700;
+    margin: 1rem 0 0.4rem;
+    padding: 0.78rem 1rem;
+    border-radius: 10px;
+    background: #1B1B20;
+    border: 1px solid rgba(224, 35, 28, 0.32);
+    color: #e0231c;
+    font-size: 0.88rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     box-sizing: border-box;
     font-family: inherit;
   }
 
   .mobile-drawer-signout-btn svg {
-    color: #ff6666;
+    color: #e0231c;
     flex-shrink: 0;
   }
 
   .mobile-drawer-signout-btn:hover,
   .mobile-drawer-signout-btn:active {
-    background: #ef4444;
+    background: #e0231c;
     color: #ffffff;
-    border-color: #ef4444;
-    box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    border-color: #e0231c;
   }
 
   .mobile-drawer-signout-btn:hover svg,
@@ -1332,15 +1335,16 @@
   .mobile-drawer-footer {
     display: block;
     margin-top: auto;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 1.15rem;
+    border-top: 1px solid #25252B;
     text-align: center;
   }
 
   .drawer-footer-text {
-    font-size: 0.75rem;
-    color: #64748b;
-    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', var(--font-mono), monospace;
+    font-size: 0.7rem;
+    color: #686875;
+    letter-spacing: 0.04em;
     font-weight: 500;
   }
 
@@ -1349,26 +1353,24 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 0.85rem 1rem;
+    padding: 0.78rem 0.95rem;
     border-radius: 10px;
-    background: linear-gradient(135deg, rgba(230, 25, 25, 0.14) 0%, rgba(139, 92, 246, 0.14) 100%);
-    border: 1px solid rgba(230, 25, 25, 0.4);
-    color: #f1f5f9;
-    font-size: 0.95rem;
+    background: #18181D;
+    border: 1px solid #25252B;
+    color: #F3F3F5;
+    font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: border-color 0.18s ease, background 0.18s ease;
     box-sizing: border-box;
     text-align: left;
-    margin: 0.2rem 0;
+    margin: 0.15rem 0;
   }
 
   .mobile-drawer-dev-btn:hover,
   .mobile-drawer-dev-btn:active {
-    background: linear-gradient(135deg, rgba(230, 25, 25, 0.25) 0%, rgba(139, 92, 246, 0.25) 100%);
-    border-color: rgba(230, 25, 25, 0.7);
-    box-shadow: 0 4px 18px rgba(230, 25, 25, 0.2);
-    transform: translateY(-1px);
+    background: #202026;
+    border-color: #3A3A44;
   }
 
   .mobile-drawer-dev-btn-left {
@@ -1378,14 +1380,15 @@
   }
 
   .mobile-drawer-vip-pill {
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    padding: 0.2rem 0.55rem;
-    border-radius: 20px;
-    background: linear-gradient(135deg, #e61919, #f59e0b);
-    color: #0b0c10;
-    box-shadow: 0 2px 6px rgba(230, 25, 25, 0.2);
+    font-family: 'JetBrains Mono', var(--font-mono), monospace;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: rgba(224, 35, 28, 0.12);
+    border: 1px solid rgba(224, 35, 28, 0.35);
+    color: #e0231c;
   }
 
   .nav-notif-dropdown {
@@ -2119,4 +2122,226 @@
 .navbar.navbar-disabled .nav-logo {
   pointer-events: none !important;
   opacity: 0.8;
+}
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON USER DROPDOWN
+   ========================================================================== */
+body.swiss-theme-active .nav-user-dropdown {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88) !important;
+}
+
+body.swiss-theme-active .dropdown-user-header {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+}
+
+body.swiss-theme-active .dropdown-user-header::before {
+  display: none !important;
+}
+
+body.swiss-theme-active .dropdown-settings-gear-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+}
+
+body.swiss-theme-active .dropdown-settings-gear-btn:hover {
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .dropdown-action-btn,
+body.swiss-theme-active .dropdown-menu-item {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .dropdown-action-btn:hover,
+body.swiss-theme-active .dropdown-menu-item:hover {
+  background: #1B1B20 !important;
+  border-color: #25252B !important;
+}
+
+/* ==========================================================================
+   GLOBAL SWISS-INDUSTRIAL USER PROFILE DROPDOWN
+   ========================================================================== */
+.nav-user-dropdown {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  padding: 0.85rem !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9) !important;
+}
+
+.dropdown-user-header,
+.dropdown-user-header.compact {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  padding: 1.1rem 0.9rem 0.95rem !important;
+}
+
+.dropdown-user-header::before {
+  display: none !important;
+}
+
+.dropdown-settings-gear-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+.dropdown-settings-gear-btn:hover {
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+.dropdown-user-title {
+  color: #F3F3F5 !important;
+  font-weight: 700 !important;
+}
+
+.dropdown-user-handle-link {
+  background: rgba(224, 35, 28, 0.12) !important;
+  border: 1px solid rgba(224, 35, 28, 0.35) !important;
+  color: #e0231c !important;
+  border-radius: 6px !important;
+  padding: 0.2rem 0.6rem !important;
+}
+
+.dropdown-user-handle-link:hover {
+  background: rgba(224, 35, 28, 0.2) !important;
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+.dropdown-menu-list {
+  margin-top: 0.65rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.35rem !important;
+}
+
+.dropdown-item-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  padding: 0.6rem 0.7rem !important;
+  color: #F3F3F5 !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+.dropdown-item-btn:hover {
+  background: #1B1B20 !important;
+  border-color: #25252B !important;
+}
+
+.dropdown-item-icon {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 8px !important;
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #e0231c !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.dropdown-item-label {
+  color: #F3F3F5 !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+}
+
+/* ── Active Pill, Subtitles, Arrows & Sign Out in User Dropdown ────────── */
+.dropdown-active-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #131316;
+  border: 1px solid #25252B;
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #9494A0;
+}
+
+.dropdown-active-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #22C55E;
+}
+
+.dropdown-item-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+
+.dropdown-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dropdown-item-icon.neutral {
+  color: #9494A0 !important;
+}
+
+.dropdown-item-text-col {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.dropdown-item-sub {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 10px;
+  color: #686875;
+  margin-top: 1px;
+}
+
+.dropdown-item-arrow {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 11px;
+  color: #686875;
+  transition: color 0.18s ease;
+}
+
+.dropdown-item-btn:hover .dropdown-item-arrow {
+  color: #e0231c;
+}
+
+.dropdown-menu-divider {
+  margin: 4px 0;
+  border-top: 1px solid #25252B;
+}
+
+.dropdown-signout-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #9494A0;
+}
+
+.dropdown-signout-btn:hover .dropdown-signout-label {
+  color: #F3F3F5;
 }

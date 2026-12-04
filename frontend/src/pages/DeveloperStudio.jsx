@@ -347,8 +347,8 @@ export const DeveloperStudio = ({
     const cleanUsername = (formState.username || '').trim().replace(/^@+/, '').toLowerCase();
     if (!cleanUsername) {
       errors.username = 'Developer username is required.';
-    } else if (cleanUsername.length < 3 || cleanUsername.length > 30) {
-      errors.username = 'Username must be between 3 and 30 characters.';
+    } else if (cleanUsername.length < 3 || cleanUsername.length > 16) {
+      errors.username = 'Username must be between 3 and 16 characters.';
     } else if (!/^[a-z0-9_.]+$/.test(cleanUsername)) {
       errors.username = 'Only small letters (a-z), numbers (0-9), underscores (_), and dots (.) are allowed.';
     } else if (/^[._]|[._]$/.test(cleanUsername) || cleanUsername.includes('..')) {
@@ -1039,16 +1039,13 @@ export const DeveloperStudio = ({
       {/* MODAL / PAGE HEADER */}
       <div className="dev-modal-header">
         <div className="dev-header-left">
-          <div className="dev-modal-icon-badge">
-            <CrownIcon size={20} />
-          </div>
           <div>
             <div className="dev-title-row">
               <h3 className="dev-modal-title">VIP Developer Studio</h3>
               <VipFlairBadge plan={vipTier} compact={true} />
             </div>
             <p className="dev-modal-sub">
-              Publish and manage catalog products<br />and broadcast community alerts
+              Publish and manage catalog products and broadcast community alerts
             </p>
           </div>
         </div>
@@ -2161,22 +2158,22 @@ export const DeveloperStudio = ({
                     <div className="dev-field-group">
                       <label>
                         Developer Username <span className="req-star">*</span>
-                        <small className="dev-hint-inline">(small letters, numbers, _, . only)</small>
+                        <small className="dev-hint-inline">(a-z, 0-9, _, . only, max 16 chars)</small>
                       </label>
                       <div className={`dev-username-wrap ${kycFieldErrors.username ? 'dev-input-error' : ''}`}>
                         <span className="dev-username-prefix">@</span>
                         <input
                           type="text"
-                          placeholder="alex.dev_99"
+                          placeholder="alex.dev_9"
                           value={kycForm.username}
                           onChange={(e) => {
-                            const val = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '');
+                            const val = e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 16);
                             setKycForm({ ...kycForm, username: val });
                             if (kycFieldErrors.username) {
                               setKycFieldErrors((prev) => ({ ...prev, username: '' }));
                             }
                           }}
-                          maxLength={30}
+                          maxLength={16}
                           aria-invalid={Boolean(kycFieldErrors.username)}
                           required
                         />

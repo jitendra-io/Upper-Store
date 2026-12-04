@@ -600,3 +600,143 @@
   }
 }
 
+
+/* =========================================================================
+   SWISS-INDUSTRIAL COMMAND PALETTE OVERRIDES
+   ========================================================================= */
+.global-search-overlay {
+  background: rgba(8, 8, 10, 0.72) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+.global-search-modal-card {
+  max-width: 580px !important;
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.03) !important;
+}
+
+.search-input-header {
+  background: #131316 !important;
+  border-bottom: 1px solid #25252B !important;
+  padding: 0.9rem 1.15rem !important;
+}
+
+.search-lead-icon {
+  color: #9494A0 !important;
+}
+
+.search-main-input {
+  color: #F3F3F5 !important;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif !important;
+  font-size: 0.95rem !important;
+}
+
+.search-main-input::placeholder {
+  color: #686875 !important;
+}
+
+.search-close-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 6px !important;
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  font-size: 0.7rem !important;
+  padding: 4px 8px !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.search-close-btn:hover {
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+.search-filter-tabs {
+  background: #131316 !important;
+  border-bottom: 1px solid #25252B !important;
+  padding: 0.6rem 1.15rem !important;
+}
+
+.search-tab-pill {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 6px !important;
+  font-size: 0.75rem !important;
+}
+
+.search-tab-pill.active {
+  background: #e0231c !important;
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+.category-group-header,
+.group-title-label {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.08em !important;
+  color: #9494A0 !important;
+}
+
+.search-hit-row {
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  padding: 0.65rem 0.75rem !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+
+.search-hit-row:hover,
+.search-hit-row.selected {
+  background: #1B1B20 !important;
+  border-color: #25252B !important;
+}
+
+.hit-app-icon-frame {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 8px !important;
+}
+
+.hit-title-name {
+  color: #F3F3F5 !important;
+  font-weight: 600 !important;
+}
+
+.hit-version-tag {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  color: #9494A0 !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 0.72rem !important;
+}
+
+.hit-subtitle-cat,
+.hit-subtitle-bio {
+  color: #9494A0 !important;
+}
+
+.hit-meta-stats,
+.hit-meta-badge {
+  color: #e0231c !important;
+  background: transparent !important;
+  border: none !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+}
+
+.recent-query-chip {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 6px !important;
+}
+
+.recent-query-chip:hover {
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}

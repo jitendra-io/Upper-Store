@@ -2336,3 +2336,297 @@
     gap: 0.35rem;
   }
 }
+
+/* =========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON DEVELOPER STUDIO UNIFICATION
+   Preserves all features & details while eliminating multi-color clutter.
+   ========================================================================= */
+.developer-studio-page {
+  max-width: 1120px !important;
+  margin: 0 auto !important;
+  padding: 1.5rem 1.25rem 5rem !important;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif !important;
+}
+
+.dev-modal-card,
+.dev-studio-gate-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85) !important;
+  color: #F3F3F5 !important;
+}
+
+.dev-modal-card::before {
+  display: none !important;
+}
+
+.dev-modal-header {
+  background: #131316 !important;
+  border-bottom: 1px solid #25252B !important;
+}
+
+.dev-vip-icon-box,
+.dev-vip-icon-box.elite,
+.dev-vip-icon-box.pro,
+.dev-gate-icon-box,
+.dev-gate-icon-box.gold {
+  background: rgba(224, 35, 28, 0.12) !important;
+  border: 1px solid rgba(224, 35, 28, 0.35) !important;
+  color: #e0231c !important;
+  box-shadow: none !important;
+}
+
+.dev-modal-title,
+.dev-gate-title {
+  color: #F3F3F5 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.dev-modal-sub,
+.dev-gate-desc {
+  color: #9494A0 !important;
+}
+
+/* Segmented Tabs */
+.dev-tabs-container {
+  background: #131316 !important;
+  border-bottom: 1px solid #25252B !important;
+}
+
+.dev-segmented-tabs {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  border-radius: 10px !important;
+  padding: 4px !important;
+}
+
+.dev-segmented-tab {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+.dev-segmented-tab:hover {
+  color: #F3F3F5 !important;
+  background: #1B1B20 !important;
+}
+
+.dev-segmented-tab.active {
+  background: rgba(224, 35, 28, 0.14) !important;
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+}
+
+/* Unify all pills, badges, tags, chips inside Developer Studio */
+.dev-modal-card [class*="pill"]:not(.dev-segmented-tab),
+.dev-modal-card [class*="badge"],
+.dev-modal-card [class*="tag"],
+.dev-modal-card [class*="chip"],
+.dev-studio-gate-card .dev-gate-badge {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  box-shadow: none !important;
+}
+
+/* Section cards, audit boxes & attribution panels */
+.dev-modal-card [class*="section"],
+.dev-modal-card [class*="audit-box"],
+.dev-modal-card [class*="audit-card"],
+.dev-modal-card [class*="attribution"] {
+  border-color: #25252B !important;
+}
+
+/* Form inputs, textareas, selects */
+.dev-modal-card input:not([type="checkbox"]):not([type="radio"]),
+.dev-modal-card textarea,
+.dev-modal-card select {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+.dev-modal-card input:not([type="checkbox"]):not([type="radio"]):focus,
+.dev-modal-card textarea:focus,
+.dev-modal-card select:focus {
+  border-color: #e0231c !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Primary & Secondary Buttons inside Studio */
+.dev-modal-card button[type="submit"],
+.dev-modal-card [class*="publish-btn"],
+.dev-modal-card [class*="submit-btn"],
+.dev-modal-card [class*="primary-btn"] {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 14px rgba(230, 25, 25, 0.25) !important;
+}
+
+.dev-modal-card button[type="submit"]:hover,
+.dev-modal-card [class*="publish-btn"]:hover,
+.dev-modal-card [class*="submit-btn"]:hover,
+.dev-modal-card [class*="primary-btn"]:hover {
+  background: linear-gradient(135deg, #ff2a2a 0%, #b31212 100%) !important;
+}
+
+.dev-close-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+.dev-close-btn:hover {
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+/* Mobile & Phone Responsiveness */
+@media (max-width: 768px) {
+  .developer-studio-page {
+    padding: 1rem 0.75rem 4rem !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .dev-modal-card,
+  .dev-modal-card.page-mode {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 14px !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .dev-modal-header {
+    padding: 1rem !important;
+    flex-wrap: wrap !important;
+    gap: 0.75rem !important;
+    align-items: flex-start !important;
+  }
+
+  .dev-header-left {
+    min-width: 0 !important;
+    flex: 1 1 220px !important;
+  }
+
+  .dev-title-row {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .dev-modal-title {
+    font-size: 1.1rem !important;
+    line-height: 1.25 !important;
+    word-break: break-word !important;
+  }
+
+  .dev-modal-sub {
+    font-size: 0.78rem !important;
+    line-height: 1.45 !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .dev-segmented-tabs {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    gap: 0.35rem !important;
+    padding: 0.35rem !important;
+  }
+
+  .dev-segmented-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .dev-seg-tab {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    font-size: 0.76rem !important;
+    padding: 0.48rem 0.75rem !important;
+  }
+
+  .form-fields-grid,
+  .form-fields-grid.grid-2,
+  .form-fields-grid.grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+
+  .dev-field-group,
+  .dev-field-group input,
+  .dev-field-group select,
+  .dev-field-group textarea,
+  .dev-username-wrap {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .dev-field-group label,
+  .dev-hint-inline,
+  .dev-field-hint,
+  .dev-field-error,
+  .dev-section-title,
+  .dev-audit-desc {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+  }
+
+  .dev-hint-inline {
+    display: block !important;
+    margin-left: 0 !important;
+    margin-top: 2px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dev-modal-card.page-mode .dev-modal-body {
+    padding: 1rem 0.9rem 1.5rem !important;
+  }
+
+  .dev-back-to-store-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .dev-audit-header,
+  .dev-attribution-card,
+  .dev-release-header,
+  .dev-release-actions,
+  .dev-modal-footer,
+  .dev-footer-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  .dev-footer-actions button,
+  .dev-audit-btn,
+  .dev-release-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .dev-email-status-bar {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    font-size: 0.78rem !important;
+    word-break: break-word !important;
+  }
+}

@@ -8,6 +8,17 @@ import { LayersIcon } from '../components/Icons';
 import './Home.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const MAX_GEODESIC_APPS = 20;
+
+const getProductTimestamp = (p) => {
+  const raw = p?.createdAt || p?.updatedAt || p?.publishedAt;
+  if (raw) {
+    if (typeof raw === 'object' && typeof raw._seconds === 'number') return raw._seconds * 1000;
+    const ms = Date.parse(raw);
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return 0;
+};
 
 const Home = () => {
   const [theme, setTheme] = useState(() => {
@@ -20,8 +31,28 @@ const Home = () => {
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [hoveredGeoProduct, setHoveredGeoProduct] = useState(null);
 
   const canvasRef = useRef(null);
+  const productsRef = useRef([]);
+  const logoImagesRef = useRef(new Map());
+  const hoveredGeoRef = useRef(null);
+  const tooltipRef = useRef(null);
+
+  useEffect(() => {
+    // Sort newest first and cap at MAX_GEODESIC_APPS (oldest gets replaced once saturated)
+    const sortedNewest = [...products].sort((a, b) => getProductTimestamp(b) - getProductTimestamp(a));
+    const geodesicApps = sortedNewest.slice(0, MAX_GEODESIC_APPS);
+    productsRef.current = geodesicApps;
+    geodesicApps.forEach((p) => {
+      if (p.logo && !logoImagesRef.current.has(p.id)) {
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.src = p.logo;
+        logoImagesRef.current.set(p.id, img);
+      }
+    });
+  }, [products]);
   const cursorDotRef = useRef(null);
   const cursorRingRef = useRef(null);
 
@@ -43,7 +74,7 @@ const Home = () => {
     } catch (_) {}
   };
 
-  // Fetch actual live products from backend
+  // Fetch actual live products from backend & auto-sync on new developer uploads
   useEffect(() => {
     let active = true;
     const fetchProducts = async () => {
@@ -62,7 +93,15 @@ const Home = () => {
       }
     };
     fetchProducts();
-    return () => { active = false; };
+    window.addEventListener('productsUpdated', fetchProducts);
+    window.addEventListener('focus', fetchProducts);
+    const pollTimer = setInterval(fetchProducts, 30000);
+    return () => {
+      active = false;
+      window.removeEventListener('productsUpdated', fetchProducts);
+      window.removeEventListener('focus', fetchProducts);
+      clearInterval(pollTimer);
+    };
   }, []);
 
   // Precision Custom Cursor (Desktop fine pointer only) + Magnetic Buttons
@@ -160,27 +199,59 @@ const Home = () => {
     let rotX = 0.35, rotY = 0.25;
     let velX = 0, velY = 0;
     let parallaxX = 0, parallaxY = 0;
-    let isDragging = false, lastX = 0, lastY = 0;
+    let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+    let canvasMouse = { x: -999, y: -999, inside: false };
     let rafId = null;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     };
 
     resize();
     window.addEventListener('resize', resize);
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => resize());
+      ro.observe(canvas);
+    }
 
-    const onMouseDown = (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; };
+    const onMouseDown = (e) => {
+      isDragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    const onCanvasMouseMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      canvasMouse = { x: e.clientX - rect.left, y: e.clientY - rect.top, inside: true };
+    };
+    const onCanvasMouseLeave = () => {
+      canvasMouse = { x: -999, y: -999, inside: false };
+      if (hoveredGeoRef.current) {
+        hoveredGeoRef.current = null;
+        setHoveredGeoProduct(null);
+      }
+    };
+    const onCanvasClick = () => {
+      if (!dragMoved && hoveredGeoRef.current) {
+        setSelectedProduct(hoveredGeoRef.current);
+      }
+    };
     const onMouseMove = (e) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 0.28;
       const ny = (e.clientY / window.innerHeight - 0.5) * 0.28;
       parallaxX += (nx - parallaxX) * 0.08;
       parallaxY += (ny - parallaxY) * 0.08;
       if (!isDragging) return;
+      if (Math.abs(e.clientX - lastX) > 2 || Math.abs(e.clientY - lastY) > 2) {
+        dragMoved = true;
+      }
       velY = (e.clientX - lastX) * 0.008;
       velX = (e.clientY - lastY) * 0.008;
       rotY += velY;
@@ -209,6 +280,9 @@ const Home = () => {
     const onTouchEnd = () => { isDragging = false; };
 
     canvas.addEventListener('mousedown', onMouseDown);
+    canvas.addEventListener('mousemove', onCanvasMouseMove);
+    canvas.addEventListener('mouseleave', onCanvasMouseLeave);
+    canvas.addEventListener('click', onCanvasClick);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('mouseup', onMouseUp);
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -233,7 +307,6 @@ const Home = () => {
       const rect = canvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
       const radius = Math.min(w, h) * 0.35;
-      const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
 
       ctx.clearRect(0, 0, w, h);
 
@@ -244,33 +317,102 @@ const Home = () => {
         velY *= 0.92;
       }
 
+      const activeProducts = productsRef.current || [];
+      const faceProductMap = new Map();
+      if (activeProducts.length > 0) {
+        const step = Math.max(1, Math.floor(faces.length / activeProducts.length));
+        activeProducts.forEach((p, idx) => {
+          const faceIdx = (idx * step) % faces.length;
+          if (!faceProductMap.has(faceIdx)) {
+            faceProductMap.set(faceIdx, p);
+          }
+        });
+      }
+
       const projected = vertices.map((v) => project(v, w, h, radius));
       const sortedFaces = faces
-        .map((f) => {
+        .map((f, idx) => {
           const p0 = projected[f[0]], p1 = projected[f[1]], p2 = projected[f[2]];
-          return { p0, p1, p2, avgZ: (p0.z + p1.z + p2.z) / 3 };
+          return { idx, p0, p1, p2, avgZ: (p0.z + p1.z + p2.z) / 3 };
         })
         .sort((a, b) => a.avgZ - b.avgZ);
 
+      let nextHovered = null;
+      let nextHoveredPos = null;
+
       for (const face of sortedFaces) {
         const depth = (face.avgZ + 1) / 2;
+        const assignedProduct = faceProductMap.get(face.idx);
+        const cx = (face.p0.x + face.p1.x + face.p2.x) / 3;
+        const cy = (face.p0.y + face.p1.y + face.p2.y) / 3;
+        const isFront = face.avgZ > 0.06;
+        const isIconHovered = Boolean(
+          assignedProduct &&
+          isFront &&
+          canvasMouse.inside &&
+          Math.hypot(canvasMouse.x - cx, canvasMouse.y - cy) < 22
+        );
+
+        if (isIconHovered) {
+          nextHovered = assignedProduct;
+          nextHoveredPos = { x: cx, y: cy };
+        }
+
         ctx.beginPath();
         ctx.moveTo(face.p0.x, face.p0.y);
         ctx.lineTo(face.p1.x, face.p1.y);
         ctx.lineTo(face.p2.x, face.p2.y);
         ctx.closePath();
 
-        if (isDark) {
+        if (isIconHovered) {
+          ctx.fillStyle = 'rgba(224, 35, 28, 0.16)';
+          ctx.strokeStyle = 'rgba(224, 35, 28, 0.85)';
+        } else {
           ctx.fillStyle = `rgba(243, 243, 245, ${(0.015 + depth * 0.055).toFixed(3)})`;
           ctx.strokeStyle = `rgba(212, 212, 220, ${(0.12 + depth * 0.42).toFixed(3)})`;
-        } else {
-          ctx.fillStyle = `rgba(18, 18, 20, ${(0.015 + depth * 0.045).toFixed(3)})`;
-          ctx.strokeStyle = `rgba(18, 18, 20, ${(0.12 + depth * 0.44).toFixed(3)})`;
         }
         ctx.fill();
-        ctx.lineWidth = 0.7 + depth * 0.5;
+        ctx.lineWidth = isIconHovered ? 1.2 : 0.7 + depth * 0.5;
         ctx.stroke();
+
+        // Draw only the product icon inside its moving front-facing triangle
+        if (assignedProduct && isFront) {
+          const iconR = isIconHovered ? 14 : 10 + depth * 2.5;
+          const img = logoImagesRef.current.get(assignedProduct.id);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, iconR, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = '#131316';
+          ctx.fill();
+          ctx.lineWidth = isIconHovered ? 1.6 : 1;
+          ctx.strokeStyle = isIconHovered ? '#e0231c' : 'rgba(243, 243, 245, 0.28)';
+          ctx.stroke();
+
+          ctx.clip();
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.drawImage(img, cx - iconR, cy - iconR, iconR * 2, iconR * 2);
+          } else {
+            ctx.fillStyle = '#F3F3F5';
+            ctx.font = `700 ${Math.round(iconR)}px Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((assignedProduct.title || 'U')[0].toUpperCase(), cx, cy + 0.5);
+          }
+          ctx.restore();
+        }
       }
+
+      // Sync hover state + smooth tooltip position without jitter
+      if ((nextHovered?.id || null) !== (hoveredGeoRef.current?.id || null)) {
+        hoveredGeoRef.current = nextHovered;
+        setHoveredGeoProduct(nextHovered);
+      }
+      if (nextHoveredPos && tooltipRef.current) {
+        tooltipRef.current.style.transform = `translate3d(${nextHoveredPos.x}px, ${nextHoveredPos.y - 26}px, 0) translate(-50%, -100%)`;
+      }
+      canvas.style.cursor = nextHovered ? 'pointer' : (isDragging ? 'grabbing' : 'grab');
 
       for (let i = 0; i < projected.length; i++) {
         const p = projected[i];
@@ -279,11 +421,9 @@ const Home = () => {
           const alpha = Math.min(1, (p.z - 0.15) * 1.1);
           ctx.beginPath();
           ctx.arc(p.x, p.y, isAccentNode ? 2.4 : 1.4, 0, Math.PI * 2);
-          if (isAccentNode) {
-            ctx.fillStyle = isDark ? `rgba(224, 35, 28, ${alpha.toFixed(2)})` : `rgba(200, 30, 23, ${alpha.toFixed(2)})`;
-          } else {
-            ctx.fillStyle = isDark ? `rgba(243, 243, 245, ${(alpha * 0.75).toFixed(2)})` : `rgba(18, 18, 20, ${(alpha * 0.75).toFixed(2)})`;
-          }
+          ctx.fillStyle = isAccentNode
+            ? `rgba(224, 35, 28, ${alpha.toFixed(2)})`
+            : `rgba(243, 243, 245, ${(alpha * 0.75).toFixed(2)})`;
           ctx.fill();
         }
       }
@@ -295,7 +435,11 @@ const Home = () => {
 
     return () => {
       window.removeEventListener('resize', resize);
+      if (ro) ro.disconnect();
       canvas.removeEventListener('mousedown', onMouseDown);
+      canvas.removeEventListener('mousemove', onCanvasMouseMove);
+      canvas.removeEventListener('mouseleave', onCanvasMouseLeave);
+      canvas.removeEventListener('click', onCanvasClick);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       canvas.removeEventListener('touchstart', onTouchStart);
@@ -425,6 +569,27 @@ const Home = () => {
 
             <div className="swiss-canvas-wrap">
               <canvas ref={canvasRef} data-cursor="interactive" className="swiss-geodesic-canvas" />
+
+              {hoveredGeoProduct && (() => {
+                const rawUser = (hoveredGeoProduct.developerUsername || (hoveredGeoProduct.developerEmail ? hoveredGeoProduct.developerEmail.split('@')[0] : '')).trim();
+                const isOfficial = !hoveredGeoProduct.developerId && (!rawUser || rawUser.toLowerCase() === 'upperstore' || hoveredGeoProduct.isStoreOfficial);
+                const devHandle = isOfficial ? 'upperstore' : rawUser.replace(/^@/, '');
+                return (
+                  <div ref={tooltipRef} className="swiss-geo-tooltip" role="status">
+                    <div className="swiss-geo-tooltip-logo">
+                      {hoveredGeoProduct.logo ? (
+                        <img src={hoveredGeoProduct.logo} alt="" referrerPolicy="no-referrer" />
+                      ) : (
+                        <span>{(hoveredGeoProduct.title || 'U')[0].toUpperCase()}</span>
+                      )}
+                    </div>
+                    <div className="swiss-geo-tooltip-info">
+                      <div className="swiss-geo-tooltip-name">{hoveredGeoProduct.title}</div>
+                      <div className="swiss-geo-tooltip-dev">@{devHandle}</div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Floating Spec Badge: Top-Left */}
               <div className="swiss-spec-badge top-left">

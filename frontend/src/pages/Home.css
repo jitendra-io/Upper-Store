@@ -401,17 +401,18 @@ body.cursor-down #swiss-cursor-ring {
 .swiss-canvas-wrap {
   position: relative;
   width: 100%;
+  max-width: 410px;
   aspect-ratio: 1 / 1;
-  max-height: 410px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0.5rem 0;
+  margin: 0.5rem auto;
 }
 
 .swiss-geodesic-canvas {
   width: 100%;
   height: 100%;
+  display: block;
   cursor: grab;
   touch-action: none;
 }
@@ -728,4 +729,60 @@ body.cursor-down #swiss-cursor-ring {
   .swiss-featured-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* ── Floating Hover Tooltip for Geodesic Triangle Product Icons ── */
+.swiss-geo-tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(19, 19, 22, 0.96);
+  border: 1px solid rgba(224, 35, 28, 0.5);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(224, 35, 28, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+.swiss-geo-tooltip-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #1B1B20;
+  border: 1px solid #25252B;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #F3F3F5;
+}
+
+.swiss-geo-tooltip-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.swiss-geo-tooltip-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #F3F3F5;
+  line-height: 1.2;
+}
+
+.swiss-geo-tooltip-dev {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: #9494A0;
+  margin-top: 2px;
 }

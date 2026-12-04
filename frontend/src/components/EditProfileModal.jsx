@@ -341,12 +341,12 @@ export const EditProfileModal = ({
       setErrorMessage('Username is required.');
       return;
     }
-    if (cleanUser.length < 3 || cleanUser.length > 30) {
-      setErrorMessage('Username must be between 3 and 30 characters.');
+    if (cleanUser.length < 3 || cleanUser.length > 16) {
+      setErrorMessage('Username must be between 3 and 16 characters.');
       return;
     }
-    if (!/^[a-z0-9_.-]+$/.test(cleanUser)) {
-      setErrorMessage('Username can only contain lowercase letters, numbers, underscores, dots, or hyphens.');
+    if (!/^[a-z0-9_.]+$/.test(cleanUser)) {
+      setErrorMessage('Username can only contain small letters (a-z), numbers (0-9), underscores (_), and dots (.).');
       return;
     }
 
@@ -648,11 +648,11 @@ export const EditProfileModal = ({
                   value={username}
                   onChange={(e) => {
                     if (canEditUsername) {
-                      setUsername(e.target.value.replace(/[^a-zA-Z0-9_.-]/g, '').toLowerCase());
+                      setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 16));
                     }
                   }}
                   disabled={!canEditUsername}
-                  maxLength={30}
+                  maxLength={16}
                   required
                   placeholder="username"
                 />
@@ -662,7 +662,7 @@ export const EditProfileModal = ({
                   ? 'Official Upper Store system creator handle (Permanent).'
                   : !isVipUser
                   ? 'Notice: Non-premium accounts cannot change their username handle. Upgrade to VIP Club (Pro or Elite) to unlock custom handle changes.'
-                  : 'Lowercase letters, numbers, underscores, dots, or hyphens (3 to 30 characters).'}
+                  : 'Small letters (a-z), numbers (0-9), underscores (_), and dots (.) only (3 to 16 characters).'}
               </span>
             </div>
 

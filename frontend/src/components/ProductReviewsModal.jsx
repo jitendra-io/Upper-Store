@@ -35,7 +35,7 @@ const sortVipReviews = (reviewList) => {
   });
 };
 
-const ProductReviewsModal = ({ product, isOpen, onClose }) => {
+const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => {
   const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(() => Number(product?.averageRating) || 5.0);
@@ -413,6 +413,19 @@ const ProductReviewsModal = ({ product, isOpen, onClose }) => {
         {/* MODAL HEADER */}
         <div className="reviews-modal-header">
           <div className="reviews-header-brand">
+            {showBack && (
+              <button
+                type="button"
+                className="reviews-sidebar-back-btn"
+                onClick={onClose}
+                title="Back to Product Details"
+                aria-label="Back to Product Details"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+            )}
             {product.logo ? (
               <img src={product.logo} alt="" className="reviews-product-logo" />
             ) : (
