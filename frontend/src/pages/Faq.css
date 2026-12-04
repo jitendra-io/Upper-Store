@@ -10,12 +10,6 @@
   overflow-x: hidden;
 }
 
-.faq-container > header,
-.faq-container > div {
-  position: relative;
-  z-index: 2;
-}
-
 .faq-header {
   text-align: center;
   margin-bottom: 2.5rem;

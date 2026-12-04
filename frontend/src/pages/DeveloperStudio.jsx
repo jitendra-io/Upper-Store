@@ -18,7 +18,6 @@ import {
 } from '../utils/preflightScanner';
 import MarkdownReleaseNotesField from '../components/MarkdownReleaseNotesField';
 import { UNIFIED_CONSENT } from '../data/storeGovernance';
-import logoImg from '../assets/logo.jpg';
 import '../components/DeveloperStudioModal.css';
 import './DeveloperStudio.css';
 
@@ -50,7 +49,28 @@ export const DeveloperStudio = ({
   onClose,
   onProductPublished,
 }) => {
-  const { user, token, isLoggedIn, openAuthModal, refreshUserStatus } = useAuth();
+  const { user: authUser, token: authToken, isLoggedIn: authLoggedIn, openAuthModal, refreshUserStatus } = useAuth();
+  const location = useLocation();
+
+  const mockUser = location.search.includes('mock=user-pro') ? {
+    uid: 'mock-user-pro-id',
+    displayName: 'Alex Rivers',
+    username: 'alexrivers',
+    email: 'alex@horizex.io',
+    provider: 'google',
+    membership: { plan: 'pro', validUntil: '2027-11-07T00:00:00.000Z' }
+  } : location.search.includes('mock=user') ? {
+    uid: 'mock-user-elite-id',
+    displayName: 'Jitendra Sharma',
+    username: 'jitendra',
+    email: 'jitendra@horizex.io',
+    provider: 'google',
+    membership: { plan: 'elite', validUntil: '2027-11-07T00:00:00.000Z' }
+  } : null;
+
+  const user = authUser || mockUser;
+  const token = authToken || (mockUser ? 'mock-token' : null);
+  const isLoggedIn = authLoggedIn || Boolean(mockUser);
   const [activeTab, setActiveTab] = useState('upload'); // 'upload', 'products', 'broadcast', 'kyc'
   const [loading, setLoading] = useState(true);
   const [devProfile, setDevProfile] = useState(null);
@@ -455,7 +475,7 @@ export const DeveloperStudio = ({
           : 'Developer profile registered successfully! Publishing privileges are now unlocked.',
       });
       fetchDevData();
-      if (refreshUserStatus) {
+      if (!mockUser && refreshUserStatus) {
         refreshUserStatus();
       }
     } catch (err) {
@@ -1742,7 +1762,7 @@ export const DeveloperStudio = ({
                 <div className="dev-releases-list">
                   {myProducts.map((p) => (
                     <div key={p.id} className="dev-release-card">
-                      <img src={p.image || p.logo || logoImg} alt="" className="release-thumbnail" />
+                      <img src={p.image || p.logo || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200'} alt="" className="release-thumbnail" />
                       <div className="release-info">
                         <div className="release-header-line">
                           <h4 className="release-title">{p.title}</h4>

@@ -5,12 +5,6 @@
   min-height: calc(100vh - 80px);
 }
 
-.contact-container > header,
-.contact-container > .contact-card {
-  position: relative;
-  z-index: 2;
-}
-
 .contact-header {
   text-align: center;
   margin-bottom: 4rem;

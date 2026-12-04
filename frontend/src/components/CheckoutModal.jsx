@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { CheckIcon, CloseIcon, QrCodeIcon, CreditCardIcon, LockIcon } from './Icons';
-import logoImg from '../assets/logo.jpg';
 import './CheckoutModal.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -290,7 +289,7 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
               {/* Product summary card */}
               <div className="checkout-item-summary">
                 <img
-                  src={product.logo || product.image || logoImg}
+                  src={product.logo || product.image || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=200'}
                   alt=""
                   className="checkout-item-thumb"
                   referrerPolicy="no-referrer"

@@ -6,74 +6,27 @@
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: 2.5rem clamp(20px, 3.4vw, 56px) 6rem;
-  font-family: 'Onest', var(--font-body), sans-serif;
-  color: #dfe7e0;
+  padding: 3rem 1.75rem 6rem;
+  font-family: var(--font-body);
+  color: var(--color-text-primary);
   box-sizing: border-box;
   position: relative;
   z-index: 1;
 }
 
-/* Subtle Kage Vermilion Moon & Night Obsidian Backdrop */
-.products-kage-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(280px 280px at 84% 16%, rgba(224, 35, 28, 0.24), rgba(138, 18, 14, 0.08) 52%, transparent 74%),
-    radial-gradient(62% 48% at 50% 0%, rgba(16, 26, 30, 0.42), transparent 68%),
-    #05070a;
-}
-
-.products-sec-head {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 1.5rem;
-  width: 100%;
-}
-
-.products-kicker {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: #78837c;
-  white-space: nowrap;
-}
-
-.products-kicker b {
-  color: #e0231c;
-  font-weight: 500;
-}
-
-.products-sec-rule {
-  flex: 1 1 auto;
-  height: 1px;
-  background: rgba(223, 231, 224, 0.09);
-}
-
 /* Header */
-.products-header,
-.catalog-main-section,
-.catalog-videos-section {
-  position: relative;
-  z-index: 2;
-}
-
 .products-header {
-  text-align: left;
-  max-width: 100%;
-  margin: 0 auto 2.5rem;
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto 3rem;
 }
 
 .products-header-action-row {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.25rem;
   flex-wrap: wrap;
 }
 
@@ -81,15 +34,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(10, 14, 18, 0.85);
-  border: 1px solid rgba(224, 35, 28, 0.42);
-  font-family: 'Onest', var(--font-mono), sans-serif;
-  font-size: 10px;
-  font-weight: 500;
-  color: #ff8c86;
-  letter-spacing: 0.18em;
+  background: linear-gradient(90deg, rgba(230, 25, 25, 0.16) 0%, rgba(140, 10, 10, 0.24) 100%);
+  border: 1px solid rgba(255, 42, 42, 0.35);
+  box-shadow: 0 0 15px rgba(230, 25, 25, 0.18);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #ff8080;
   text-transform: uppercase;
-  padding: 6px 14px;
+  padding: 5px 14px;
   border-radius: 9999px;
 }
 
@@ -97,114 +50,109 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #e0231c;
-  box-shadow: 0 0 8px #e0231c;
+  background: #ff2a2a;
+  box-shadow: 0 0 8px #ff2a2a;
 }
 
 .publish-product-btn {
   display: inline-flex;
   align-items: center;
-  background: rgba(10, 14, 18, 0.8);
-  border: 1px solid rgba(223, 231, 224, 0.14);
-  color: #dfe7e0;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 6px 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
   border-radius: 9999px;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: all 0.2s ease;
 }
 
 .publish-product-btn:hover {
-  background: rgba(224, 35, 28, 0.16);
-  border-color: #e0231c;
-  color: #ffffff;
+  background: rgba(230, 25, 25, 0.2);
+  border-color: rgba(230, 25, 25, 0.5);
+  color: #ff9999;
 }
 
 .products-title {
-  font-family: 'Onest', var(--font-heading), sans-serif;
-  font-size: clamp(2.1rem, 4.1vw, 3.6rem);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  margin-bottom: 0.85rem;
-  color: #dfe7e0;
+  font-family: var(--font-heading);
+  font-size: 3.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.8rem;
+  color: #ffffff;
 }
 
 .text-crimson-glow {
-  color: #e0231c;
-  background: none;
-  -webkit-text-fill-color: #e0231c;
-  filter: none;
+  background: linear-gradient(135deg, #ff4d4d 0%, #e61919 70%, #b30f0f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 20px rgba(230, 25, 25, 0.45));
 }
 
 .products-sub {
-  color: #aab4ad;
-  font-size: 1rem;
-  font-weight: 300;
-  line-height: 1.65;
-  max-width: 660px;
-  margin: 0 0 1.85rem;
+  color: var(--color-text-secondary);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 650px;
+  margin: 0 auto 2.2rem;
 }
 
 /* CONTROLS BAR: SECTIONS SWITCHER + VIEW MODE TOGGLE (CARDS / LIST) */
 .products-controls-bar {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 1.75rem;
+  margin-bottom: 2rem;
 }
 
 .products-section-switcher {
   display: inline-flex;
   align-items: center;
-  background: rgba(8, 11, 15, 0.88);
+  background: rgba(20, 20, 28, 0.85);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(223, 231, 224, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .section-tab-btn {
   background: transparent;
   border: none;
-  color: #78837c;
-  font-family: 'Onest', var(--font-body), sans-serif;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 9px 20px;
-  border-radius: 7px;
+  color: #9496a1;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 8px 22px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.25s ease;
 }
 
 .section-tab-btn:hover {
-  color: #dfe7e0;
+  color: #ffffff;
 }
 
 .section-tab-btn.active {
-  background: #e0231c;
+  background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(224, 35, 28, 0.3);
+  box-shadow: 0 2px 8px rgba(230, 25, 25, 0.18), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 /* Products View Toggle (Cards vs List) */
 .products-view-toggle {
   display: inline-flex;
   align-items: center;
-  background: rgba(8, 11, 15, 0.88);
+  background: rgba(20, 20, 28, 0.85);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(223, 231, 224, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   gap: 4px;
 }
 
@@ -214,27 +162,25 @@
   gap: 6px;
   background: transparent;
   border: none;
-  color: #78837c;
-  font-family: 'Onest', var(--font-body), sans-serif;
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  color: #9496a1;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
   padding: 8px 14px;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.25s ease;
 }
 
 .view-toggle-btn:hover {
-  color: #dfe7e0;
-  background: rgba(223, 231, 224, 0.05);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .view-toggle-btn.active {
-  background: #e0231c;
+  background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%);
   color: #ffffff;
-  box-shadow: 0 4px 12px rgba(224, 35, 28, 0.26);
+  box-shadow: 0 2px 8px rgba(230, 25, 25, 0.18);
 }
 
 .view-toggle-btn svg {
@@ -317,9 +263,9 @@
 .catalog-category-bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.5rem;
 }
 
 /* Mobile Category Filter Button (Hidden on Desktop) */
@@ -328,31 +274,29 @@
 }
 
 .catalog-tab {
-  background: rgba(8, 11, 15, 0.82);
+  background: rgba(20, 20, 28, 0.7);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(223, 231, 224, 0.11);
-  color: #78837c;
-  padding: 7px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9496a1;
+  padding: 6px 16px;
   border-radius: 9999px;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .catalog-tab:hover {
-  background: rgba(16, 22, 27, 0.92);
-  color: #dfe7e0;
-  border-color: rgba(223, 231, 224, 0.28);
+  background: rgba(30, 30, 42, 0.85);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .catalog-tab.active {
-  background: rgba(224, 35, 28, 0.18);
-  border-color: #e0231c;
+  background: linear-gradient(135deg, rgba(230, 25, 25, 0.25) 0%, rgba(140, 10, 10, 0.35) 100%);
+  border-color: rgba(255, 42, 42, 0.6);
   color: #ffffff;
-  box-shadow: 0 2px 12px rgba(224, 35, 28, 0.2);
+  box-shadow: 0 2px 8px rgba(230, 25, 25, 0.15);
 }
 
 /* ========================================================
@@ -482,88 +426,32 @@
    ======================================================== */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-  justify-content: start;
-  gap: 1.35rem;
+  grid-template-columns: repeat(auto-fill, 320px);
+  justify-content: center;
+  gap: 1.5rem;
   margin-bottom: 2.8rem;
 }
 
 .bento-product-card {
-  width: 100%;
-  background: linear-gradient(160deg, rgba(10, 14, 18, 0.92) 0%, rgba(5, 7, 10, 0.96) 100%);
-  border: 1px solid rgba(223, 231, 224, 0.1);
-  border-radius: 10px;
-  padding: 1.35rem 1.35rem 1.2rem;
+  width: 320px;
+  max-width: 100%;
+  background: #0e0e12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.25rem 1.25rem 1.15rem 1.25rem;
   display: flex;
   flex-direction: column;
-  /* Scroll-reveal starts hidden; JS adds .card-revealed */
-  opacity: 0;
-  transform: translateY(32px) scale(0.97);
-  transition: opacity 0.6s cubic-bezier(0.16,1,0.3,1),
-              transform 0.65s cubic-bezier(0.16,1,0.3,1),
-              border-color 0.28s ease,
-              box-shadow 0.28s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   box-sizing: border-box;
   position: relative;
-  overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
-  will-change: transform, opacity;
-}
-
-/* Shimmer sweep pseudo-element */
-.bento-product-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(224, 35, 28, 0.08) 50%,
-    rgba(255, 200, 100, 0.06) 55%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-  transition: transform 0s;
-  pointer-events: none;
-  z-index: 2;
-}
-
-/* Scroll-reveal: cards become visible */
-.bento-product-card.card-revealed {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
 .bento-product-card:hover {
-  border-color: rgba(224, 35, 28, 0.60);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72),
-              0 0 36px rgba(224, 35, 28, 0.20),
-              inset 0 1px 0 rgba(255,255,255,0.06);
-}
-
-/* Shimmer fires on hover */
-.bento-product-card:hover::before {
-  transform: translateX(120%);
-  transition: transform 0.65s cubic-bezier(0.16,1,0.3,1);
-}
-
-.bento-product-card::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, #e0231c 40%, #ff6b35 80%, transparent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 3;
-}
-
-.bento-product-card:hover::after {
-  transform: scaleX(1);
+  border-color: rgba(230, 25, 25, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 15px rgba(230, 25, 25, 0.12);
+  transform: translateY(-3px);
 }
 
 /* Header Row: Logo on Left, Title + Meta on Right */
@@ -790,25 +678,23 @@
 .bento-action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: #e0231c;
+  gap: 4px;
+  background: #dc2626;
   color: #ffffff;
-  border: 1px solid rgba(255, 110, 102, 0.3);
-  padding: 7px 16px;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  border: none;
+  padding: 7px 18px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(224, 35, 28, 0.24);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.25);
   white-space: nowrap;
 }
 
 .bento-action-btn:hover {
-  background: #f02f28;
-  box-shadow: 0 6px 18px rgba(224, 35, 28, 0.38);
+  background: #ef4444;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
   transform: translateY(-1px);
 }
 
@@ -1548,10 +1434,7 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
-    /* Preserve scroll-reveal; override transform only after reveal */
-  }
-  .bento-product-card.card-revealed {
-    transform: translateY(0) scale(1) translateZ(0) !important;
+    transform: translateZ(0);
   }
   .bento-card-media {
     height: 110px !important;
@@ -1651,198 +1534,5 @@
   .products-grid {
     grid-template-columns: 1fr !important;
     gap: 0.85rem !important;
-  }
-}
-
-
-/* =================================================================
-   COMPREHENSIVE MOBILE / PHONE RESPONSIVE OVERRIDES
-   Covers: 390px phones (iPhone 14), 360px (Android), 480px, 640px
-   ================================================================= */
-
-/* ── Disable 3D tilt & shimmer on touch devices (no hover) ── */
-@media (hover: none), (pointer: coarse) {
-  .bento-product-card:hover {
-    transform: none !important;
-    border-color: rgba(224, 35, 28, 0.35) !important;
-  }
-  .bento-product-card::before {
-    display: none !important;
-  }
-  /* Keep bottom bar on tap */
-  .bento-product-card:active::after {
-    transform: scaleX(1) !important;
-  }
-}
-
-/* ── 640px and below ── */
-@media (max-width: 640px) {
-  /* Page container */
-  .products-container {
-    padding: 1.5rem 1rem 5rem !important;
-  }
-
-  /* Header */
-  .products-title {
-    font-size: clamp(1.9rem, 7vw, 2.6rem) !important;
-    line-height: 1.15 !important;
-  }
-  .products-sub {
-    font-size: 0.9rem !important;
-    line-height: 1.55 !important;
-  }
-  .products-header {
-    margin-bottom: 1.5rem !important;
-  }
-
-  /* Category filter bar — horizontal scroll pills */
-  .catalog-category-bar {
-    overflow-x: auto !important;
-    padding-bottom: 6px !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-    gap: 6px !important;
-    flex-wrap: nowrap !important;
-    justify-content: flex-start !important;
-  }
-  .catalog-category-bar::-webkit-scrollbar { display: none !important; }
-  .category-filter-btn,
-  .catalog-cat-btn {
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-    padding: 6px 14px !important;
-    font-size: 0.78rem !important;
-    border-radius: 20px !important;
-  }
-
-  /* Controls bar */
-  .products-controls-bar {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 0.55rem !important;
-  }
-
-  /* Cards grid: 1 column on small phones */
-  .products-grid {
-    grid-template-columns: 1fr !important;
-    gap: 0.85rem !important;
-  }
-
-  /* Card internals */
-  .bento-product-card {
-    padding: 1.1rem 1rem 1rem !important;
-    border-radius: 10px !important;
-  }
-  .bento-product-title {
-    font-size: 1rem !important;
-  }
-  .bento-product-desc {
-    font-size: 0.82rem !important;
-    -webkit-line-clamp: 3 !important;
-  }
-  .bento-stats-row {
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-  }
-  .bento-card-footer {
-    gap: 8px !important;
-  }
-  .bento-action-btn {
-    padding: 7px 14px !important;
-    font-size: 0.8rem !important;
-    min-height: 36px !important;
-  }
-
-  /* Pagination */
-  .catalog-pagination-wrap {
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 0.75rem !important;
-  }
-  .pagination-nav-bar {
-    gap: 4px !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-  }
-  .pagination-btn {
-    min-width: 36px !important;
-    min-height: 36px !important;
-    font-size: 0.8rem !important;
-    padding: 6px 10px !important;
-  }
-
-  /* Results count bar */
-  .catalog-results-count-bar {
-    font-size: 0.8rem !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-  }
-
-  /* Mobile filter bar dropdown */
-  .mobile-filter-dropdown {
-    max-height: 60vh !important;
-    overflow-y: auto !important;
-  }
-}
-
-/* ── 480px phones ── */
-@media (max-width: 480px) {
-  .products-container {
-    padding: 1.25rem 0.85rem 5rem !important;
-  }
-  .products-title {
-    font-size: 1.75rem !important;
-  }
-  .products-sub {
-    font-size: 0.85rem !important;
-  }
-  .bento-product-title {
-    font-size: 0.95rem !important;
-  }
-  .bento-version-text {
-    font-size: 0.72rem !important;
-  }
-  .bento-product-desc {
-    font-size: 0.8rem !important;
-  }
-  /* Full-width Details button */
-  .bento-card-footer {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .bento-action-btn {
-    width: 100% !important;
-    justify-content: center !important;
-    padding: 9px 0 !important;
-  }
-  .section-tab-btn {
-    font-size: 0.78rem !important;
-    padding: 7px 8px !important;
-  }
-}
-
-/* ── 390px iPhones / narrow Android ── */
-@media (max-width: 400px) {
-  .products-container {
-    padding: 1rem 0.75rem 4.5rem !important;
-  }
-  .products-title {
-    font-size: 1.6rem !important;
-  }
-  .bento-product-card {
-    padding: 0.95rem 0.85rem 0.9rem !important;
-  }
-  .bento-app-logo,
-  .bento-logo-fallback {
-    width: 36px !important;
-    height: 36px !important;
-  }
-  .catalog-search-box input {
-    font-size: 16px !important; /* prevents iOS auto-zoom */
-  }
-  .pagination-btn {
-    min-width: 32px !important;
-    min-height: 32px !important;
-    font-size: 0.75rem !important;
   }
 }

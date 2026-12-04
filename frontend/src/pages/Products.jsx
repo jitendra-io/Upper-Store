@@ -8,7 +8,6 @@ import { useAuth } from '../context/AuthContext';
 import { isUserVipActive, getUserVipTier } from '../utils/vipValidator';
 import { VipAvatar } from '../components/VipAvatar';
 import { LayersIcon, ArrowRightIcon } from '../components/Icons';
-import logoImg from '../assets/logo.jpg';
 import './Products.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -55,7 +54,7 @@ const getVideoPlayerSource = (url) => {
   return { type: 'video', src: clean };
 };
 
-const FALLBACK_POSTER = logoImg;
+const FALLBACK_POSTER = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=800';
 
 const getSafeImageUrl = (url) => {
   if (!url || typeof url !== 'string') return FALLBACK_POSTER;
@@ -85,22 +84,6 @@ const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState(null);
-
-  // ── Card 3-D tilt handlers ────────────────────────────────────────────────
-  const handleCardTilt = useCallback((e) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width  - 0.5) * 16;
-    const y = ((e.clientY - rect.top)  / rect.height - 0.5) * -12;
-    card.style.transform = `perspective(900px) translateY(-6px) rotateX(${y}deg) rotateY(${x}deg)`;
-    card.style.transition = 'box-shadow 0.18s ease, border-color 0.18s ease';
-  }, []);
-
-  const handleCardLeave = useCallback((e) => {
-    const card = e.currentTarget;
-    card.style.transform = '';
-    card.style.transition = 'transform 0.45s cubic-bezier(0.16,1,0.3,1), box-shadow 0.28s ease, border-color 0.28s ease';
-  }, []);
   const [reviewModalProduct, setReviewModalProduct] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -232,28 +215,6 @@ const Products = () => {
     }
   }, [products]);
 
-  // ── Scroll-reveal: IntersectionObserver on bento cards ───────────────────
-  useEffect(() => {
-    // rAF ensures React has painted new cards before we query the DOM
-    const raf = requestAnimationFrame(() => {
-      const cards = document.querySelectorAll('.bento-product-card:not(.card-revealed)');
-      if (!cards.length) return;
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry, i) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => {
-              entry.target.classList.add('card-revealed');
-            }, i * 60);
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.07 });
-      cards.forEach(c => io.observe(c));
-    });
-    return () => cancelAnimationFrame(raf);
-    // Use state vars declared above hooks — avoids Temporal Dead Zone error
-  }, [products, currentPage, selectedCategory, activeSearch, viewMode]);
-
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
     setActiveSearch(searchQuery);
@@ -348,19 +309,19 @@ const Products = () => {
   const safePoster = currentVideo ? getSafeImageUrl(currentVideo.poster) : FALLBACK_POSTER;
 
   return (
-    <div className="products-container products-kage-edition">
+    <div className="products-container">
       <header className="products-header">
-        <div className="products-sec-head">
-          <span className="products-kicker"><b>01</b> — Live Catalog</span>
-          <span className="products-sec-rule" />
-          <span className="products-kicker">UPPER STORE</span>
+        <div className="products-header-action-row">
+          <Link to="/about#publish" className="publish-product-btn">
+            Publish Your Product
+          </Link>
         </div>
 
         <h1 className="products-title">
-          Published <span className="text-crimson-glow">Catalog</span>
+          Product <span className="text-crimson-glow">Ecosystem</span>
         </h1>
         <p className="products-sub">
-          Verified Android APKs, Windows installers, standalone utilities, and creator walkthroughs synced directly from the Upper Store release database.
+          Explore our curated collection of verified applications, desktop utilities, developer tools, and live video demonstrations.
         </p>
 
         {/* CONTROLS BAR: SECTIONS SWITCHER + VIEW MODE TOGGLE (CARDS / LIST) */}
@@ -644,13 +605,7 @@ const Products = () => {
               {paginatedProducts.map((product) => {
                 const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
                 return (
-                  <div
-                    key={product.id}
-                    className="bento-product-card"
-                    onClick={() => setSelectedProduct(product)}
-                    onMouseMove={handleCardTilt}
-                    onMouseLeave={handleCardLeave}
-                  >
+                  <div key={product.id} className="bento-product-card" onClick={() => setSelectedProduct(product)}>
                     {/* Header Row: Logo on left, Title + Version on right, Category · Developer below */}
                     <div className="bento-card-header">
                       <div className="bento-app-logo-wrap">

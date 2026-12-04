@@ -21,14 +21,13 @@ import Forbidden from './pages/Forbidden';
 import Offline from './pages/Offline';
 import MaintenanceBreak from './components/MaintenanceBreak';
 import OfflineBanner from './components/OfflineBanner';
-import KageBotanicalBackdrop from './components/KageBotanicalBackdrop';
+import FallingSnowDecoration from './components/FallingSnowDecoration';
 import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import AuthModal from './components/AuthModal';
 import GlobalSearchModal from './components/GlobalSearchModal';
 import ProductDetailModal from './components/ProductDetailModal';
 import './App.css';
-import './KageThemeGlobal.css';
 
 function AppContent() {
   const location = useLocation();
@@ -182,60 +181,11 @@ function AppContent() {
 
   const showFullFooter = !isMaintenance && !isAdmin && !modalOpen && !isErrorRoute;
 
-  const botanicalVariant = location.pathname.startsWith('/products')
-    ? 'gardens'
-    : location.pathname === '/about'
-      ? 'about'
-      : location.pathname === '/faq'
-        ? 'faq'
-        : location.pathname === '/contact'
-          ? 'contact'
-          : null;
-
   return (
-    <div className={`app-container ${location.pathname === '/' ? 'is-home-kage' : ''}`}>
+    <div className="app-container">
       <OfflineBanner />
-      <div
-        id="upper-kage-gl-host"
-        style={{
-          display: location.pathname === '/' ? 'block' : 'none',
-          position: 'fixed',
-          inset: 0,
-          zIndex: 0,
-          pointerEvents: 'none',
-        }}
-        aria-hidden="true"
-      >
-        <canvas id="gl" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', display: 'block', background: '#05070a' }} />
-        <div
-          id="vignette"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 55,
-            pointerEvents: 'none',
-            background: 'radial-gradient(125% 95% at 50% 42%, transparent 40%, rgba(2,4,6,.55) 100%)',
-          }}
-        />
-        <div
-          id="grain"
-          style={{
-            position: 'fixed',
-            inset: '-1px',
-            zIndex: 60,
-            pointerEvents: 'none',
-            opacity: 0.055,
-            mixBlendMode: 'overlay',
-            backgroundRepeat: 'repeat',
-            backgroundSize: '180px 180px',
-          }}
-        />
-      </div>
-      {botanicalVariant ? (
-        <KageBotanicalBackdrop variant={botanicalVariant} />
-      ) : (
-        location.pathname !== '/' && <BackgroundAnimation />
-      )}
+      <BackgroundAnimation />
+      <FallingSnowDecoration />
       <Navbar onOpenSearch={openSearch} disabled={isMaintenance} />
 
       {isMaintenance ? (

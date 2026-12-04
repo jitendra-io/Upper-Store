@@ -111,26 +111,9 @@ const AuthModal = () => {
     setLoading(true);
 
     try {
-      const cleanEmail = (email || '').trim().toLowerCase();
-      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        setErrorMsg('Please enter a valid email address.');
-        setLoading(false);
-        return;
-      }
-
       if (authModalTab === 'login') {
-        if (!password) {
-          setErrorMsg('Please enter your password.');
-          setLoading(false);
-          return;
-        }
-        await login(cleanEmail, password);
+        await login(email, password);
       } else {
-        if (!password || password.length < 6) {
-          setErrorMsg('Password must be at least 6 characters long.');
-          setLoading(false);
-          return;
-        }
         if (!isAdultConfirmed) {
           setErrorMsg('You must confirm that you are at least 18 years of age.');
           setLoading(false);
@@ -142,8 +125,8 @@ const AuthModal = () => {
           return;
         }
         const cleanUser = username.trim().toLowerCase();
-        if (!cleanUser || cleanUser.length < 3 || cleanUser.length > 30) {
-          setErrorMsg('Username must be between 3 and 30 characters long.');
+        if (!cleanUser || cleanUser.length < 3) {
+          setErrorMsg('Username must be at least 3 characters long.');
           setLoading(false);
           return;
         }
@@ -152,7 +135,7 @@ const AuthModal = () => {
           setLoading(false);
           return;
         }
-        await register(cleanEmail, password, (displayName || '').trim(), cleanUser, {
+        await register(email, password, displayName, cleanUser, {
           ageConfirmed: isAdultConfirmed,
           consentAccepted: isDpdpConsentGiven,
         });
