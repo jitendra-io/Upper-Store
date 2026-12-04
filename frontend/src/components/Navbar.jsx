@@ -779,17 +779,6 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                         <span>{user?.displayName || 'User'}</span>
                         {isBanned && <span className="nav-banned-tag sm">BANNED</span>}
                       </p>
-                      <div className="dropdown-handle-row">
-                        <Link
-                          to={`/developer/${user?.username || user?.email?.split('@')[0]}`}
-                          className="dropdown-user-handle-link"
-                          onClick={closeMenu}
-                          title="View your profile"
-                        >
-                          <span>@{user?.username || user?.email?.split('@')[0]}</span>
-                          <span aria-hidden="true">↗</span>
-                        </Link>
-                      </div>
                     </div>
 
                     <div className="dropdown-menu-list">
