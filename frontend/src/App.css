@@ -154,3 +154,185 @@
     font-size: 0.94rem;
   }
 }
+
+/* Global Crimson Primary & Dark Glass Secondary Buttons (used in Video Demos & Studio) */
+.btn-crimson-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%);
+  color: #ffffff;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.8rem 1.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 60, 60, 0.45);
+  box-shadow: 0 4px 16px rgba(230, 25, 25, 0.25), 0 2px 6px rgba(0, 0, 0, 0.35);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-crimson-primary:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #ff2a2a 0%, #b31212 100%);
+  box-shadow: 0 6px 22px rgba(230, 25, 25, 0.38), 0 4px 10px rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 110, 110, 0.7);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON THEME (HOME, PRODUCTS, ABOUT, FAQ, CONTACT)
+   ========================================================================== */
+body.swiss-theme-active {
+  background-color: #0C0C0E !important;
+  color: #F3F3F5 !important;
+  background-image:
+    linear-gradient(to right, rgba(243, 243, 245, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 243, 245, 0.038) 1px, transparent 1px) !important;
+  background-size: 48px 48px !important;
+  background-position: top center !important;
+}
+
+body.swiss-theme-active .bg-animation-container,
+body.swiss-theme-active .snow-container {
+  display: none !important;
+}
+
+body.swiss-theme-active .navbar {
+  background: rgba(12, 12, 14, 0.88) !important;
+  border-bottom: 1px solid #25252B !important;
+}
+
+/* ── About Page ── */
+body.swiss-theme-active .about-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+}
+
+body.swiss-theme-active .about-pillar-card,
+body.swiss-theme-active .about-card,
+body.swiss-theme-active .brand-logo-showcase-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -14px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.swiss-theme-active .about-pillar-card:hover,
+body.swiss-theme-active .about-card:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .pillar-icon-box.crimson {
+  background: rgba(224, 35, 28, 0.12) !important;
+  border: 1px solid rgba(224, 35, 28, 0.35) !important;
+  color: #e0231c !important;
+}
+
+/* ── FAQ Page ── */
+body.swiss-theme-active .faq-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+}
+
+body.swiss-theme-active .category-tab {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .category-tab:hover {
+  border-color: #3A3A44 !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .category-tab.active {
+  background: #e0231c !important;
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+body.swiss-theme-active .faq-item,
+body.swiss-theme-active .faq-support-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+}
+
+body.swiss-theme-active .faq-item.open,
+body.swiss-theme-active .faq-item:hover {
+  border-color: #3A3A44 !important;
+}
+
+body.swiss-theme-active .faq-question-text {
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .faq-answer-body p {
+  color: #9494A0 !important;
+}
+
+body.swiss-theme-active .contact-support-btn {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+/* ── Contact Page ── */
+body.swiss-theme-active .contact-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+}
+
+body.swiss-theme-active .contact-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -14px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.swiss-theme-active .contact-type-selector {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 8px !important;
+  padding: 4px !important;
+}
+
+body.swiss-theme-active .contact-type-tab {
+  color: #9494A0 !important;
+  border-radius: 6px !important;
+}
+
+body.swiss-theme-active .contact-type-tab.active {
+  background: #131316 !important;
+  color: #F3F3F5 !important;
+  border-color: #25252B !important;
+}
+
+body.swiss-theme-active .contact-form input,
+body.swiss-theme-active .contact-form textarea,
+body.swiss-theme-active .contact-form select {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .contact-form input:focus,
+body.swiss-theme-active .contact-form textarea:focus {
+  border-color: #e0231c !important;
+  outline: none !important;
+}
+
+body.swiss-theme-active .submit-btn {
+  background: linear-gradient(135deg, #e61919 0%, #990f0f 100%) !important;
+  border: 1px solid rgba(255, 60, 60, 0.45) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .submit-btn:hover {
+  background: linear-gradient(135deg, #ff2a2a 0%, #b31212 100%) !important;
+}

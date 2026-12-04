@@ -1536,3 +1536,179 @@
     gap: 0.85rem !important;
   }
 }
+
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL THEME OVERRIDES FOR PRODUCTS PAGE (FROM newcolour.html)
+   ========================================================================== */
+body.products-swiss-active {
+  background-color: var(--bg-page, #0C0C0E) !important;
+  color: var(--text-primary, #F3F3F5) !important;
+  background-image:
+    linear-gradient(to right, var(--grid-line, rgba(243, 243, 245, 0.038)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line, rgba(243, 243, 245, 0.038)) 1px, transparent 1px) !important;
+  background-size: 48px 48px !important;
+  background-position: top center !important;
+}
+
+body.products-swiss-active .bg-animation-container,
+body.products-swiss-active .snow-container {
+  display: none !important;
+}
+
+body.products-swiss-active .navbar {
+  background: var(--bg-nav, rgba(12, 12, 14, 0.88)) !important;
+  border-bottom: 1px solid var(--border-hairline, #25252B) !important;
+}
+
+.products-swiss-edition {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+  color: var(--text-primary, #F3F3F5);
+}
+
+.swiss-directory-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--bg-inset, #1B1B20);
+  border: 1px solid var(--border-hairline, #25252B);
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary, #9494A0);
+}
+
+.swiss-directory-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent, #e0231c);
+}
+
+.products-swiss-edition .products-title {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text-primary, #F3F3F5);
+}
+
+.swiss-title-dot {
+  color: var(--accent, #e0231c);
+}
+
+.products-swiss-edition .products-sub {
+  color: var(--text-secondary, #9494A0);
+}
+
+/* Segmented Controls & Search */
+.products-swiss-edition .products-section-switcher,
+.products-swiss-edition .products-view-toggle {
+  background: var(--bg-inset, #1B1B20) !important;
+  border: 1px solid var(--border-hairline, #25252B) !important;
+  border-radius: 10px !important;
+}
+
+.products-swiss-edition .section-tab-btn.active,
+.products-swiss-edition .view-toggle-btn.active {
+  background: var(--bg-surface, #131316) !important;
+  color: var(--text-primary, #F3F3F5) !important;
+  border-color: var(--border-hairline, #25252B) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16) !important;
+}
+
+.products-swiss-edition .catalog-search-box {
+  background: var(--bg-surface, #131316) !important;
+  border: 1px solid var(--border-hairline, #25252B) !important;
+}
+
+.products-swiss-edition .catalog-search-box:focus-within {
+  border-color: var(--accent, #e0231c) !important;
+}
+
+.products-swiss-edition .catalog-search-submit-btn {
+  background: var(--accent, #e0231c) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.products-swiss-edition .catalog-search-submit-btn:hover {
+  background: var(--accent-hover, #ff3b30) !important;
+}
+
+/* Category Filter Pills */
+.products-swiss-edition .catalog-tab {
+  background: var(--bg-surface, #131316) !important;
+  border: 1px solid var(--border-hairline, #25252B) !important;
+  color: var(--text-secondary, #9494A0) !important;
+  border-radius: 8px !important;
+}
+
+.products-swiss-edition .catalog-tab:hover {
+  border-color: var(--border-strong, #3A3A44) !important;
+  color: var(--text-primary, #F3F3F5) !important;
+}
+
+.products-swiss-edition .catalog-tab.active {
+  background: var(--accent, #e0231c) !important;
+  border-color: var(--accent, #e0231c) !important;
+  color: #ffffff !important;
+}
+
+/* Architectural Product Cards with Cursor Sheen & 3D Tilt */
+.products-swiss-edition .bento-product-card {
+  background: var(--bg-surface, #131316) !important;
+  border: 1px solid var(--border-hairline, #25252B) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-card, 0 12px 28px -14px rgba(0, 0, 0, 0.5)) !important;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.products-swiss-edition .bento-product-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    340px circle at var(--mouse-x, -200px) var(--mouse-y, -200px),
+    var(--card-sheen, rgba(243, 243, 245, 0.055)),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.products-swiss-edition .bento-product-card:hover {
+  border-color: var(--border-strong, #3A3A44) !important;
+}
+
+.products-swiss-edition .bento-product-card:hover::before {
+  opacity: 1;
+}
+
+.products-swiss-edition .bento-product-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.products-swiss-edition .bento-action-btn {
+  background: var(--bg-surface, #131316) !important;
+  border: 1px solid var(--border-hairline, #25252B) !important;
+  color: var(--text-primary, #F3F3F5) !important;
+  border-radius: 8px !important;
+}
+
+.products-swiss-edition .bento-action-btn:hover {
+  border-color: var(--accent, #e0231c) !important;
+  color: var(--accent, #e0231c) !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .products-swiss-edition .bento-product-card:hover {
+    transform: none !important;
+  }
+}

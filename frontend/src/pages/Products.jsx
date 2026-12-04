@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import ProductDetailModal from '../components/ProductDetailModal';
 import ProductReviewsModal from '../components/ProductReviewsModal';
@@ -95,6 +96,91 @@ const Products = () => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const deckTrackRef = useRef(null);
   const filterDropdownRef = useRef(null);
+  const cursorDotRef = useRef(null);
+  const cursorRingRef = useRef(null);
+
+  // Apply Swiss-Industrial body class & theme attribute while on Products page
+  useEffect(() => {
+    let savedTheme = 'dark';
+    try {
+      const t = localStorage.getItem('upperstore-theme');
+      if (t === 'light' || t === 'dark') savedTheme = t;
+    } catch (_) {}
+    document.body.classList.add('products-swiss-active');
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    return () => {
+      document.body.classList.remove('products-swiss-active', 'cursor-active', 'cursor-hover', 'cursor-down');
+      document.documentElement.removeAttribute('data-theme');
+    };
+  }, []);
+
+  // Precision Custom Cursor (Desktop fine pointer only, portaled to body)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    const dot = cursorDotRef.current;
+    const ring = cursorRingRef.current;
+    if (!dot || !ring) return;
+
+    let mouseX = -100, mouseY = -100;
+    let ringX = -100, ringY = -100;
+    let rafId = null;
+
+    const onMouseMove = (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      document.body.classList.add('cursor-active');
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      const interactive = e.target.closest('button, a, input, [data-cursor="interactive"]');
+      document.body.classList.toggle('cursor-hover', Boolean(interactive));
+    };
+
+    const onMouseDown = () => document.body.classList.add('cursor-down');
+    const onMouseUp = () => document.body.classList.remove('cursor-down');
+    const onMouseLeave = () => document.body.classList.remove('cursor-active');
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    document.addEventListener('mouseleave', onMouseLeave);
+
+    const tick = () => {
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('mouseleave', onMouseLeave);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // 3-D Card Tilt + Cursor Sheen handler
+  const handleCardTilt = useCallback((e) => {
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    const x = (relX / rect.width - 0.5) * 14;
+    const y = (relY / rect.height - 0.5) * -10;
+    card.style.setProperty('--mouse-x', `${relX}px`);
+    card.style.setProperty('--mouse-y', `${relY}px`);
+    card.style.transform = `perspective(900px) translateY(-4px) rotateX(${y}deg) rotateY(${x}deg)`;
+    card.style.transition = 'border-color 0.2s ease, box-shadow 0.2s ease';
+  }, []);
+
+  const handleCardLeave = useCallback((e) => {
+    const card = e.currentTarget;
+    card.style.transform = '';
+    card.style.transition = 'transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease';
+  }, []);
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode);
@@ -309,16 +395,27 @@ const Products = () => {
   const safePoster = currentVideo ? getSafeImageUrl(currentVideo.poster) : FALLBACK_POSTER;
 
   return (
-    <div className="products-container">
+    <div className="products-container products-swiss-edition">
+      {typeof document !== 'undefined' && createPortal(
+        <>
+          <div id="swiss-cursor-dot" ref={cursorDotRef} aria-hidden="true" />
+          <div id="swiss-cursor-ring" ref={cursorRingRef} aria-hidden="true" />
+        </>,
+        document.body
+      )}
       <header className="products-header">
         <div className="products-header-action-row">
-          <Link to="/about#publish" className="publish-product-btn">
+          <div className="swiss-directory-pill">
+            <span className="swiss-directory-dot" />
+            <span>DIRECTORY // {products.length} VERIFIED RELEASES</span>
+          </div>
+          <Link to="/about#publish" className="publish-product-btn" data-cursor="interactive">
             Publish Your Product
           </Link>
         </div>
 
         <h1 className="products-title">
-          Product <span className="text-crimson-glow">Ecosystem</span>
+          Product Ecosystem<span className="swiss-title-dot">.</span>
         </h1>
         <p className="products-sub">
           Explore our curated collection of verified applications, desktop utilities, developer tools, and live video demonstrations.
@@ -605,7 +702,14 @@ const Products = () => {
               {paginatedProducts.map((product) => {
                 const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
                 return (
-                  <div key={product.id} className="bento-product-card" onClick={() => setSelectedProduct(product)}>
+                  <div
+                    key={product.id}
+                    className="bento-product-card"
+                    data-cursor="interactive"
+                    onClick={() => setSelectedProduct(product)}
+                    onMouseMove={handleCardTilt}
+                    onMouseLeave={handleCardLeave}
+                  >
                     {/* Header Row: Logo on left, Title + Version on right, Category · Developer below */}
                     <div className="bento-card-header">
                       <div className="bento-app-logo-wrap">

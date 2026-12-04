@@ -37,13 +37,6 @@ const About = () => {
       {/* 2. THREE CORE PILLARS GRID */}
       <section className="about-pillars-grid">
         <div className="about-pillar-card">
-          <div className="pillar-icon-box crimson">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="2" y1="12" x2="22" y2="12"></line>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-          </div>
           <h3>Unified Distribution</h3>
           <p>
             A single, highly reliable ecosystem for discovering and deploying Android APKs, Windows executables, and high-performance digital tools.
@@ -51,9 +44,6 @@ const About = () => {
         </div>
 
         <div className="about-pillar-card">
-          <div className="pillar-icon-box crimson">
-            <ShieldCheckIcon size={24} />
-          </div>
           <h3>Cryptographic Security</h3>
           <p>
             Zero third-party compromise. Every binary distributed is SHA-256 verified and continuously monitored for absolute software integrity.
@@ -61,9 +51,6 @@ const About = () => {
         </div>
 
         <div className="about-pillar-card">
-          <div className="pillar-icon-box crimson">
-            <LayersIcon size={24} />
-          </div>
           <h3>High-Speed CDN Edge</h3>
           <p>
             Backed by ImageKit CDN for instant media rendering and direct high-bandwidth GitHub Release mirrors for rapid package downloads.
