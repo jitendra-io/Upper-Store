@@ -1147,6 +1147,7 @@ const AdminDashboard = () => {
       if (res.ok) {
         setMessage({ type: 'success', text: 'Product deleted successfully.' });
         fetchProducts();
+        window.dispatchEvent(new Event('productsUpdated'));
       }
     } catch (err) {
       setMessage({ type: 'error', text: 'Failed to delete product.' });

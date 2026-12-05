@@ -955,6 +955,7 @@ export const DeveloperStudio = ({
 
       cancelEditProduct();
       fetchDevData();
+      window.dispatchEvent(new Event('productsUpdated'));
       setActiveTab('products');
       if (typeof onProductPublished === 'function') onProductPublished(data);
     } catch (err) {
@@ -979,6 +980,7 @@ export const DeveloperStudio = ({
       setFeedback({ type: 'success', message: `Product "${title}" deleted successfully.` });
       if (editingProductId === id) cancelEditProduct();
       fetchDevData();
+      window.dispatchEvent(new Event('productsUpdated'));
     } catch (err) {
       setFeedback({ type: 'error', message: err.message });
     }

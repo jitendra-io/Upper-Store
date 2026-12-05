@@ -261,7 +261,7 @@ const Products = () => {
 
   const loadProducts = async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/products`);
+      const res = await fetch(`${API_BASE}/api/products`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setProducts(Array.isArray(data) ? data : []);
@@ -283,14 +283,21 @@ const Products = () => {
   useEffect(() => {
     const handleUpdate = () => setRefreshDownloads((prev) => prev + 1);
     const handleProductsUpdated = () => loadProducts();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') loadProducts();
+    };
 
     window.addEventListener('productDownloadsUpdated', handleUpdate);
     window.addEventListener('productsUpdated', handleProductsUpdated);
     window.addEventListener('focus', handleProductsUpdated);
+    document.addEventListener('visibilitychange', handleVisibility);
+    const pollTimer = setInterval(loadProducts, 30000);
     return () => {
       window.removeEventListener('productDownloadsUpdated', handleUpdate);
       window.removeEventListener('productsUpdated', handleProductsUpdated);
       window.removeEventListener('focus', handleProductsUpdated);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      clearInterval(pollTimer);
     };
   }, []);
 

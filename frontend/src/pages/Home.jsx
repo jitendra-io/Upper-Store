@@ -79,7 +79,7 @@ const Home = () => {
     let active = true;
     const fetchProducts = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/products`);
+        const res = await fetch(`${API_BASE}/api/products`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (active && Array.isArray(data)) {
@@ -92,14 +92,19 @@ const Home = () => {
         if (active) setLoadingProducts(false);
       }
     };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') fetchProducts();
+    };
     fetchProducts();
     window.addEventListener('productsUpdated', fetchProducts);
     window.addEventListener('focus', fetchProducts);
+    document.addEventListener('visibilitychange', handleVisibility);
     const pollTimer = setInterval(fetchProducts, 30000);
     return () => {
       active = false;
       window.removeEventListener('productsUpdated', fetchProducts);
       window.removeEventListener('focus', fetchProducts);
+      document.removeEventListener('visibilitychange', handleVisibility);
       clearInterval(pollTimer);
     };
   }, []);

@@ -80,25 +80,16 @@ const About = () => {
           </p>
           <div className="about-arch-grid">
             <div className="arch-module-card">
-              <div className="arch-card-top">
-                <span className="arch-tag">Frontend &amp; Assets</span>
-              </div>
               <h4>Edge CDN Asset Delivery</h4>
               <p>Static frontend assets auto-scale globally across edge nodes for zero-latency UI rendering.</p>
             </div>
 
             <div className="arch-module-card">
-              <div className="arch-card-top">
-                <span className="arch-tag">Binary Streams</span>
-              </div>
               <h4>Offloaded Binary Streams</h4>
               <p>Multi-gigabyte APK and EXE package downloads stream directly from GitHub Release CDN mirrors.</p>
             </div>
 
             <div className="arch-module-card">
-              <div className="arch-card-top">
-                <span className="arch-tag">Data Layer</span>
-              </div>
               <h4>Autoscaling Cloud Architecture</h4>
               <p>Encrypted data stores with automatic load distribution scale reliably to millions of queries.</p>
             </div>
