@@ -406,6 +406,22 @@ const ProductDetailModal = ({ product, onClose }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [expandedImage, termsModalOpen, permissionsModalOpen, reviewModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
 
+  // Lock background scrolling while expanded image lightbox is open
+  useEffect(() => {
+    if (!expandedImage || typeof document === 'undefined') return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyTouch = document.body.style.touchAction;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.touchAction = prevBodyTouch;
+    };
+  }, [expandedImage]);
+
   // Reflow left content on desktop when right sidebar is open; lock scroll only on mobile
   useEffect(() => {
     document.body.classList.add('inspector-sidebar-open');
