@@ -640,3 +640,91 @@
     gap: 0.55rem;
   }
 }
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL GOOGLE-ONLY AUTH MODAL OVERRIDES
+   ========================================================================== */
+.auth-modal-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78) !important;
+  max-width: 420px !important;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif !important;
+}
+
+.auth-modal-header {
+  border-bottom: 1px solid #25252B !important;
+  background: #131316 !important;
+}
+
+.auth-header-pill {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #e0231c !important;
+}
+
+.auth-modal-close-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+.auth-modal-close-btn:hover {
+  border-color: #3A3A44 !important;
+  color: #F3F3F5 !important;
+  background: #202026 !important;
+}
+
+.auth-google-only-body {
+  padding: 1.35rem 1.4rem 1.5rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-google-only-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #9494A0;
+}
+
+.auth-google-btn {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 10px !important;
+  min-height: 46px;
+  font-weight: 600 !important;
+  transition: border-color 0.18s ease, background 0.18s ease !important;
+}
+
+.auth-google-btn:hover:not(:disabled) {
+  background: #202026 !important;
+  border-color: #3A3A44 !important;
+}
+
+.auth-google-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+.auth-dpdp-box {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  border-radius: 10px !important;
+}
+
+.auth-checkbox-row input[type="checkbox"] {
+  accent-color: #e0231c !important;
+}
+
+.auth-terms-note {
+  margin: 0.25rem 0 0 !important;
+  font-size: 0.76rem !important;
+  color: #686875 !important;
+  line-height: 1.5 !important;
+}

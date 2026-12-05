@@ -844,17 +844,51 @@ export const DeveloperStudio = ({
     }
 
     const apk = productForm.directApkUrl.trim();
-    const isPermittedDownloadUrl =
-      apk.toLowerCase().includes('github.com') ||
-      apk.toLowerCase().includes('githubusercontent.com') ||
-      apk.toLowerCase().includes('huggingface.co');
+    let isPermittedDownloadUrl = false;
+    try {
+      const parsedApkUrl = new URL(apk);
+      const host = parsedApkUrl.hostname.toLowerCase();
+      isPermittedDownloadUrl =
+        parsedApkUrl.protocol === 'https:' &&
+        (host === 'github.com' ||
+          host.endsWith('.github.com') ||
+          host === 'githubusercontent.com' ||
+          host.endsWith('.githubusercontent.com') ||
+          host === 'huggingface.co' ||
+          host.endsWith('.huggingface.co'));
+    } catch {
+      isPermittedDownloadUrl = false;
+    }
 
     if (!apk || !isPermittedDownloadUrl) {
       setFeedback({
         type: 'error',
-        message: 'A valid GitHub Release or Hugging Face download URL is required.',
+        message: 'A valid HTTPS GitHub Release or Hugging Face download URL is required.',
       });
       return;
+    }
+
+    const optionalMediaUrls = [
+      { val: productForm.image, label: 'Primary Screenshot URL' },
+      { val: productForm.image2, label: 'Screenshot 2 URL' },
+      { val: productForm.image3, label: 'Screenshot 3 URL' },
+      { val: productForm.appIcon, label: 'App Logo / Icon URL' },
+      { val: productForm.youtubeUrl, label: 'YouTube Demo URL' },
+    ];
+    for (const item of optionalMediaUrls) {
+      const trimmed = (item.val || '').trim();
+      if (trimmed) {
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+            setFeedback({ type: 'error', message: `${item.label} must use http:// or https://.` });
+            return;
+          }
+        } catch {
+          setFeedback({ type: 'error', message: `${item.label} is not a valid URL.` });
+          return;
+        }
+      }
     }
 
     // Mandatory Pre-Flight Asset Verification Enforcement

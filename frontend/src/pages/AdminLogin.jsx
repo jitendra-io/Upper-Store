@@ -14,13 +14,19 @@ const AdminLogin = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const cleanUsername = (form.username || '').trim();
+    const cleanPassword = form.password || '';
+    if (!cleanUsername || !cleanPassword.trim()) {
+      setError('Admin username and password are required.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
       const res = await fetch(`${API_BASE}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ username: cleanUsername, password: cleanPassword }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');

@@ -74,6 +74,24 @@ const ProductDetailModal = ({ product, onClose }) => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
+  // Reset sub-views and per-product state whenever the selected product changes
+  useEffect(() => {
+    setReviewModalOpen(false);
+    setReleaseNotesModalOpen(false);
+    setPermissionsModalOpen(false);
+    setTermsModalOpen(false);
+    setCopiedSha(false);
+    setDownloadCount(getProductDownloadCount(product?.id, product?.downloadCount));
+    try {
+      setFeePaid(
+        typeof window !== 'undefined' &&
+          localStorage.getItem(`upper_paid_fee_${product?.id}`) === 'true'
+      );
+    } catch {
+      setFeePaid(false);
+    }
+  }, [product?.id, product?.downloadCount]);
+
   const getProductDevTier = (prod) => {
     if (!prod) return 'free';
     if (!prod.developerUsername || prod.developerUsername === 'upperstore' || prod.isStoreOfficial) {
@@ -426,19 +444,26 @@ const ProductDetailModal = ({ product, onClose }) => {
 
         {/* Sticky Sidebar Top Header ("PRODUCT DETAILS" or Sub-View Back + Close) */}
         <div className="sidebar-sticky-header">
-          {releaseNotesModalOpen || permissionsModalOpen ? (
+          {releaseNotesModalOpen || permissionsModalOpen || termsModalOpen ? (
             <button
               type="button"
               className="sidebar-back-btn"
               onClick={() => {
                 setReleaseNotesModalOpen(false);
                 setPermissionsModalOpen(false);
+                setTermsModalOpen(false);
               }}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
-              <span>{releaseNotesModalOpen ? 'RELEASE NOTES' : 'DECLARED PERMISSIONS'}</span>
+              <span>
+                {releaseNotesModalOpen
+                  ? 'RELEASE NOTES'
+                  : permissionsModalOpen
+                  ? 'DECLARED PERMISSIONS'
+                  : 'TERMS & CONSENT'}
+              </span>
             </button>
           ) : (
             <div className="sidebar-sticky-title">
@@ -451,7 +476,16 @@ const ProductDetailModal = ({ product, onClose }) => {
           </button>
         </div>
 
-        {releaseNotesModalOpen ? (
+        {termsModalOpen ? (
+          <TermsAcceptanceModal
+            isOpen={termsModalOpen}
+            docked={true}
+            isConsentWithdrawn={isConsentWithdrawn}
+            onAccept={handleAcceptTerms}
+            onCancel={() => setTermsModalOpen(false)}
+            onClose={() => setTermsModalOpen(false)}
+          />
+        ) : releaseNotesModalOpen ? (
           <div className="sidebar-inline-subview">
             <h3 className="sidebar-subview-heading">{product.title} — Full Release Notes</h3>
             <div className="sidebar-subview-body">
@@ -943,15 +977,6 @@ const ProductDetailModal = ({ product, onClose }) => {
         </div>
         )}
       </div>
-
-      {/* ONE-TIME TERMS & CONDITIONS ACCEPTANCE MODAL */}
-      <TermsAcceptanceModal
-        isOpen={termsModalOpen}
-        isConsentWithdrawn={isConsentWithdrawn}
-        onAccept={handleAcceptTerms}
-        onCancel={() => setTermsModalOpen(false)}
-        onClose={() => setTermsModalOpen(false)}
-      />
 
       {/* PRODUCT REVIEWS (DOCKED IN SAME SIDEBAR ON DESKTOP) */}
       {reviewModalOpen && (

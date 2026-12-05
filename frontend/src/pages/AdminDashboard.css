@@ -2337,3 +2337,189 @@
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON ADMIN DASHBOARD THEME
+   ========================================================================== */
+body.swiss-theme-active .admin-container {
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .admin-header {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55) !important;
+}
+
+body.swiss-theme-active .admin-logo-badge {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 10px !important;
+}
+
+body.swiss-theme-active .admin-header-brand h1 {
+  color: #F3F3F5 !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+}
+
+body.swiss-theme-active .highlight-gold {
+  color: #e0231c !important;
+}
+
+body.swiss-theme-active .admin-subtext {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  color: #686875 !important;
+  font-size: 0.72rem !important;
+}
+
+body.swiss-theme-active .admin-logout-btn {
+  background: #1B1B20 !important;
+  border: 1px solid rgba(224, 35, 28, 0.32) !important;
+  color: #e0231c !important;
+  border-radius: 8px !important;
+  padding: 0.5rem 1rem !important;
+}
+
+body.swiss-theme-active .admin-logout-btn:hover {
+  background: #e0231c !important;
+  border-color: #e0231c !important;
+  color: #ffffff !important;
+}
+
+/* Segmented Tabs */
+body.swiss-theme-active .admin-tabs-bar {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  padding: 0.4rem !important;
+  gap: 0.35rem !important;
+}
+
+body.swiss-theme-active .admin-tab-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+  font-size: 0.82rem !important;
+  padding: 0.52rem 0.95rem !important;
+  box-shadow: none !important;
+}
+
+body.swiss-theme-active .admin-tab-btn:hover {
+  background: #1B1B20 !important;
+  color: #F3F3F5 !important;
+}
+
+body.swiss-theme-active .admin-tab-btn.active {
+  background: #1B1B20 !important;
+  border-color: #e0231c !important;
+  color: #F3F3F5 !important;
+  box-shadow: none !important;
+}
+
+/* Cards, Surfaces & Containers */
+body.swiss-theme-active .admin-form-card,
+body.swiss-theme-active .admin-card,
+body.swiss-theme-active .admin-stat-card,
+body.swiss-theme-active .admin-table-card,
+body.swiss-theme-active .admin-section-card,
+body.swiss-theme-active .admin-item-card,
+body.swiss-theme-active .admin-user-card,
+body.swiss-theme-active .admin-review-card,
+body.swiss-theme-active .admin-payment-card,
+body.swiss-theme-active .admin-kyc-card,
+body.swiss-theme-active .official-store-card,
+body.swiss-theme-active .admin-modal-card {
+  background: #131316 !important;
+  border: 1px solid #25252B !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* Inputs & Controls */
+body.swiss-theme-active .admin-container input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.swiss-theme-active .admin-container select,
+body.swiss-theme-active .admin-container textarea {
+  background: #18181D !important;
+  border: 1px solid #25252B !important;
+  border-radius: 8px !important;
+  color: #F3F3F5 !important;
+  box-sizing: border-box !important;
+}
+
+body.swiss-theme-active .admin-container input:focus,
+body.swiss-theme-active .admin-container select:focus,
+body.swiss-theme-active .admin-container textarea:focus {
+  border-color: #e0231c !important;
+  outline: none !important;
+}
+
+/* Primary & Secondary Buttons */
+body.swiss-theme-active .admin-btn.primary,
+body.swiss-theme-active .admin-btn-primary,
+body.swiss-theme-active .admin-submit-btn {
+  background: #e0231c !important;
+  border: 1px solid #e0231c !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+body.swiss-theme-active .admin-btn.primary:hover:not(:disabled),
+body.swiss-theme-active .admin-btn-primary:hover:not(:disabled),
+body.swiss-theme-active .admin-submit-btn:hover:not(:disabled) {
+  background: #c81e18 !important;
+  border-color: #c81e18 !important;
+}
+
+body.swiss-theme-active .admin-btn.secondary,
+body.swiss-theme-active .admin-btn-secondary {
+  background: #1B1B20 !important;
+  border: 1px solid #25252B !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+}
+
+body.swiss-theme-active .admin-btn.secondary:hover:not(:disabled),
+body.swiss-theme-active .admin-btn-secondary:hover:not(:disabled) {
+  background: #202026 !important;
+  border-color: #3A3A44 !important;
+}
+
+/* Tables & Typography */
+body.swiss-theme-active .admin-container table {
+  border-collapse: collapse !important;
+}
+
+body.swiss-theme-active .admin-container th {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
+  font-size: 0.72rem !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: #686875 !important;
+  background: #18181D !important;
+  border-bottom: 1px solid #25252B !important;
+}
+
+body.swiss-theme-active .admin-container td {
+  border-bottom: 1px solid #25252B !important;
+  color: #D0D0D8 !important;
+}
+
+/* Mobile & Tablet Responsiveness */
+@media (max-width: 768px) {
+  body.swiss-theme-active .admin-container {
+    padding: 1rem 0.75rem 3.5rem !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  body.swiss-theme-active .admin-table-wrapper,
+  body.swiss-theme-active .admin-table-card {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+}

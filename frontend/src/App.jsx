@@ -67,6 +67,7 @@ function AppContent() {
     location.pathname === '/contact' ||
     location.pathname.startsWith('/developer') ||
     location.pathname.startsWith('/dev/') ||
+    location.pathname.startsWith('/admin') ||
     location.pathname === '/studio';
 
   // Apply Swiss-Industrial dark theme body class on core storefront routes

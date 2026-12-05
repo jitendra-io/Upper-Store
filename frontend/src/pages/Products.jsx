@@ -296,10 +296,11 @@ const Products = () => {
 
   useEffect(() => {
     if (selectedProduct) {
+      setReviewModalProduct(null);
       const fresh = products.find(p => p.id === selectedProduct.id);
       if (fresh) setSelectedProduct(fresh);
     }
-  }, [products]);
+  }, [products, selectedProduct?.id]);
 
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
@@ -1082,6 +1083,7 @@ const Products = () => {
       {/* Product Detail Modal Overlay */}
       {selectedProduct && (
         <ProductDetailModal
+          key={selectedProduct.id}
           product={selectedProduct}
           onClose={handleCloseProductModal}
         />

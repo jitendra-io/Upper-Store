@@ -327,12 +327,16 @@ export const EditProfileModal = ({
     setSuccessMessage('');
 
     const cleanName = displayName.trim();
-    if (!cleanName) {
-      setErrorMessage('Display name is required.');
+    if (!cleanName || cleanName.length < 2) {
+      setErrorMessage('Display name must be at least 2 characters.');
       return;
     }
     if (cleanName.length > 50) {
       setErrorMessage('Display name cannot exceed 50 characters.');
+      return;
+    }
+    if (/[<>]/.test(cleanName)) {
+      setErrorMessage('Display name cannot contain angle brackets (< or >).');
       return;
     }
 
@@ -351,13 +355,35 @@ export const EditProfileModal = ({
     }
 
     const currentHandle = (developer?.username || user?.username || '').replace(/^@/, '').trim().toLowerCase();
-    if (cleanUser !== currentHandle && !isVipUser) {
-      setErrorMessage('Username changes are strictly restricted to active VIP Club members (Pro and Elite). Non-premium accounts cannot change their username handle.');
-      return;
+    if (cleanUser !== currentHandle) {
+      if (!isVipUser) {
+        setErrorMessage('Username changes are strictly restricted to active VIP Club members (Pro and Elite). Non-premium accounts cannot change their username handle.');
+        return;
+      }
+      if (/^[._]|[._]$/.test(cleanUser) || cleanUser.includes('..')) {
+        setErrorMessage('Username cannot start or end with a dot or underscore, or contain consecutive dots.');
+        return;
+      }
+      if (/^\d+$/.test(cleanUser)) {
+        setErrorMessage('Username cannot be only numbers; include at least one lowercase letter.');
+        return;
+      }
     }
 
     const cleanBio = bio.trim().slice(0, 500) || 'None';
     const resolvedCover = (coverImage || '').trim();
+    if (resolvedCover) {
+      try {
+        const parsedCover = new URL(resolvedCover);
+        if (parsedCover.protocol !== 'https:' && parsedCover.protocol !== 'http:') {
+          setErrorMessage('Cover image URL must use http:// or https://.');
+          return;
+        }
+      } catch {
+        setErrorMessage('Cover image URL is invalid.');
+        return;
+      }
+    }
     const finalCover = resolvedCover
       ? `${resolvedCover.split('#')[0]}#vpos=${bannerPosY}&zoom=${bannerZoom}&fit=${bannerFit}`
       : '';

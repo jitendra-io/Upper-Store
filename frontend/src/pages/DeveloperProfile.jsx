@@ -1078,6 +1078,7 @@ const DeveloperProfile = () => {
           =============================================================== */}
       {selectedProduct && (
         <ProductDetailModal
+          key={selectedProduct.id}
           product={selectedProduct}
           onClose={() => setSelectedProduct(null)}
         />

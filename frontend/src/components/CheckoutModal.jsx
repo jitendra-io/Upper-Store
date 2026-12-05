@@ -90,9 +90,9 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
     // 1. REAL UPI QR PAYMENT FLOW
     // ==========================================
     if (gateway === 'upi_qr') {
-      const cleanUtr = upiUtr.trim().toUpperCase();
-      if (!cleanUtr || cleanUtr.length < 6) {
-        setError('Please enter the 12-digit UPI UTR / Transaction Reference Number from your payment receipt.');
+      const cleanUtr = upiUtr.trim().toUpperCase().replace(/\s+/g, '');
+      if (!/^[A-Z0-9]{8,24}$/.test(cleanUtr)) {
+        setError('Please enter a valid alphanumeric UPI UTR / Transaction Reference Number (8 to 24 characters).');
         setLoading(false);
         return;
       }

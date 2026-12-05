@@ -234,6 +234,12 @@ const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => 
       return;
     }
 
+    const ratingNum = Number(userRating);
+    if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+      setFormMsg({ type: 'error', text: 'Please select a star rating between 1 and 5.' });
+      return;
+    }
+
     const cleanComment = (userComment || '').trim();
     if (!cleanComment || cleanComment.length < 3) {
       setFormMsg({ type: 'error', text: 'Please write a review comment (minimum 3 characters).' });
