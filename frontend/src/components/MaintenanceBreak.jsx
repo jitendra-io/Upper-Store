@@ -57,11 +57,6 @@ const MaintenanceBreak = ({ onRecover }) => {
         <CrystalCore3D minimal={true} />
       </div>
 
-      <div className="maintenance-badge">
-        <span className="maintenance-pulse-dot" />
-        <span>System Operations Notice</span>
-      </div>
-
       <h1 className="maintenance-heading">Under Temporary Maintenance</h1>
 
       <p className="maintenance-subtext">

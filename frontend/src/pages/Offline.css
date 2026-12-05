@@ -1,6 +1,5 @@
 /* ==========================================================================
-   DEDICATED OFFLINE PAGE STYLES
-   Matches Upper Store Obsidian & Crimson design system
+   DEDICATED OFFLINE PAGE — SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON
    ========================================================================== */
 
 .offline-page-container {
@@ -10,22 +9,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px 20px 28px;
+  padding: 28px 20px 36px;
   text-align: center;
   position: relative;
   z-index: 2;
   box-sizing: border-box;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
   animation: offlineFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes offlineFadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -33,93 +33,38 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   width: 100%;
 }
 
-.offline-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 16px;
-}
-
-.offline-status-badge.offline {
-  background: rgba(230, 25, 25, 0.12);
-  border: 1px solid rgba(230, 25, 25, 0.35);
-  color: #ff4d4d;
-}
-
-.offline-status-badge.online {
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  color: #34d399;
-}
-
-.offline-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.offline-status-badge.offline .offline-status-dot {
-  background: #ff2a2a;
-  box-shadow: 0 0 10px #ff2a2a;
-  animation: offlinePagePulse 1.6s infinite ease-in-out;
-}
-
-.offline-status-badge.online .offline-status-dot {
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
-}
-
-@keyframes offlinePagePulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 0.5;
-  }
-}
-
 .offline-heading {
-  font-family: var(--font-heading, 'Space Grotesk', -apple-system, sans-serif);
-  font-size: clamp(1.7rem, 4vw, 2.75rem);
+  font-family: 'Inter', var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 4.2vw, 2.75rem);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #ffffff;
+  letter-spacing: -0.03em;
+  color: #F3F3F5;
   margin: 0 0 10px;
   line-height: 1.15;
-  text-shadow: 0 0 32px rgba(230, 25, 25, 0.42);
 }
 
 .offline-subtext {
-  font-family: var(--font-body, 'Inter', sans-serif);
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
   font-size: clamp(0.9rem, 1.8vw, 1rem);
-  color: #94a3b8;
-  max-width: 540px;
-  margin: 0 auto 18px;
-  line-height: 1.55;
+  color: #9494A0;
+  max-width: 520px;
+  margin: 0 auto 22px;
+  line-height: 1.6;
 }
 
 .offline-telemetry-card {
   width: 100%;
   max-width: 420px;
-  background: rgba(14, 16, 24, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 12px 18px;
+  background: #131316;
+  border: 1px solid #25252B;
+  border-radius: 12px;
+  padding: 14px 18px;
   margin-bottom: 18px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55);
   box-sizing: border-box;
 }
 
@@ -127,9 +72,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 9px 0;
+  border-bottom: 1px solid #25252B;
   gap: 12px;
+}
+
+.offline-telemetry-row:first-child {
+  padding-top: 0;
 }
 
 .offline-telemetry-row:last-child {
@@ -139,29 +88,29 @@
 
 .telemetry-label {
   font-size: 0.84rem;
-  color: #94a3b8;
+  color: #9494A0;
   font-weight: 500;
 }
 
 .telemetry-value {
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .telemetry-value.is-offline {
-  color: #f87171;
+  color: #e0231c;
 }
 
 .telemetry-value.is-online {
-  color: #34d399;
+  color: #22C55E;
 }
 
 .telemetry-value.telemetry-timer {
-  color: #e2e8f0;
-  font-family: 'JetBrains Mono', monospace;
+  color: #F3F3F5;
 }
 
 .telemetry-mini-dot {
@@ -174,30 +123,33 @@
 .offline-feedback-box {
   font-size: 0.84rem;
   padding: 9px 16px;
-  border-radius: 9px;
+  border-radius: 10px;
   margin-bottom: 18px;
   max-width: 420px;
+  width: 100%;
   box-sizing: border-box;
+  background: #18181D;
+  border: 1px solid #25252B;
+  color: #D0D0D8;
 }
 
 .offline-feedback-box.offline {
-  color: #fca5a5;
-  background: rgba(230, 25, 25, 0.1);
-  border: 1px solid rgba(230, 25, 25, 0.3);
+  border-color: rgba(224, 35, 28, 0.35);
 }
 
 .offline-feedback-box.online {
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #86efac;
 }
 
 .offline-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
+  width: 100%;
+  max-width: 420px;
 }
 
 .offline-retry-btn {
@@ -205,22 +157,22 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #d91616 0%, #ef2b2b 100%);
+  background: #e0231c;
   color: #ffffff;
-  border: none;
-  padding: 0.72rem 1.45rem;
+  border: 1px solid #e0231c;
+  padding: 0.74rem 1.4rem;
   border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-  box-shadow: 0 6px 20px rgba(230, 25, 25, 0.35);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
   font-family: inherit;
 }
 
 .offline-retry-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 26px rgba(230, 25, 25, 0.48);
+  background: #c81e18;
+  border-color: #c81e18;
+  transform: translateY(-1px);
 }
 
 .offline-retry-btn:disabled {
@@ -229,22 +181,21 @@
 }
 
 .offline-home-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
-  padding: 0.72rem 1.25rem;
+  background: #1B1B20;
+  border: 1px solid #25252B;
+  color: #F3F3F5;
+  padding: 0.74rem 1.25rem;
   border-radius: 10px;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
   font-family: inherit;
 }
 
 .offline-home-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.22);
+  background: #202026;
+  border-color: #3A3A44;
 }
 
 .offline-spinner {
@@ -262,10 +213,14 @@
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .offline-page-container {
-    padding: 36px 16px;
-    min-height: calc(100vh - 110px);
+    padding: 24px 16px 32px;
+    min-height: calc(100vh - 80px);
+  }
+
+  .offline-heading {
+    font-size: 1.55rem;
   }
 
   .offline-telemetry-card {
@@ -273,13 +228,12 @@
   }
 
   .offline-actions {
-    width: 100%;
-    max-width: 420px;
     flex-direction: column;
   }
 
   .offline-retry-btn,
   .offline-home-btn {
     width: 100%;
+    justify-content: center;
   }
 }

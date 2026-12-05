@@ -1,4 +1,6 @@
-/* Dedicated Styles for Under Temporary Maintenance Break */
+/* ==========================================================================
+   UNDER TEMPORARY MAINTENANCE — SWISS-INDUSTRIAL DARK + OBSIDIAN CRIMSON
+   ========================================================================== */
 
 .maintenance-break-container {
   flex: 1;
@@ -7,22 +9,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 50px 20px;
+  padding: 48px 20px;
   text-align: center;
   position: relative;
   z-index: 2;
   box-sizing: border-box;
-  animation: maintenanceFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+  animation: maintenanceFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes maintenanceFadeIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -30,87 +33,48 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   width: 100%;
 }
 
-.maintenance-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px;
-  background: rgba(230, 25, 25, 0.12);
-  border: 1px solid rgba(230, 25, 25, 0.35);
-  border-radius: 999px;
-  color: #ff4d4d;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-bottom: 18px;
-  backdrop-filter: blur(8px);
-}
-
-.maintenance-pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ff2a2a;
-  box-shadow: 0 0 10px #ff2a2a;
-  animation: maintenancePulse 1.8s infinite ease-in-out;
-}
-
-@keyframes maintenancePulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.35);
-    opacity: 0.55;
-  }
-}
-
 .maintenance-heading {
-  font-family: var(--font-heading, 'Space Grotesk', -apple-system, sans-serif);
-  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-family: 'Inter', var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.85rem, 4.5vw, 3rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #ffffff;
-  margin: 0 0 16px 0;
+  letter-spacing: -0.03em;
+  color: #F3F3F5;
+  margin: 0 0 12px 0;
   line-height: 1.15;
-  text-shadow: 0 0 35px rgba(230, 25, 25, 0.5);
 }
 
 .maintenance-subtext {
-  font-family: var(--font-body, 'Inter', sans-serif);
-  font-size: clamp(0.95rem, 2vw, 1.1rem);
-  color: #94a3b8;
-  max-width: 620px;
-  margin: 0 auto 30px auto;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+  font-size: clamp(0.92rem, 1.8vw, 1.02rem);
+  color: #9494A0;
+  max-width: 560px;
+  margin: 0 auto 24px auto;
   line-height: 1.6;
 }
 
 .maintenance-status-card {
   width: 100%;
-  max-width: 440px;
-  background: rgba(18, 18, 26, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 16px 20px;
-  margin-bottom: 24px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  max-width: 420px;
+  background: #131316;
+  border: 1px solid #25252B;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55);
 }
 
 .maintenance-status-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid #25252B;
 }
 
 .maintenance-status-row:last-child {
@@ -118,45 +82,60 @@
   padding-bottom: 0;
 }
 
+.maintenance-status-row:first-child {
+  padding-top: 0;
+}
+
 .status-label {
-  font-size: 0.85rem;
-  color: #64748b;
+  font-size: 0.84rem;
+  color: #9494A0;
   font-weight: 500;
 }
 
 .status-val {
-  font-size: 0.85rem;
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 0.8rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .status-recovering {
-  color: #f59e0b;
+  color: #e0231c;
 }
 
 .status-mini-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 6px #f59e0b;
+  background: #e0231c;
+  animation: maintenancePulse 1.8s infinite ease-in-out;
+}
+
+@keyframes maintenancePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 .status-timer {
-  color: #38bdf8;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #F3F3F5;
 }
 
 .maintenance-feedback-message {
   font-size: 0.84rem;
-  color: #fca5a5;
-  background: rgba(230, 25, 25, 0.1);
-  border: 1px solid rgba(230, 25, 25, 0.25);
-  padding: 8px 16px;
-  border-radius: 8px;
-  margin-bottom: 20px;
+  color: #D0D0D8;
+  background: #18181D;
+  border: 1px solid #25252B;
+  padding: 9px 16px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  max-width: 420px;
+  box-sizing: border-box;
 }
 
 .maintenance-actions {
@@ -164,6 +143,8 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
+  width: 100%;
+  max-width: 420px;
 }
 
 .maintenance-retry-btn {
@@ -171,24 +152,22 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 28px;
-  background: rgba(230, 25, 25, 0.85);
-  border: 1px solid #ff2a2a;
-  border-radius: 999px;
+  padding: 0.78rem 1.5rem;
+  background: #e0231c;
+  border: 1px solid #e0231c;
+  border-radius: 10px;
   color: #ffffff;
-  font-family: var(--font-body, 'Inter', sans-serif);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(230, 25, 25, 0.35);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .maintenance-retry-btn:hover:not(:disabled) {
-  background: #ff1f1f;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(230, 25, 25, 0.55);
+  background: #c81e18;
+  border-color: #c81e18;
+  transform: translateY(-1px);
 }
 
 .maintenance-retry-btn:active:not(:disabled) {
@@ -217,21 +196,24 @@
 
 @media (max-width: 640px) {
   .maintenance-break-container {
-    padding: 30px 16px;
-    min-height: calc(100vh - 110px);
+    padding: 28px 16px;
+    min-height: calc(100vh - 100px);
   }
 
   .maintenance-heading {
-    font-size: 1.75rem;
-    letter-spacing: 0.06em;
+    font-size: 1.6rem;
   }
 
   .maintenance-subtext {
-    font-size: 0.92rem;
-    margin-bottom: 24px;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
   }
 
   .maintenance-status-card {
-    padding: 14px 16px;
+    padding: 12px 14px;
+  }
+
+  .maintenance-retry-btn {
+    width: 100%;
   }
 }

@@ -89,11 +89,6 @@ const Offline = () => {
         <CrystalCore3D minimal={true} />
       </div>
 
-      <div className={`offline-status-badge ${isOnline ? 'online' : 'offline'}`}>
-        <span className="offline-status-dot" />
-        <span>{isOnline ? 'Network Connected' : 'Connection Offline'}</span>
-      </div>
-
       <h1 className="offline-heading">
         {isOnline ? 'Connection Restored' : 'No Internet Connection'}
       </h1>
