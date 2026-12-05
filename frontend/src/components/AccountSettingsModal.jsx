@@ -180,19 +180,6 @@ export default function AccountSettingsModal({
               <p className="settings-profile-email" title={user?.email}>
                 {user?.email}
               </p>
-              {isVipActive && (
-                <div className="settings-profile-badges">
-                  {user?.membership?.plan === 'elite' ? (
-                    <span className="dropdown-vip-status-badge elite">
-                      <DiamondIcon size={12} /> Elite VIP
-                    </span>
-                  ) : user?.membership?.plan === 'pro' ? (
-                    <span className="dropdown-vip-status-badge pro">
-                      <CrownIcon size={12} /> Pro VIP
-                    </span>
-                  ) : null}
-                </div>
-              )}
             </div>
           </div>
 
@@ -226,38 +213,35 @@ export default function AccountSettingsModal({
               </div>
             )}
 
-            <button
-              type="button"
-              className="settings-action-row vip-card-highlight"
-              onClick={() => {
-                onClose();
-                if (onOpenVipClub) onOpenVipClub();
-              }}
-            >
-              <div className="settings-action-left">
-                <span className="settings-action-icon vip">
-                  {user?.membership?.plan === 'elite' ? (
-                    <DiamondIcon size={16} />
-                  ) : (
-                    <CrownIcon size={16} />
-                  )}
-                </span>
-                <div className="settings-action-texts">
-                  <span className="settings-action-label">Upper VIP Club</span>
-                  <span className="settings-action-desc">
-                    Priority access, verified badges &amp; unlimited downloads
+            {!isVipActive && (
+              <button
+                type="button"
+                className="settings-action-row vip-card-highlight"
+                onClick={() => {
+                  onClose();
+                  if (onOpenVipClub) onOpenVipClub();
+                }}
+              >
+                <div className="settings-action-left">
+                  <span className="settings-action-icon vip">
+                    {user?.membership?.plan === 'elite' ? (
+                      <DiamondIcon size={16} />
+                    ) : (
+                      <CrownIcon size={16} />
+                    )}
                   </span>
+                  <div className="settings-action-texts">
+                    <span className="settings-action-label">Upper VIP Club</span>
+                    <span className="settings-action-desc">
+                      Priority access, verified badges &amp; unlimited downloads
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div className="settings-action-right">
-                {isVipActive && user?.membership?.plan && (
-                  <span className="settings-badge-pill active">
-                    {user.membership.plan.toUpperCase()}
-                  </span>
-                )}
-                <ArrowRightIcon size={15} style={{ color: '#94a3b8' }} />
-              </div>
-            </button>
+                <div className="settings-action-right">
+                  <ArrowRightIcon size={15} style={{ color: '#94a3b8' }} />
+                </div>
+              </button>
+            )}
           </div>
 
           {/* 3. Library & Activity */}

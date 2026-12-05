@@ -657,8 +657,8 @@ const Products = () => {
               )}
             </div>
           ) : viewMode === 'list' ? (
-            <div className="products-list-view">
-              {paginatedProducts.map((product) => {
+            <div key="list-view" className="products-list-view view-switch-animate">
+              {paginatedProducts.map((product, idx) => {
                 const safeLogo = getSafeImageUrl(product.logo);
                 const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
                 const rawUsername = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '')).trim();
@@ -669,7 +669,8 @@ const Products = () => {
                 return (
                   <div
                     key={product.id}
-                    className={`product-list-row ${isInspecting ? 'inspecting' : ''}`}
+                    className={`product-list-row view-item-animate ${isInspecting ? 'inspecting' : ''}`}
+                    style={{ '--item-idx': idx }}
                     data-cursor="interactive"
                     onClick={() => setSelectedProduct(product)}
                     onMouseMove={(e) => {
@@ -761,13 +762,14 @@ const Products = () => {
               })}
             </div>
           ) : (
-            <div className="products-grid">
-              {paginatedProducts.map((product) => {
+            <div key="grid-view" className="products-grid view-switch-animate">
+              {paginatedProducts.map((product, idx) => {
                 const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
                 return (
                   <div
                     key={product.id}
-                    className="bento-product-card"
+                    className="bento-product-card view-item-animate"
+                    style={{ '--item-idx': idx }}
                     data-cursor="interactive"
                     onClick={() => setSelectedProduct(product)}
                     onMouseMove={handleCardTilt}
