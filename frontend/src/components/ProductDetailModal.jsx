@@ -61,6 +61,7 @@ const ProductDetailModal = ({ product, onClose }) => {
   const [copiedSha, setCopiedSha] = useState(false);
   const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
   const [releaseNotesModalOpen, setReleaseNotesModalOpen] = useState(false);
+  const [expandedImage, setExpandedImage] = useState(null);
 
   // Phone and PC browser Back button support and history synchronization
   const modalHistoryKeyRef = useRef(`upper-product-${product?.id || 'modal'}-${Date.now()}`);
@@ -81,6 +82,7 @@ const ProductDetailModal = ({ product, onClose }) => {
     setPermissionsModalOpen(false);
     setTermsModalOpen(false);
     setCopiedSha(false);
+    setExpandedImage(null);
     setDownloadCount(getProductDownloadCount(product?.id, product?.downloadCount));
     try {
       setFeePaid(
@@ -379,7 +381,9 @@ const ProductDetailModal = ({ product, onClose }) => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (releaseNotesModalOpen) {
+        if (expandedImage) {
+          setExpandedImage(null);
+        } else if (releaseNotesModalOpen) {
           setReleaseNotesModalOpen(false);
         } else if (termsModalOpen) {
           setTermsModalOpen(false);
@@ -400,7 +404,7 @@ const ProductDetailModal = ({ product, onClose }) => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [termsModalOpen, permissionsModalOpen, reviewModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
+  }, [expandedImage, termsModalOpen, permissionsModalOpen, reviewModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
 
   // Reflow left content on desktop when right sidebar is open; lock scroll only on mobile
   useEffect(() => {
@@ -521,15 +525,34 @@ const ProductDetailModal = ({ product, onClose }) => {
                 <span className="modal-category-badge video-badge">YouTube Showcase</span>
               </div>
             ) : activeImage ? (
-              <div className="modal-cover-frame">
+              <div className="modal-cover-frame modal-cover-expandable">
                 <img
                   src={activeImage}
                   alt={product.title}
                   className="modal-cover-img"
                   referrerPolicy="no-referrer"
                   decoding="async"
+                  onClick={() => setExpandedImage(activeImage)}
+                  title="Click to expand image"
                 />
                 <span className="modal-category-badge">{product.category}</span>
+                <button
+                  type="button"
+                  className="modal-image-expand-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExpandedImage(activeImage);
+                  }}
+                  title="Expand image"
+                  aria-label="Expand image"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                  </svg>
+                </button>
               </div>
             ) : null}
 
@@ -1006,6 +1029,79 @@ const ProductDetailModal = ({ product, onClose }) => {
           onClose={() => setVipModalOpen(false)}
         />
       )}
+
+      {/* EXPANDED IMAGE LIGHTBOX */}
+      {expandedImage && (() => {
+        const currentIdx = allImages.indexOf(expandedImage);
+        const hasMultiple = allImages.length > 1 && currentIdx !== -1;
+        const goPrev = (e) => {
+          e.stopPropagation();
+          const prevIdx = (currentIdx - 1 + allImages.length) % allImages.length;
+          setExpandedImage(allImages[prevIdx]);
+          setActiveImage(allImages[prevIdx]);
+        };
+        const goNext = (e) => {
+          e.stopPropagation();
+          const nextIdx = (currentIdx + 1) % allImages.length;
+          setExpandedImage(allImages[nextIdx]);
+          setActiveImage(allImages[nextIdx]);
+        };
+        return createPortal(
+          <div
+            className="product-image-lightbox-backdrop"
+            onClick={() => setExpandedImage(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Expanded product screenshot"
+          >
+            <div className="product-image-lightbox-card" onClick={(e) => e.stopPropagation()}>
+              <div className="product-image-lightbox-topbar">
+                <span className="product-image-lightbox-title">
+                  {product.title}
+                  {hasMultiple ? ` · ${currentIdx + 1} / ${allImages.length}` : ''}
+                </span>
+                <button
+                  type="button"
+                  className="product-image-lightbox-close"
+                  onClick={() => setExpandedImage(null)}
+                  aria-label="Close expanded image"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+              <div className="product-image-lightbox-stage">
+                {hasMultiple && (
+                  <button
+                    type="button"
+                    className="product-image-lightbox-nav prev"
+                    onClick={goPrev}
+                    aria-label="Previous image"
+                  >
+                    &#8592;
+                  </button>
+                )}
+                <img
+                  src={expandedImage}
+                  alt={product.title}
+                  className="product-image-lightbox-img"
+                  referrerPolicy="no-referrer"
+                />
+                {hasMultiple && (
+                  <button
+                    type="button"
+                    className="product-image-lightbox-nav next"
+                    onClick={goNext}
+                    aria-label="Next image"
+                  >
+                    &#8594;
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        );
+      })()}
     </div>
   );
 
