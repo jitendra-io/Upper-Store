@@ -550,3 +550,53 @@
   opacity: 0.45 !important;
   cursor: not-allowed !important;
 }
+
+@media (max-width: 640px) {
+  .terms-docked-panel {
+    height: calc(90dvh - 58px) !important;
+    max-height: calc(90dvh - 58px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .terms-docked-panel .terms-modal-body {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    padding: 0.75rem 0.9rem !important;
+  }
+
+  .terms-docked-panel .terms-modal-footer {
+    flex-shrink: 0 !important;
+    padding: 0.75rem 0.9rem max(0.85rem, env(safe-area-inset-bottom, 12px)) !important;
+  }
+
+  .terms-docked-panel .terms-checkboxes-group {
+    gap: 0.45rem !important;
+    margin-bottom: 0.65rem !important;
+  }
+
+  .terms-docked-panel .terms-checkbox-label {
+    padding: 0.5rem 0.65rem !important;
+  }
+
+  .terms-docked-panel .checkbox-text {
+    font-size: 0.74rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .terms-docked-panel .terms-footer-buttons {
+    flex-direction: row !important;
+    gap: 0.5rem !important;
+  }
+
+  .terms-docked-panel .terms-cancel-btn,
+  .terms-docked-panel .terms-accept-btn {
+    min-height: 42px !important;
+    padding: 0.55rem 0.75rem !important;
+    font-size: 0.8rem !important;
+  }
+}
