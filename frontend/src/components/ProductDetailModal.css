@@ -2190,3 +2190,94 @@
   font-size: 0.68rem;
   font-weight: 600;
 }
+
+/* ==========================================================================
+   DEVICE & ARCHITECTURE BUILD VARIANTS IN PRODUCT DETAILS
+   ========================================================================== */
+.modal-variant-downloads-box {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.85rem;
+  background: #18181D;
+  border: 1px solid #25252B;
+  border-radius: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.modal-variant-downloads-title {
+  font-family: 'JetBrains Mono', var(--font-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9494A0;
+}
+
+.modal-variant-downloads-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.modal-variant-download-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0.6rem 0.75rem;
+  min-height: 42px;
+  width: 100%;
+  border-radius: 8px;
+  background: #1B1B20;
+  border: 1px solid #25252B;
+  color: #F3F3F5;
+  text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  box-sizing: border-box;
+  min-width: 0;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.modal-variant-download-chip:hover {
+  background: #202026;
+  border-color: #e0231c;
+  color: #ffffff;
+}
+
+.modal-variant-label {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .modal-variant-downloads-box {
+    padding: 0.8rem;
+    gap: 0.55rem;
+  }
+
+  .modal-variant-downloads-grid {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .modal-variant-download-chip {
+    min-height: 44px;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8rem;
+  }
+}

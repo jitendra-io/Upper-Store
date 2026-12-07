@@ -280,7 +280,7 @@ const getMimeTypeForExtension = (ext) => {
 // @access  Public
 const proxyDownload = async (req, res) => {
   try {
-    const { id, file, name } = req.query;
+    const { id, file, name, variant } = req.query;
     let targetUrl = '';
     let customName = name || '';
     let productTitle = '';
@@ -292,9 +292,26 @@ const proxyDownload = async (req, res) => {
         const prodDoc = await db.collection('products').doc(String(id)).get();
         if (prodDoc.exists) {
           const pData = prodDoc.data();
-          targetUrl = pData.apkFile || '';
+          const variantIdx = variant !== undefined && variant !== '' ? Number(variant) : -1;
+          const variantObj =
+            Number.isInteger(variantIdx) &&
+            variantIdx >= 0 &&
+            Array.isArray(pData.additionalDownloads) &&
+            pData.additionalDownloads[variantIdx]
+              ? pData.additionalDownloads[variantIdx]
+              : null;
+          targetUrl = (variantObj && variantObj.url) || pData.apkFile || '';
           productTitle = pData.title || '';
-          exactDevFilename = pData.originalFilename || pData.securityDetails?.fileName || '';
+          if (variantObj && variantObj.url) {
+            try {
+              const p = new URL(variantObj.url).pathname;
+              exactDevFilename = decodeURIComponent(p.substring(p.lastIndexOf('/') + 1));
+            } catch (_) {
+              exactDevFilename = '';
+            }
+          } else {
+            exactDevFilename = pData.originalFilename || pData.securityDetails?.fileName || '';
+          }
         }
       } catch (dbErr) {
         console.error('Error fetching product for download proxy:', dbErr);

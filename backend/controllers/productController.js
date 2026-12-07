@@ -491,6 +491,26 @@ const createProduct = async (req, res) => {
     const licensePrice = req.body.licensePrice ? String(req.body.licensePrice).trim() : '';
     const isPlatformFeeWaived = req.body.isPlatformFeeWaived === true || req.body.isPlatformFeeWaived === 'true';
 
+    let additionalDownloads = [];
+    try {
+      const rawVariants = typeof req.body.additionalDownloads === 'string'
+        ? JSON.parse(req.body.additionalDownloads)
+        : req.body.additionalDownloads;
+      if (Array.isArray(rawVariants)) {
+        additionalDownloads = rawVariants
+          .slice(0, 4)
+          .map((item, idx) => {
+            const url = item && typeof item.url === 'string' ? item.url.trim() : '';
+            const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 60) : '';
+            if (!url || !/^https?:\/\//i.test(url)) return null;
+            return { label: label || `Build ${idx + 1}`, url };
+          })
+          .filter(Boolean);
+      }
+    } catch (_) {
+      additionalDownloads = [];
+    }
+
     const effectiveTier = (req.membership?.plan === 'elite' || req.membership?.plan === 'pro')
       ? req.membership.plan
       : (req.developer?.vipPlan === 'elite' || req.developer?.vipPlan === 'pro') && !req.developer.subscriptionEnded
@@ -522,6 +542,7 @@ const createProduct = async (req, res) => {
       videoUrl: finalVideoUrl,
       videoPoster: finalVideoPosterUrl,
       apkFile: apkUrl,
+      additionalDownloads,
       originalFilename: originalFilename || null,
       downloadCount: 0,
       createdAt: new Date().toISOString(),
@@ -740,6 +761,29 @@ const updateProduct = async (req, res) => {
 
     if (logoUrl !== undefined && logoUrl.trim() !== '') {
       updatedData.logo = await resolveDirectImageUrl(logoUrl);
+    }
+
+    if (req.body.additionalDownloads !== undefined) {
+      let parsedVariants = [];
+      try {
+        const rawVariants = typeof req.body.additionalDownloads === 'string'
+          ? JSON.parse(req.body.additionalDownloads)
+          : req.body.additionalDownloads;
+        if (Array.isArray(rawVariants)) {
+          parsedVariants = rawVariants
+            .slice(0, 4)
+            .map((item, idx) => {
+              const url = item && typeof item.url === 'string' ? item.url.trim() : '';
+              const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 60) : '';
+              if (!url || !/^https?:\/\//i.test(url)) return null;
+              return { label: label || `Build ${idx + 1}`, url };
+            })
+            .filter(Boolean);
+        }
+      } catch (_) {
+        parsedVariants = [];
+      }
+      updatedData.additionalDownloads = parsedVariants;
     }
 
     let rawUrls = [];

@@ -105,6 +105,12 @@ export const DeveloperStudio = ({
     description: '',
     releaseNotes: '',
     directApkUrl: '',
+    additionalDownloads: [
+      { label: '', url: '' },
+      { label: '', url: '' },
+      { label: '', url: '' },
+      { label: '', url: '' },
+    ],
     videoUrl: '',
     imageUrl1: '',
     imageUrl2: '',
@@ -540,6 +546,10 @@ export const DeveloperStudio = ({
       description: product.description || '',
       releaseNotes: product.releaseNotes || '',
       directApkUrl: product.directApkUrl || product.apkUrl || '',
+      additionalDownloads: Array.from({ length: 4 }, (_, idx) => ({
+        label: product.additionalDownloads?.[idx]?.label || '',
+        url: product.additionalDownloads?.[idx]?.url || '',
+      })),
       videoUrl: product.videoUrl || '',
       imageUrl1: product.images && product.images[0] ? product.images[0] : (product.image || ''),
       imageUrl2: product.images && product.images[1] ? product.images[1] : '',
@@ -584,6 +594,12 @@ export const DeveloperStudio = ({
       description: '',
       releaseNotes: '',
       directApkUrl: '',
+      additionalDownloads: [
+        { label: '', url: '' },
+        { label: '', url: '' },
+        { label: '', url: '' },
+        { label: '', url: '' },
+      ],
       videoUrl: '',
       imageUrl1: '',
       imageUrl2: '',
@@ -886,6 +902,37 @@ export const DeveloperStudio = ({
           }
         } catch {
           setFeedback({ type: 'error', message: `${item.label} is not a valid URL.` });
+          return;
+        }
+      }
+    }
+
+    const extraBuilds = Array.isArray(productForm.additionalDownloads)
+      ? productForm.additionalDownloads
+      : [];
+    for (let i = 0; i < extraBuilds.length; i++) {
+      const extraUrl = (extraBuilds[i]?.url || '').trim();
+      if (extraUrl) {
+        let validExtra = false;
+        try {
+          const parsedExtra = new URL(extraUrl);
+          const extraHost = parsedExtra.hostname.toLowerCase();
+          validExtra =
+            parsedExtra.protocol === 'https:' &&
+            (extraHost === 'github.com' ||
+              extraHost.endsWith('.github.com') ||
+              extraHost === 'githubusercontent.com' ||
+              extraHost.endsWith('.githubusercontent.com') ||
+              extraHost === 'huggingface.co' ||
+              extraHost.endsWith('.huggingface.co'));
+        } catch {
+          validExtra = false;
+        }
+        if (!validExtra) {
+          setFeedback({
+            type: 'error',
+            message: `Device Build Link #${i + 1} must be a valid HTTPS GitHub Release or Hugging Face URL.`,
+          });
           return;
         }
       }
@@ -1417,6 +1464,57 @@ export const DeveloperStudio = ({
                       <small className="field-hint">
                         Direct download link hosted on GitHub Releases (CDN fast downloads).
                       </small>
+                    </div>
+                  </div>
+
+                  {/* 4 OPTIONAL DEVICE / ARCHITECTURE BUILD SLOTS */}
+                  <div className="dev-extra-builds-block">
+                    <div className="dev-extra-builds-header">
+                      <span className="dev-extra-builds-title">Additional Device &amp; Architecture Builds (Optional)</span>
+                      <span className="dev-extra-builds-sub">Provide up to 4 extra GitHub Release links (e.g. Android 13+, Older Phones, ARM64, x64)</span>
+                    </div>
+                    <div className="form-fields-grid grid-2">
+                      {[
+                        { labelPh: 'e.g. Android 13+', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-android13.apk' },
+                        { labelPh: 'e.g. Older Phones (Android <13)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-legacy.apk' },
+                        { labelPh: 'e.g. ARM64 (arm64-v8a)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-arm64.apk' },
+                        { labelPh: 'e.g. x64 / 64-bit', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-x64.exe' },
+                      ].map((slot, idx) => {
+                        const currentSlot = productForm.additionalDownloads?.[idx] || { label: '', url: '' };
+                        return (
+                          <div key={idx} className="dev-extra-build-slot">
+                            <div className="dev-field-group">
+                              <label>Build {idx + 1} Label</label>
+                              <input
+                                type="text"
+                                maxLength={60}
+                                placeholder={slot.labelPh}
+                                value={currentSlot.label}
+                                onChange={(e) => {
+                                  const next = [...(productForm.additionalDownloads || [])];
+                                  while (next.length < 4) next.push({ label: '', url: '' });
+                                  next[idx] = { ...next[idx], label: e.target.value };
+                                  setProductForm({ ...productForm, additionalDownloads: next });
+                                }}
+                              />
+                            </div>
+                            <div className="dev-field-group">
+                              <label>Build {idx + 1} GitHub Release URL</label>
+                              <input
+                                type="url"
+                                placeholder={slot.urlPh}
+                                value={currentSlot.url}
+                                onChange={(e) => {
+                                  const next = [...(productForm.additionalDownloads || [])];
+                                  while (next.length < 4) next.push({ label: '', url: '' });
+                                  next[idx] = { ...next[idx], url: e.target.value };
+                                  setProductForm({ ...productForm, additionalDownloads: next });
+                                }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 

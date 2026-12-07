@@ -336,11 +336,20 @@ export const getProductDownloadFilename = (product) => {
   return safeTitle.includes('.') ? safeTitle : `${safeTitle}.bin`;
 };
 
-export const getSecureDownloadUrl = (product) => {
+export const getSecureDownloadUrl = (product, variantIndex = null) => {
   if (!product) return '#';
-  const rawUrl = product.apkFile || '';
+  const hasVariant =
+    variantIndex !== null &&
+    variantIndex !== undefined &&
+    Array.isArray(product.additionalDownloads) &&
+    product.additionalDownloads[variantIndex]?.url;
+  const rawUrl = hasVariant
+    ? product.additionalDownloads[variantIndex].url
+    : (product.apkFile || '');
   const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-  const filename = getProductDownloadFilename(product);
+  const filename = hasVariant
+    ? getProductDownloadFilename({ ...product, apkFile: rawUrl, originalFilename: '' })
+    : getProductDownloadFilename(product);
   
   const targetId = (product.productId && product.productId !== 'custom')
     ? product.productId
@@ -349,7 +358,8 @@ export const getSecureDownloadUrl = (product) => {
   // If the product is stored in the database, always route through the secure download endpoint.
   // This guarantees the original upstream storage or release link is 100% hidden from the user.
   if (targetId) {
-    return `${baseUrl}/api/download?id=${encodeURIComponent(targetId)}&name=${encodeURIComponent(filename)}`;
+    const variantQuery = hasVariant ? `&variant=${encodeURIComponent(variantIndex)}` : '';
+    return `${baseUrl}/api/download?id=${encodeURIComponent(targetId)}&name=${encodeURIComponent(filename)}${variantQuery}`;
   }
 
   // If the link is simply a GitHub release page or web tool (not a direct file),

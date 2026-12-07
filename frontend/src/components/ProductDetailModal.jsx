@@ -785,6 +785,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                   {product.apkFile ? (
                     isFeeCleared ? (
                       /* VIP OR FEE-PAID OR FEE REMOVED: UNRESTRICTED FREE DOWNLOAD */
+                      <>
                       <a
                         href={isLoggedIn && hasUserAcceptedTerms() && !isConsentWithdrawn ? getSecureDownloadUrl(product) : '#'}
                         target={isDirectDownloadFile(product?.apkFile) ? '_self' : '_blank'}
@@ -812,6 +813,58 @@ const ProductDetailModal = ({ product, onClose }) => {
                           <span className="btn-shine"></span>
                         </button>
                       </a>
+
+                      {/* ADDITIONAL DEVICE / ARCHITECTURE BUILDS */}
+                      {Array.isArray(product.additionalDownloads) &&
+                        product.additionalDownloads.filter((v) => v && v.url).length > 0 && (
+                          <div className="modal-variant-downloads-box">
+                            <div className="modal-variant-downloads-title">
+                              Device &amp; Architecture Builds
+                            </div>
+                            <div className="modal-variant-downloads-grid">
+                              {product.additionalDownloads.map((variant, idx) => {
+                                if (!variant || !variant.url) return null;
+                                const canDownloadNow = isLoggedIn && hasUserAcceptedTerms() && !isConsentWithdrawn;
+                                return (
+                                  <a
+                                    key={idx}
+                                    href={canDownloadNow ? getSecureDownloadUrl(product, idx) : '#'}
+                                    target={isDirectDownloadFile(variant.url) ? '_self' : '_blank'}
+                                    rel="noopener noreferrer"
+                                    className="modal-variant-download-chip"
+                                    onClick={(e) => {
+                                      if (!isLoggedIn) {
+                                        e.preventDefault();
+                                        openAuthModal('Authentication Required: Sign in to your account before downloading this application.');
+                                        return;
+                                      }
+                                      if (user?.isBanned) {
+                                        e.preventDefault();
+                                        alert('Account Banned: Downloads and product reviews are restricted. Please submit an appeal on the Contact page.');
+                                        return;
+                                      }
+                                      if (!hasUserAcceptedTerms() || isConsentWithdrawn) {
+                                        e.preventDefault();
+                                        setTermsModalOpen(true);
+                                        return;
+                                      }
+                                      recordUserDownload(user?.email || '', product);
+                                    }}
+                                    title={variant.label || `Build ${idx + 1}`}
+                                  >
+                                    <span className="modal-variant-label">{variant.label || `Build ${idx + 1}`}</span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+                                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                      <polyline points="7 10 12 15 17 10"></polyline>
+                                      <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </>
                     ) : (
                       /* NON-VIP: REQUIRE PLATFORM FEE + VIP UPSELL */
                       <>
