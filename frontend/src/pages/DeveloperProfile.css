@@ -1889,3 +1889,55 @@ body.swiss-theme-active .dev-mini-card-price {
     padding: 1px 4px !important;
   }
 }
+
+/* ==========================================================================
+   LAPTOP & DESKTOP REFLOW WHEN RIGHT PRODUCT DETAILS SIDEBAR IS OPEN
+   ========================================================================== */
+@media (min-width: 769px) {
+  body.swiss-theme-active.inspector-sidebar-open .dev-ref-page-container {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+
+  body.swiss-theme-active.inspector-sidebar-open .dev-storefront-layout {
+    grid-template-columns: 300px minmax(0, 1fr) !important;
+    gap: 1.35rem !important;
+  }
+
+  body.swiss-theme-active.inspector-sidebar-open .dev-profile-sidebar {
+    padding: 1.2rem !important;
+  }
+
+  body.swiss-theme-active.inspector-sidebar-open .dev-products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.95rem !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1440px) {
+  body.swiss-theme-active.inspector-sidebar-open .dev-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.9rem !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1180px) {
+  body.swiss-theme-active.inspector-sidebar-open .dev-storefront-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 1.35rem !important;
+  }
+
+  body.swiss-theme-active.inspector-sidebar-open .dev-profile-sidebar {
+    position: static !important;
+    margin-top: -28px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.swiss-theme-active.inspector-sidebar-open .dev-showcase-main {
+    width: 100% !important;
+    height: auto !important;
+  }
+}
