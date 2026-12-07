@@ -80,6 +80,7 @@ const refreshIndex = async () => {
         rating: Number(data.averageRating ?? data.rating ?? 5.0),
         developerUsername: (data.developerUsername || 'upperstore').toLowerCase(),
         developerName: data.developerName || 'Upper Store Creator',
+        developerId: data.developerId || '',
         tags: Array.isArray(data.tags) ? data.tags : [],
         isStoreOfficial: Boolean(data.isStoreOfficial || !data.developerId || !data.isDeveloperProduct),
       };
@@ -107,42 +108,105 @@ const refreshIndex = async () => {
       totalDownloads: officialDownloads,
     });
 
-    // Index registered developers
+    // Build user lookup maps to resolve live Ring (VIP) & consent status accurately
+    const now = new Date();
+    const usersById = new Map();
+    const usersByEmail = new Map();
+    const usersByUsername = new Map();
+    usersSnap.docs.forEach((doc) => {
+      const uData = doc.data() || {};
+      const entry = { id: doc.id, data: uData };
+      usersById.set(doc.id, entry);
+      if (uData.email) usersByEmail.set(uData.email.toLowerCase().trim(), entry);
+      if (uData.username) usersByUsername.set(uData.username.toLowerCase().trim(), entry);
+    });
+
+    const resolveAccountVip = (userData, devData) => {
+      const membership = userData?.membership || null;
+      const validUntil = membership?.validUntil || null;
+      const isExpiredByDate = Boolean(validUntil && new Date(validUntil) < now);
+      const isCancelled = Boolean(
+        membership?.isCancelled ||
+        (userData?.vipCancelledAt &&
+          (!userData?.lastSubscribedAt || new Date(userData.vipCancelledAt) >= new Date(userData.lastSubscribedAt)) &&
+          membership?.plan === 'free')
+      );
+
+      if (membership && (membership.plan === 'pro' || membership.plan === 'elite') && !isExpiredByDate && !isCancelled) {
+        return { isVipActive: true, vipPlan: membership.plan };
+      }
+      if (devData && (devData.vipPlan === 'pro' || devData.vipPlan === 'elite') && !devData.subscriptionEnded && !devData.cancelledAt) {
+        return { isVipActive: true, vipPlan: devData.vipPlan };
+      }
+      return { isVipActive: false, vipPlan: 'free' };
+    };
+
+    const hasStudioConsent = (devData, userData) =>
+      Boolean(
+        (devData && devData.consentStatus !== 'withdrawn') ||
+        (userData && userData.developerConsentStatus === 'active')
+      );
+
+    // Index accounts from `developers` collection using strict developer criteria:
+    // 1. Any product published, OR
+    // 2. Active Ring (Pro/Elite VIP) & consent acceptance in Developer Studio
     devSnap.docs.forEach((doc) => {
       const data = doc.data() || {};
       const username = (data.username || '').toLowerCase().trim();
       if (!username || username === 'upperstore') return;
 
-      const devProds = products.filter((p) => p.developerUsername === username);
+      const linkedUser =
+        (data.userId && usersById.get(data.userId)) ||
+        (data.email && usersByEmail.get(data.email.toLowerCase().trim())) ||
+        usersByUsername.get(username);
+      const userData = linkedUser ? linkedUser.data : null;
+      if (userData?.isBanned) return;
+
+      const linkedUserId = data.userId || linkedUser?.id || '';
+      const devProds = products.filter(
+        (p) => p.developerUsername === username || (linkedUserId && p.developerId === linkedUserId)
+      );
       const devDownloads = devProds.reduce((sum, p) => sum + (Number(p.downloadCount) || 0), 0);
+
+      const { isVipActive, vipPlan } = resolveAccountVip(userData, data);
+      const isDevQualified = devProds.length > 0 || (isVipActive && hasStudioConsent(data, userData));
 
       developersMap.set(username, {
         id: doc.id,
         username,
-        displayName: data.displayName || username,
-        avatar: data.avatar || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(username)}`,
-        bio: data.bio && data.bio.trim() ? data.bio : 'Upper Store Verified Developer',
-        vipPlan: (data.subscriptionEnded || data.vipPlan === 'free') ? 'free' : (data.vipPlan || 'free'),
-        isVerified: Boolean(data.isVerified !== false && !data.isSuspended),
+        displayName: data.displayName || userData?.displayName || username,
+        avatar:
+          data.avatar ||
+          userData?.photoURL ||
+          `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(username)}`,
+        bio:
+          data.bio && data.bio.trim()
+            ? data.bio
+            : isDevQualified
+              ? 'Upper Store Verified Developer'
+              : 'Upper Store Community Member',
+        vipPlan,
+        isVerified: Boolean(isDevQualified && data.isVerified !== false && !data.isSuspended),
         isOfficial: false,
-        isDeveloper: true,
+        isDeveloper: isDevQualified,
         productsCount: devProds.length,
         totalDownloads: devDownloads,
       });
     });
 
-    // Index all remaining user accounts from `users` collection (Community Members & non-dev accounts)
-    const now = new Date();
+    // Index all remaining user accounts from `users` collection
     usersSnap.docs.forEach((doc) => {
       const data = doc.data() || {};
       if (data.isBanned) return;
       const username = (data.username || (data.email ? data.email.split('@')[0] : '')).toLowerCase().trim();
       if (!username || username === 'upperstore' || developersMap.has(username)) return;
 
-      const hasActiveVip =
-        (data.membership?.plan === 'pro' || data.membership?.plan === 'elite') &&
-        data.membership?.validUntil &&
-        new Date(data.membership.validUntil) > now;
+      const userProds = products.filter(
+        (p) => p.developerUsername === username || p.developerId === doc.id
+      );
+      const userDownloads = userProds.reduce((sum, p) => sum + (Number(p.downloadCount) || 0), 0);
+      const { isVipActive, vipPlan } = resolveAccountVip(data, null);
+      const isDevQualified = userProds.length > 0 || (isVipActive && hasStudioConsent(null, data));
 
       developersMap.set(username, {
         id: doc.id,
@@ -152,13 +216,18 @@ const refreshIndex = async () => {
           data.photoURL ||
           data.avatar ||
           `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(username)}`,
-        bio: data.bio && data.bio.trim() ? data.bio : 'Upper Store Community Member',
-        vipPlan: hasActiveVip ? data.membership.plan : 'free',
-        isVerified: false,
+        bio:
+          data.bio && data.bio.trim()
+            ? data.bio
+            : isDevQualified
+              ? 'Upper Store Verified Developer'
+              : 'Upper Store Community Member',
+        vipPlan,
+        isVerified: isDevQualified,
         isOfficial: false,
-        isDeveloper: false,
-        productsCount: 0,
-        totalDownloads: 0,
+        isDeveloper: isDevQualified,
+        productsCount: userProds.length,
+        totalDownloads: userDownloads,
       });
     });
 
