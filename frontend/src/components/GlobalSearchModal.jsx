@@ -16,7 +16,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
   const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState({ products: [], developers: [] });
+  const [results, setResults] = useState({ products: [], developers: [], users: [] });
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [recentSearches, setRecentSearches] = useState(() => {
     try {
@@ -104,7 +104,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
   useEffect(() => {
     if (!isOpen) {
       setQuery('');
-      setResults({ products: [], developers: [] });
+      setResults({ products: [], developers: [], users: [] });
       setSelectedIndex(-1);
       setActiveTab('all');
       setLoading(false);
@@ -115,7 +115,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
   useEffect(() => {
     const trimmed = query.trim();
     if (!trimmed || trimmed.length < 2) {
-      setResults({ products: [], developers: [] });
+      setResults({ products: [], developers: [], users: [] });
       setLoading(false);
       setSelectedIndex(-1);
       return;
@@ -126,22 +126,26 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
     const handler = setTimeout(async () => {
       try {
         const res = await fetch(
-          `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}&type=${activeTab}&limit=12`,
+          `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}&type=all&limit=12`,
           { signal: controller.signal }
         );
         const data = await res.json();
         if (data && data.results) {
-          setResults(data.results);
+          setResults({
+            products: data.results.products || [],
+            developers: data.results.developers || [],
+            users: data.results.users || [],
+          });
           if (data.totalMatches > 0) {
             saveRecentSearch(trimmed);
           }
         } else {
-          setResults({ products: [], developers: [] });
+          setResults({ products: [], developers: [], users: [] });
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
         console.warn('Search query error:', err.message);
-        setResults({ products: [], developers: [] });
+        setResults({ products: [], developers: [], users: [] });
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -154,13 +158,16 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
       clearTimeout(handler);
       controller.abort();
     };
-  }, [query, activeTab, saveRecentSearch]);
+  }, [query, saveRecentSearch]);
 
   // Combined flat list of selectable items for keyboard navigation
   const flatItems = useMemo(() => {
     const list = [];
     if (activeTab === 'all' || activeTab === 'developers') {
       (results.developers || []).forEach((dev) => list.push({ type: 'developer', data: dev }));
+    }
+    if (activeTab === 'all' || activeTab === 'users') {
+      (results.users || []).forEach((user) => list.push({ type: 'user', data: user }));
     }
     if (activeTab === 'all' || activeTab === 'products') {
       (results.products || []).forEach((prod) => list.push({ type: 'product', data: prod }));
@@ -173,7 +180,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
     (item) => {
       if (!item) return;
       if (onClose) onClose(true);
-      if (item.type === 'developer') {
+      if (item.type === 'developer' || item.type === 'user') {
         navigate(`/developer/${item.data.username}`, { replace: true });
       } else if (item.type === 'product') {
         if (onSelectProduct) {
@@ -228,8 +235,74 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
 
   if (!isOpen) return null;
 
-  const totalMatches = (results.products?.length || 0) + (results.developers?.length || 0);
+  const totalMatches =
+    (results.products?.length || 0) +
+    (results.developers?.length || 0) +
+    (results.users?.length || 0);
   const hasTypedQuery = query.trim().length >= 2;
+
+  const renderAccountRow = (account, itemType) => {
+    const itemIndex = flatItems.findIndex((fi) => fi.type === itemType && fi.data.id === account.id);
+    const isSelected = itemIndex === selectedIndex;
+
+    return (
+      <div
+        key={`${itemType}-${account.id}`}
+        className={`search-hit-row developer-hit ${isSelected ? 'selected' : ''}`}
+        onClick={() => handleItemSelect({ type: itemType, data: account })}
+        role="button"
+        tabIndex={0}
+      >
+        <div className="hit-avatar-box">
+          <VipAvatar
+            src={account.avatar}
+            alt={account.displayName}
+            plan={account.isOfficial ? 'official' : account.vipPlan || 'free'}
+            size="md"
+            fallbackSeed={account.username}
+          />
+        </div>
+
+        <div className="hit-details-main">
+          <div className="hit-title-line">
+            <span className="hit-title-name">{account.displayName}</span>
+            <span className="hit-handle-tag">@{account.username}</span>
+            {account.isOfficial ? (
+              <span className="hit-official-pill">OFFICIAL</span>
+            ) : account.isVerified ? (
+              <span className="hit-verified-icon" title="Verified Authentic Developer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" fill="#f59e0b" />
+                  <path d="M8.5 12.5L10.5 14.5L15.5 9.5" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            ) : null}
+          </div>
+          <span className="hit-subtitle-bio">
+            {account.bio || (account.isDeveloper ? 'Upper Store Developer' : 'Upper Store Community Member')}
+          </span>
+        </div>
+
+        <div className="hit-meta-stats">
+          <span className="hit-meta-badge">
+            {account.isDeveloper
+              ? `${account.productsCount} ${account.productsCount === 1 ? 'Product' : 'Products'}`
+              : 'Member'}
+          </span>
+          {account.totalDownloads > 0 && (
+            <span className="hit-meta-badge highlight-gold">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ marginRight: '3px' }}>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              {formatDownloadCount(account.totalDownloads)}
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   const modalContent = (
     <div
@@ -321,6 +394,14 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
               <span>Developers</span>
               <span className="tab-count-tag">{results.developers?.length || 0}</span>
             </button>
+            <button
+              type="button"
+              className={`search-tab-pill ${activeTab === 'users' ? 'active' : ''}`}
+              onClick={() => setActiveTab('users')}
+            >
+              <span>Users</span>
+              <span className="tab-count-tag">{results.users?.length || 0}</span>
+            </button>
           </div>
         )}
 
@@ -387,71 +468,26 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
               {(activeTab === 'all' || activeTab === 'developers') && results.developers?.length > 0 && (
                 <div className="search-hit-category-group">
                   <div className="category-group-header">
-                    <span>Creators &amp; Users</span>
+                    <span>Developers</span>
                     <span className="category-count">{results.developers.length}</span>
                   </div>
 
                   <div className="category-items-list">
-                    {results.developers.map((dev) => {
-                      const itemIndex = flatItems.findIndex((fi) => fi.type === 'developer' && fi.data.id === dev.id);
-                      const isSelected = itemIndex === selectedIndex;
+                    {results.developers.map((dev) => renderAccountRow(dev, 'developer'))}
+                  </div>
+                </div>
+              )}
 
-                      return (
-                        <div
-                          key={`dev-${dev.id}`}
-                          className={`search-hit-row developer-hit ${isSelected ? 'selected' : ''}`}
-                          onClick={() => handleItemSelect({ type: 'developer', data: dev })}
-                          role="button"
-                          tabIndex={0}
-                        >
-                          <div className="hit-avatar-box">
-                            <VipAvatar
-                              src={dev.avatar}
-                              alt={dev.displayName}
-                              plan={dev.isOfficial ? 'official' : dev.vipPlan || 'free'}
-                              size="md"
-                              fallbackSeed={dev.username}
-                            />
-                          </div>
+              {/* USERS SECTION */}
+              {(activeTab === 'all' || activeTab === 'users') && results.users?.length > 0 && (
+                <div className="search-hit-category-group">
+                  <div className="category-group-header">
+                    <span>Users</span>
+                    <span className="category-count">{results.users.length}</span>
+                  </div>
 
-                          <div className="hit-details-main">
-                            <div className="hit-title-line">
-                              <span className="hit-title-name">{dev.displayName}</span>
-                              <span className="hit-handle-tag">@{dev.username}</span>
-                              {dev.isOfficial ? (
-                                <span className="hit-official-pill">OFFICIAL</span>
-                              ) : dev.isVerified ? (
-                                <span className="hit-verified-icon" title="Verified Authentic Developer">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                                    <circle cx="12" cy="12" r="10" fill="#f59e0b" />
-                                    <path d="M8.5 12.5L10.5 14.5L15.5 9.5" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                                  </svg>
-                                </span>
-                              ) : null}
-                            </div>
-                            <span className="hit-subtitle-bio">{dev.bio || 'Upper Store Developer'}</span>
-                          </div>
-
-                          <div className="hit-meta-stats">
-                            <span className="hit-meta-badge">
-                              {dev.isDeveloper
-                                ? `${dev.productsCount} ${dev.productsCount === 1 ? 'Product' : 'Products'}`
-                                : 'Member'}
-                            </span>
-                            {dev.totalDownloads > 0 && (
-                              <span className="hit-meta-badge highlight-gold">
-                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" style={{ marginRight: '3px' }}>
-                                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                  <polyline points="7 10 12 15 17 10"></polyline>
-                                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                                </svg>
-                                {formatDownloadCount(dev.totalDownloads)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
+                  <div className="category-items-list">
+                    {results.users.map((user) => renderAccountRow(user, 'user'))}
                   </div>
                 </div>
               )}

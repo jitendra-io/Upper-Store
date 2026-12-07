@@ -314,7 +314,7 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
       query: q,
       gatekeeperFiltered: true,
       totalMatches: 0,
-      results: { products: [], developers: [] },
+      results: { products: [], developers: [], users: [] },
     };
   }
 
@@ -323,6 +323,7 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
   // =========================================================================
   let productResults = [];
   let developerResults = [];
+  let userResults = [];
 
   // Search Products
   if (type === 'all' || type === 'products') {
@@ -349,9 +350,9 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
       .map((entry) => entry.item);
   }
 
-  // Search Developers
-  if (type === 'all' || type === 'developers') {
-    developerResults = inMemoryIndex.developers
+  const filterAndRankAccounts = (predicate) =>
+    inMemoryIndex.developers
+      .filter(predicate)
       .map((d) => ({
         item: {
           id: d.id,
@@ -362,6 +363,7 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
           vipPlan: d.vipPlan,
           isVerified: d.isVerified,
           isOfficial: d.isOfficial,
+          isDeveloper: Boolean(d.isDeveloper),
           productsCount: d.productsCount,
           totalDownloads: d.totalDownloads,
         },
@@ -371,16 +373,26 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
       .sort((a, b) => b.score - a.score)
       .slice(0, maxLimit)
       .map((entry) => entry.item);
+
+  // Search Verified/Registered Developers
+  if (type === 'all' || type === 'developers') {
+    developerResults = filterAndRankAccounts((d) => Boolean(d.isDeveloper));
+  }
+
+  // Search Community Users (non-developer accounts)
+  if (type === 'all' || type === 'users') {
+    userResults = filterAndRankAccounts((d) => !d.isDeveloper);
   }
 
   return {
     success: true,
     query: q,
     gatekeeperFiltered: false,
-    totalMatches: productResults.length + developerResults.length,
+    totalMatches: productResults.length + developerResults.length + userResults.length,
     results: {
       products: productResults,
       developers: developerResults,
+      users: userResults,
     },
   };
 };

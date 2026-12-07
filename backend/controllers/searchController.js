@@ -12,7 +12,7 @@ const searchGlobal = async (req, res) => {
     const limit = parseInt(req.query.limit, 10) || 10;
 
     // Validate type parameter
-    const validTypes = ['all', 'products', 'developers'];
+    const validTypes = ['all', 'products', 'developers', 'users'];
     const resolvedType = validTypes.includes(type) ? type : 'all';
 
     // Fast return if query is too short
@@ -24,6 +24,7 @@ const searchGlobal = async (req, res) => {
         results: {
           products: [],
           developers: [],
+          users: [],
         },
       });
     }
