@@ -7,6 +7,7 @@ const { buildSecurityVerification } = require('../services/securityScanService')
 const { FieldValue } = require('../config/firebase');
 const cacheService = require('../services/cacheService');
 const { invalidateSearchCache } = require('../services/searchService');
+const { acquireDownloadSlot, releaseDownloadSlot } = require('../services/downloadGuard');
 
 const VALID_CATEGORIES = [
   'Mobile App',
@@ -910,19 +911,40 @@ const deleteProduct = async (req, res) => {
 // @route   POST /api/products/:id/download
 // @access  Public
 const trackProductDownload = async (req, res) => {
+  let slotKey = null;
   try {
     const { userEmail } = req.body;
-    if (userEmail) {
-      const cleanEmail = userEmail.trim().toLowerCase();
+    const cleanEmail = userEmail ? userEmail.trim().toLowerCase() : '';
+    const slot = acquireDownloadSlot(req, cleanEmail, req.params.id);
+    slotKey = slot.key;
+
+    if (!slot.allowed) {
+      const cachedProducts = cacheService.get('products_list');
+      let currentCount = 0;
+      if (Array.isArray(cachedProducts)) {
+        const cachedItem = cachedProducts.find((p) => String(p.id) === String(req.params.id));
+        if (cachedItem && cachedItem.downloadCount !== undefined) {
+          currentCount = Number(cachedItem.downloadCount) || 0;
+          return res.json({ id: req.params.id, downloadCount: currentCount, deduplicated: true });
+        }
+      }
+      const existingDoc = await db.collection('products').doc(req.params.id).get();
+      currentCount = existingDoc.exists ? Number(existingDoc.data().downloadCount) || 0 : 0;
+      return res.json({ id: req.params.id, downloadCount: currentCount, deduplicated: true });
+    }
+
+    if (cleanEmail && cleanEmail !== 'anonymous') {
       const userSnapshot = await db.collection('users').where('email', '==', cleanEmail).get();
       if (!userSnapshot.empty) {
         const uData = userSnapshot.docs[0].data();
         if (uData.isBanned) {
+          releaseDownloadSlot(slotKey);
           return res.status(403).json({
             message: 'Your account has been banned. Product downloads are restricted.',
           });
         }
         if (uData.consentStatus === 'withdrawn') {
+          releaseDownloadSlot(slotKey);
           return res.status(403).json({
             message: 'Consent Withdrawn: You must accept data processing consent before downloading software.',
             consentWithdrawn: true,
@@ -944,6 +966,7 @@ const trackProductDownload = async (req, res) => {
     const newCount = updatedDoc.exists ? Number(updatedDoc.data().downloadCount) || 1 : 1;
     res.json({ id: req.params.id, downloadCount: newCount });
   } catch (error) {
+    releaseDownloadSlot(slotKey);
     console.error('Error tracking download:', error);
     res.status(500).json({ message: 'Error updating download count.' });
   }

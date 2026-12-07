@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
-import { recordUserDownload, getProductDownloadCount, formatDownloadCount, getSecureDownloadUrl, isDirectDownloadFile, getProductDownloadFilename } from '../utils/downloadTracker';
+import { recordUserDownload, getProductDownloadCount, formatDownloadCount, getSecureDownloadUrl, isDirectDownloadFile, getProductDownloadFilename, isDownloadInCooldown } from '../utils/downloadTracker';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
 import StarRatingBadge from './StarRatingBadge';
 import ProductReviewsModal from './ProductReviewsModal';
@@ -26,6 +26,8 @@ const parseYouTubeVideoId = (url) => {
 const ProductDetailModal = ({ product, onClose }) => {
   const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [downloadCount, setDownloadCount] = useState(() => getProductDownloadCount(product?.id, product?.downloadCount));
+  const [downloadCooldown, setDownloadCooldown] = useState(false);
+  const downloadCooldownTimerRef = useRef(null);
   const [termsModalOpen, setTermsModalOpen] = useState(() => {
     if (typeof window !== 'undefined') {
       return new URLSearchParams(window.location.search).get('terms') === '1';
@@ -230,6 +232,30 @@ const ProductDetailModal = ({ product, onClose }) => {
     return localStorage.getItem(`upper_terms_accepted_${cleanEmail}`) === 'true';
   };
 
+  useEffect(() => {
+    setDownloadCooldown(false);
+    if (downloadCooldownTimerRef.current) {
+      clearTimeout(downloadCooldownTimerRef.current);
+      downloadCooldownTimerRef.current = null;
+    }
+    return () => {
+      if (downloadCooldownTimerRef.current) {
+        clearTimeout(downloadCooldownTimerRef.current);
+      }
+    };
+  }, [product?.id]);
+
+  const startDownloadCooldown = () => {
+    setDownloadCooldown(true);
+    if (downloadCooldownTimerRef.current) {
+      clearTimeout(downloadCooldownTimerRef.current);
+    }
+    downloadCooldownTimerRef.current = setTimeout(() => {
+      setDownloadCooldown(false);
+      downloadCooldownTimerRef.current = null;
+    }, 2500);
+  };
+
   const handleDownloadClick = (e) => {
     if (!isLoggedIn) {
       if (e) e.preventDefault();
@@ -249,6 +275,13 @@ const ProductDetailModal = ({ product, onClose }) => {
       return;
     }
 
+    // Prevent burst clicks from starting duplicate file downloads or counting multiple times
+    if (downloadCooldown || isDownloadInCooldown(user?.email || '', product?.id)) {
+      if (e) e.preventDefault();
+      return;
+    }
+
+    startDownloadCooldown();
     // Terms already accepted and consent active! Track download in database
     recordUserDownload(user?.email || '', product);
   };
@@ -797,7 +830,11 @@ const ProductDetailModal = ({ product, onClose }) => {
                         className="modal-download-link"
                         onClick={handleDownloadClick}
                       >
-                        <button className="modal-cta-button animated-download-btn vip-cleared-btn">
+                        <button
+                          className="modal-cta-button animated-download-btn vip-cleared-btn"
+                          disabled={downloadCooldown}
+                          aria-busy={downloadCooldown}
+                        >
                           <span className="btn-icon">
                             {isVip ? (
                               user?.membership?.plan === 'elite' ? <DiamondIcon size={16} /> : <CrownIcon size={16} />
@@ -806,7 +843,9 @@ const ProductDetailModal = ({ product, onClose }) => {
                             )}
                           </span>
                           <span className="btn-text">
-                            {!isDirectDownloadFile(product?.apkFile) ? 'View GitHub Releases' : (isVip ? 'Free Download (₹0 Platform Fee)' : (isFeeEnforced ? 'Free Download (₹0 Platform Fee)' : 'Free Download (₹0 Fee)'))}
+                            {downloadCooldown
+                              ? 'Starting Download...'
+                              : (!isDirectDownloadFile(product?.apkFile) ? 'View GitHub Releases' : (isVip ? 'Free Download (₹0 Platform Fee)' : (isFeeEnforced ? 'Free Download (₹0 Platform Fee)' : 'Free Download (₹0 Fee)')))}
                           </span>
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '0.4rem', verticalAlign: 'middle' }}>
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -836,24 +875,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                                     target={isDirectDownloadFile(variant.url) ? '_self' : '_blank'}
                                     rel="noopener noreferrer"
                                     className="modal-variant-download-chip"
-                                    onClick={(e) => {
-                                      if (!isLoggedIn) {
-                                        e.preventDefault();
-                                        openAuthModal('Authentication Required: Sign in to your account before downloading this application.');
-                                        return;
-                                      }
-                                      if (user?.isBanned) {
-                                        e.preventDefault();
-                                        alert('Account Banned: Downloads and product reviews are restricted. Please submit an appeal on the Contact page.');
-                                        return;
-                                      }
-                                      if (!hasUserAcceptedTerms() || isConsentWithdrawn) {
-                                        e.preventDefault();
-                                        setTermsModalOpen(true);
-                                        return;
-                                      }
-                                      recordUserDownload(user?.email || '', product);
-                                    }}
+                                    onClick={handleDownloadClick}
                                     title={variant.label || `Build ${idx + 1}`}
                                   >
                                     <span className="modal-variant-label">{variant.label || `Build ${idx + 1}`}</span>

@@ -3,6 +3,62 @@
 // =========================================================
 
 const API_BASE = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || 'http://localhost:5000';
+const DOWNLOAD_COOLDOWN_MS = 10000; // 10s client-side burst click deduplication
+const CLIENT_LOCK_STORAGE_KEY = 'upper_recent_download_locks';
+const recentDownloadLocks = new Map();
+
+const getDownloadLockKey = (userEmail, productId) => {
+  const cleanEmail = String(userEmail || '').trim().toLowerCase() || 'anonymous';
+  const cleanProdId = String(productId || 'custom').trim();
+  return `${cleanEmail}:${cleanProdId}`;
+};
+
+const readSessionLocks = () => {
+  try {
+    const raw = sessionStorage.getItem(CLIENT_LOCK_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+export const isDownloadInCooldown = (userEmail, productId) => {
+  if (!productId) return false;
+  const key = getDownloadLockKey(userEmail, productId);
+  const now = Date.now();
+  const memExpiry = recentDownloadLocks.get(key);
+  if (memExpiry && memExpiry > now) return true;
+
+  const stored = readSessionLocks();
+  const storedExpiry = Number(stored[key] || 0);
+  if (storedExpiry > now) {
+    recentDownloadLocks.set(key, storedExpiry);
+    return true;
+  }
+  return false;
+};
+
+const tryAcquireClientDownloadLock = (userEmail, productId) => {
+  if (!productId) return true;
+  if (isDownloadInCooldown(userEmail, productId)) return false;
+
+  const key = getDownloadLockKey(userEmail, productId);
+  const expiresAt = Date.now() + DOWNLOAD_COOLDOWN_MS;
+  recentDownloadLocks.set(key, expiresAt);
+
+  try {
+    const stored = readSessionLocks();
+    const now = Date.now();
+    // Prune expired entries
+    Object.keys(stored).forEach((k) => {
+      if (Number(stored[k] || 0) <= now) delete stored[k];
+    });
+    stored[key] = expiresAt;
+    sessionStorage.setItem(CLIENT_LOCK_STORAGE_KEY, JSON.stringify(stored));
+  } catch (_) {}
+
+  return true;
+};
 
 // Retrieve all local product download increments from localStorage
 export const getProductDownloadCountMap = () => {
@@ -38,7 +94,10 @@ export const formatDownloadCount = (count) => {
 
 // Sync download record to backend database & update local product count
 export const incrementProductDownloadCount = async (productId, userEmail = '', currentBackendCount = 0) => {
-  if (!productId) return;
+  if (!productId) return { deduplicated: false };
+  if (!tryAcquireClientDownloadLock(userEmail, productId)) {
+    return { deduplicated: true };
+  }
   try {
     const map = getProductDownloadCountMap();
     const nextOptimistic = Math.max(Number(currentBackendCount || 0), Number(map[productId] || 0)) + 1;
@@ -65,8 +124,11 @@ export const incrementProductDownloadCount = async (productId, userEmail = '', c
 
 // Record download in database & local storage cache (supports signed-in and anonymous users)
 export const recordUserDownload = async (userEmail, product) => {
-  if (!product) return;
+  if (!product) return { deduplicated: false };
   const cleanEmail = userEmail ? userEmail.trim().toLowerCase() : '';
+  if (!tryAcquireClientDownloadLock(cleanEmail, product.id)) {
+    return { deduplicated: true };
+  }
   const storageKey = cleanEmail ? `upper_user_download_history_${cleanEmail}` : null;
 
   const newRecord = {
@@ -121,7 +183,7 @@ export const recordUserDownload = async (userEmail, product) => {
     })
       .then((res) => res.json())
       .then((data) => {
-        if (data.newDownloadCount && product?.id) {
+        if (data && data.newDownloadCount != null && product?.id) {
           const prodMap = getProductDownloadCountMap();
           prodMap[product.id] = Number(data.newDownloadCount);
           localStorage.setItem('upper_product_downloads', JSON.stringify(prodMap));

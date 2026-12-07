@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const { protectAdmin, protect } = require('../middleware/authMiddleware');
 const { protectPublisher } = require('../middleware/publisherMiddleware');
+const { downloadLimiter } = require('../middleware/rateLimiter');
 const {
   getProducts,
   getProductById,
@@ -96,7 +97,7 @@ const uploadFields = (req, res, next) => {
 // Public routes
 router.get('/', getProducts);
 router.get('/:id', getProductById);
-router.post('/:id/download', trackProductDownload);
+router.post('/:id/download', downloadLimiter, trackProductDownload);
 router.post('/inspect-remote', inspectRemoteAsset);
 
 // Protected routes
