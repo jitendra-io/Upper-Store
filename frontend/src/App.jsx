@@ -22,7 +22,6 @@ import Forbidden from './pages/Forbidden';
 import Offline from './pages/Offline';
 import MaintenanceBreak from './components/MaintenanceBreak';
 import OfflineBanner from './components/OfflineBanner';
-import FallingSnowDecoration from './components/FallingSnowDecoration';
 import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import AuthModal from './components/AuthModal';
@@ -279,7 +278,6 @@ function AppContent() {
       )}
       <OfflineBanner />
       <BackgroundAnimation />
-      <FallingSnowDecoration />
       <Navbar onOpenSearch={openSearch} disabled={isMaintenance} />
 
       {isMaintenance ? (
