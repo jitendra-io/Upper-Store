@@ -2210,11 +2210,14 @@
 
 .modal-variant-downloads-title {
   font-family: 'JetBrains Mono', var(--font-mono), monospace;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
   color: #9494A0;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .modal-variant-downloads-grid {

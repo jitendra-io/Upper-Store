@@ -823,7 +823,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                         product.additionalDownloads.filter((v) => v && v.url).length > 0 && (
                           <div className="modal-variant-downloads-box">
                             <div className="modal-variant-downloads-title">
-                              Device &amp; Architecture Builds
+                              Device &amp; Architecture Build Based Downloads
                             </div>
                             <div className="modal-variant-downloads-grid">
                               {product.additionalDownloads.map((variant, idx) => {
