@@ -138,6 +138,13 @@ const AdminDashboard = () => {
   const [allDownloads, setAllDownloads] = useState([]);
   const [loadingDownloads, setLoadingDownloads] = useState(false);
 
+  // Site Visitors (IP + Daily Visit Count) State
+  const [visitorRecords, setVisitorRecords] = useState([]);
+  const [visitorSummary, setVisitorSummary] = useState({ today: '', totalVisits: 0, uniqueIps: 0 });
+  const [loadingVisitors, setLoadingVisitors] = useState(false);
+  const [visitorDateFilter, setVisitorDateFilter] = useState('all');
+  const [visitorIpSearch, setVisitorIpSearch] = useState('');
+
   // UPI QR Payments & Approvals State
   const [upiPayments, setUpiPayments] = useState([]);
   const [loadingUpiPayments, setLoadingUpiPayments] = useState(false);
@@ -869,6 +876,33 @@ const AdminDashboard = () => {
     }
   };
 
+  const fetchVisitors = async (dateParam = visitorDateFilter) => {
+    setLoadingVisitors(true);
+    try {
+      const query = dateParam && dateParam !== 'all' ? `?date=${encodeURIComponent(dateParam)}` : '';
+      const res = await fetch(`${API_BASE}/api/visitors${query}`, {
+        headers: { Authorization: `Bearer ${token || localStorage.getItem('adminToken')}` },
+      });
+      if (res.status === 401 || res.status === 403) {
+        handleLogout();
+        return;
+      }
+      if (res.ok) {
+        const data = await res.json();
+        setVisitorRecords(Array.isArray(data.records) ? data.records : []);
+        setVisitorSummary({
+          today: data.today || '',
+          totalVisits: Number(data.totalVisits) || 0,
+          uniqueIps: Number(data.uniqueIps) || 0,
+        });
+      }
+    } catch (err) {
+      console.error('Error fetching visitors:', err);
+    } finally {
+      setLoadingVisitors(false);
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('adminToken');
     navigate('/admin');
@@ -1314,6 +1348,20 @@ const AdminDashboard = () => {
             <polyline points="21 15 16 10 5 21"></polyline>
           </svg>
           <span>Official Store Page</span>
+        </button>
+
+        <button
+          className={`admin-tab-btn ${activeTab === 'visitors' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('visitors');
+            fetchVisitors(visitorDateFilter);
+          }}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Visitors</span>
         </button>
       </div>
 
@@ -3713,6 +3761,112 @@ const AdminDashboard = () => {
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: SITE VISITORS (IP ADDRESS & DAILY VISIT COUNT ONLY) */}
+      {activeTab === 'visitors' && (
+        <div className="admin-grid-layout single-col">
+          <div className="admin-list-card">
+            <div className="list-header" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+              <div>
+                <h3>Site Visitors (Daily IP Tracker)</h3>
+                <span style={{ fontSize: '0.78rem', color: '#9494A0' }}>
+                  Tracks only visitor IP address and daily visit count ({visitorSummary.uniqueIps} unique IPs · {visitorSummary.totalVisits} total visits)
+                </span>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  placeholder="Filter by IP..."
+                  value={visitorIpSearch}
+                  onChange={(e) => setVisitorIpSearch(e.target.value)}
+                  style={{ padding: '0.45rem 0.75rem', fontSize: '0.82rem', minWidth: '150px' }}
+                />
+                <button
+                  type="button"
+                  className={`admin-btn ${visitorDateFilter === 'all' ? 'primary' : 'secondary'}`}
+                  onClick={() => {
+                    setVisitorDateFilter('all');
+                    fetchVisitors('all');
+                  }}
+                >
+                  All Dates
+                </button>
+                {visitorSummary.today && (
+                  <button
+                    type="button"
+                    className={`admin-btn ${visitorDateFilter === visitorSummary.today ? 'primary' : 'secondary'}`}
+                    onClick={() => {
+                      setVisitorDateFilter(visitorSummary.today);
+                      fetchVisitors(visitorSummary.today);
+                    }}
+                  >
+                    Today
+                  </button>
+                )}
+                <input
+                  type="date"
+                  value={visitorDateFilter === 'all' ? '' : visitorDateFilter}
+                  onChange={(e) => {
+                    const nextDate = e.target.value || 'all';
+                    setVisitorDateFilter(nextDate);
+                    fetchVisitors(nextDate);
+                  }}
+                  style={{ padding: '0.4rem 0.65rem', fontSize: '0.82rem' }}
+                  aria-label="Filter visitors by date"
+                />
+                <button
+                  type="button"
+                  className="admin-btn secondary"
+                  onClick={() => fetchVisitors(visitorDateFilter)}
+                  disabled={loadingVisitors}
+                >
+                  {loadingVisitors ? 'Refreshing...' : 'Refresh'}
+                </button>
+              </div>
+            </div>
+
+            {loadingVisitors ? (
+              <div className="empty-state">
+                <p>Loading visitor IP records...</p>
+              </div>
+            ) : (() => {
+              const filteredVisitors = visitorRecords.filter((row) =>
+                !visitorIpSearch.trim() ||
+                row.ip.toLowerCase().includes(visitorIpSearch.trim().toLowerCase())
+              );
+              if (filteredVisitors.length === 0) {
+                return (
+                  <div className="empty-state">
+                    <p>No visitor IP activity recorded for this filter yet.</p>
+                  </div>
+                );
+              }
+              return (
+                <div className="table-responsive">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>IP Address</th>
+                        <th>Visits Per Day</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredVisitors.map((row) => (
+                        <tr key={row.id}>
+                          <td><code>{row.date}</code></td>
+                          <td><code>{row.ip}</code></td>
+                          <td><strong>{row.visits}</strong></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}

@@ -62,6 +62,7 @@ const ProductDetailModal = ({ product, onClose }) => {
   const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
   const [releaseNotesModalOpen, setReleaseNotesModalOpen] = useState(false);
   const [expandedImage, setExpandedImage] = useState(null);
+  const [shareCopied, setShareCopied] = useState(false);
 
   // Phone and PC browser Back button support and history synchronization
   const modalHistoryKeyRef = useRef(`upper-product-${product?.id || 'modal'}-${Date.now()}`);
@@ -83,6 +84,7 @@ const ProductDetailModal = ({ product, onClose }) => {
     setTermsModalOpen(false);
     setCopiedSha(false);
     setExpandedImage(null);
+    setShareCopied(false);
     setDownloadCount(getProductDownloadCount(product?.id, product?.downloadCount));
     try {
       setFeePaid(
@@ -450,6 +452,37 @@ const ProductDetailModal = ({ product, onClose }) => {
 
   if (!product) return null;
 
+  const handleShareProduct = async () => {
+    if (!product?.id || typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/products?product=${encodeURIComponent(product.id)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: product.title || 'Upper Store Product',
+          text: product.description
+            ? product.description.slice(0, 120)
+            : `Check out ${product.title} on Upper Store`,
+          url: shareUrl,
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const input = document.createElement('input');
+      input.value = shareUrl;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+    }
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 2000);
+  };
+
   const handleBackdropClick = (e) => {
     if (e.target.classList.contains('modal-backdrop-overlay')) {
       onClose();
@@ -491,9 +524,33 @@ const ProductDetailModal = ({ product, onClose }) => {
               <span>PRODUCT DETAILS</span>
             </div>
           )}
-          <button className="modal-close-icon sidebar-close-btn" onClick={onClose} aria-label="Close modal">
-            <CloseIcon size={16} />
-          </button>
+          <div className="sidebar-header-actions">
+            <button
+              type="button"
+              className={`sidebar-share-btn ${shareCopied ? 'copied' : ''}`}
+              onClick={handleShareProduct}
+              title={shareCopied ? 'Product link copied!' : 'Share product link'}
+              aria-label="Share product link"
+            >
+              {shareCopied ? (
+                <>
+                  <CheckIcon size={14} />
+                  <span className="sidebar-share-label">Copied</span>
+                </>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+              )}
+            </button>
+            <button className="modal-close-icon sidebar-close-btn" onClick={onClose} aria-label="Close modal">
+              <CloseIcon size={16} />
+            </button>
+          </div>
         </div>
 
         {termsModalOpen ? (
