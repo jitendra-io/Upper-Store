@@ -67,8 +67,18 @@ const recordDownload = async (req, res) => {
         updatedCount = Number(pDoc.data().downloadCount) || 1;
       }
 
-      // Invalidate products cache so catalog immediately reflects updated count
-      cacheService.invalidate('products_list');
+      // Patch products_list cache in-place to avoid re-scanning Firestore on every download
+      const cachedProducts = cacheService.get('products_list');
+      if (Array.isArray(cachedProducts)) {
+        const cachedItem = cachedProducts.find((p) => String(p.id) === String(productId));
+        if (cachedItem) {
+          cachedItem.downloadCount = updatedCount;
+        } else {
+          cacheService.invalidate('products_list');
+        }
+      } else {
+        cacheService.invalidate('products_list');
+      }
     }
 
     res.status(201).json({

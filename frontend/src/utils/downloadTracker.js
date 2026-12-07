@@ -15,13 +15,13 @@ export const getProductDownloadCountMap = () => {
   }
 };
 
-// Get single product's real download count (DB count + local session increments)
+// Get single product's real download count (never double-counts backendCount + local cache)
 export const getProductDownloadCount = (productId, backendCount = 0) => {
   if (!productId) return 0;
   const map = getProductDownloadCountMap();
   const base = Number(backendCount || 0);
-  const localExtra = Number(map[productId] || 0);
-  return base + localExtra;
+  const localKnown = Number(map[productId] || 0);
+  return Math.max(base, localKnown);
 };
 
 // Format count for display (e.g., 1420 -> "1.4k")
@@ -37,16 +37,17 @@ export const formatDownloadCount = (count) => {
 };
 
 // Sync download record to backend database & update local product count
-export const incrementProductDownloadCount = async (productId, userEmail = '') => {
+export const incrementProductDownloadCount = async (productId, userEmail = '', currentBackendCount = 0) => {
   if (!productId) return;
   try {
     const map = getProductDownloadCountMap();
-    map[productId] = (Number(map[productId]) || 0) + 1;
+    const nextOptimistic = Math.max(Number(currentBackendCount || 0), Number(map[productId] || 0)) + 1;
+    map[productId] = nextOptimistic;
     localStorage.setItem('upper_product_downloads', JSON.stringify(map));
 
     // Dispatch instant local reactive event
     window.dispatchEvent(
-      new CustomEvent('productDownloadsUpdated', { detail: { productId, newCount: map[productId] } })
+      new CustomEvent('productDownloadsUpdated', { detail: { productId, newCount: nextOptimistic } })
     );
 
     // Send async backend counter increment to Firestore
@@ -92,17 +93,18 @@ export const recordUserDownload = async (userEmail, product) => {
       );
     }
 
-    // 2. Instant local product download count increment
+    // 2. Instant local optimistic total increment (no double-counting on refresh)
     if (product && product.id) {
       const prodMap = getProductDownloadCountMap();
-      prodMap[product.id] = (Number(prodMap[product.id]) || 0) + 1;
+      const nextOptimistic = Math.max(Number(product.downloadCount || 0), Number(prodMap[product.id] || 0)) + 1;
+      prodMap[product.id] = nextOptimistic;
       localStorage.setItem('upper_product_downloads', JSON.stringify(prodMap));
       window.dispatchEvent(
-        new CustomEvent('productDownloadsUpdated', { detail: { productId: product.id, newCount: prodMap[product.id] } })
+        new CustomEvent('productDownloadsUpdated', { detail: { productId: product.id, newCount: nextOptimistic } })
       );
     }
 
-    // 3. ALWAYS persist download record & increment product count in backend database (Firestore)
+    // 3. Persist download record & increment product count in backend database (Firestore)
     fetch(`${API_BASE}/api/downloads/record`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -119,12 +121,12 @@ export const recordUserDownload = async (userEmail, product) => {
     })
       .then((res) => res.json())
       .then((data) => {
-        if (cleanEmail && data.record) {
-          fetchUserDownloadHistoryFromDB(cleanEmail);
-        }
         if (data.newDownloadCount && product?.id) {
+          const prodMap = getProductDownloadCountMap();
+          prodMap[product.id] = Number(data.newDownloadCount);
+          localStorage.setItem('upper_product_downloads', JSON.stringify(prodMap));
           window.dispatchEvent(
-            new CustomEvent('productDownloadsUpdated', { detail: { productId: product.id, newCount: data.newDownloadCount } })
+            new CustomEvent('productDownloadsUpdated', { detail: { productId: product.id, newCount: Number(data.newDownloadCount) } })
           );
         }
       })
