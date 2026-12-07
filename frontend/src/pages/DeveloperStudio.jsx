@@ -105,6 +105,7 @@ export const DeveloperStudio = ({
     description: '',
     releaseNotes: '',
     directApkUrl: '',
+    hideUniversalDownload: false,
     additionalDownloads: [
       { label: '', url: '' },
       { label: '', url: '' },
@@ -130,6 +131,27 @@ export const DeveloperStudio = ({
     data: null,
     localFileHashing: false,
   });
+  const [extraSlotStatus, setExtraSlotStatus] = useState([null, null, null, null]);
+
+  const isPermittedRepoUrl = (rawUrl) => {
+    const val = (rawUrl || '').trim();
+    if (!val) return false;
+    try {
+      const parsed = new URL(val);
+      const host = parsed.hostname.toLowerCase();
+      return (
+        parsed.protocol === 'https:' &&
+        (host === 'github.com' ||
+          host.endsWith('.github.com') ||
+          host === 'githubusercontent.com' ||
+          host.endsWith('.githubusercontent.com') ||
+          host === 'huggingface.co' ||
+          host.endsWith('.huggingface.co'))
+      );
+    } catch {
+      return false;
+    }
+  };
 
   // Track the exact URL or local filename that was verified by pre-flight inspection
   const verifiedAssetUrlRef = useRef('');
@@ -546,6 +568,7 @@ export const DeveloperStudio = ({
       description: product.description || '',
       releaseNotes: product.releaseNotes || '',
       directApkUrl: product.directApkUrl || product.apkUrl || '',
+      hideUniversalDownload: Boolean(product.hideUniversalDownload),
       additionalDownloads: Array.from({ length: 4 }, (_, idx) => ({
         label: product.additionalDownloads?.[idx]?.label || '',
         url: product.additionalDownloads?.[idx]?.url || '',
@@ -569,6 +592,11 @@ export const DeveloperStudio = ({
         data: product.securityDetails,
         localFileHashing: false,
       });
+      setExtraSlotStatus(
+        Array.from({ length: 4 }, (_, idx) =>
+          product.additionalDownloads?.[idx]?.url ? 'verified' : null
+        )
+      );
     } else {
       verifiedAssetUrlRef.current = '';
       setPreflightState({
@@ -577,6 +605,7 @@ export const DeveloperStudio = ({
         data: null,
         localFileHashing: false,
       });
+      setExtraSlotStatus([null, null, null, null]);
     }
     setActiveTab('upload');
     setFeedback(null);
@@ -594,6 +623,7 @@ export const DeveloperStudio = ({
       description: '',
       releaseNotes: '',
       directApkUrl: '',
+      hideUniversalDownload: false,
       additionalDownloads: [
         { label: '', url: '' },
         { label: '', url: '' },
@@ -617,31 +647,37 @@ export const DeveloperStudio = ({
       data: null,
       localFileHashing: false,
     });
+    setExtraSlotStatus([null, null, null, null]);
   };
 
   // Pre-Flight Inspection Runner (Executed entirely on client / Edge range inspection, 0 server load)
-  const runPreflightInspection = async (customUrl) => {
+  const runPreflightInspection = async (customUrl, slotIndex = null) => {
     const targetUrl = (customUrl !== undefined ? customUrl : productForm.directApkUrl || '').trim();
     if (!targetUrl) {
-      setPreflightState({ status: 'idle', message: '', data: null, localFileHashing: false });
+      if (slotIndex !== null) {
+        setExtraSlotStatus((prev) => prev.map((s, i) => (i === slotIndex ? null : s)));
+      } else {
+        setPreflightState({ status: 'idle', message: '', data: null, localFileHashing: false });
+      }
       return;
     }
 
-    const isPermitted =
-      targetUrl.toLowerCase().includes('github.com') ||
-      targetUrl.toLowerCase().includes('githubusercontent.com') ||
-      targetUrl.toLowerCase().includes('huggingface.co');
-
-    if (!isPermitted) {
+    if (!isPermittedRepoUrl(targetUrl)) {
+      if (slotIndex !== null) {
+        setExtraSlotStatus((prev) => prev.map((s, i) => (i === slotIndex ? 'error' : s)));
+      }
       setPreflightState({
         status: 'error',
-        message: 'Download link must reside on GitHub Releases or Hugging Face.',
+        message: 'Download link must be a valid HTTPS URL on GitHub Releases or Hugging Face.',
         data: null,
         localFileHashing: false,
       });
       return;
     }
 
+    if (slotIndex !== null) {
+      setExtraSlotStatus((prev) => prev.map((s, i) => (i === slotIndex ? 'scanning' : s)));
+    }
     setPreflightState({
       status: 'scanning',
       message: 'Inspecting remote binary asset & extracting permissions...',
@@ -723,6 +759,9 @@ export const DeveloperStudio = ({
       const permNotice = permsCount > 0 ? ` & ${permsCount} Actual Permissions Extracted` : '';
 
       verifiedAssetUrlRef.current = targetUrl;
+      if (slotIndex !== null) {
+        setExtraSlotStatus((prev) => prev.map((s, i) => (i === slotIndex ? 'verified' : s)));
+      }
       setPreflightState({
         status: 'verified',
         message: `Asset Verified (${fileSizeFormatted})${permNotice}`,
@@ -730,6 +769,9 @@ export const DeveloperStudio = ({
         localFileHashing: false,
       });
     } catch (err) {
+      if (slotIndex !== null) {
+        setExtraSlotStatus((prev) => prev.map((s, i) => (i === slotIndex ? 'error' : s)));
+      }
       setPreflightState({
         status: 'error',
         message: err.message || 'Error running pre-flight inspection.',
@@ -832,8 +874,29 @@ export const DeveloperStudio = ({
       return;
     }
 
-    if (!productForm.title.trim() || !productForm.description.trim() || !productForm.directApkUrl.trim()) {
-      setFeedback({ type: 'error', message: 'Product Title, Description, and GitHub Download URL are required.' });
+    const extraBuilds = Array.isArray(productForm.additionalDownloads)
+      ? productForm.additionalDownloads
+      : [];
+    const filledExtraBuilds = extraBuilds.filter((b) => b && (b.url || '').trim() !== '');
+
+    if (!productForm.title.trim() || !productForm.description.trim()) {
+      setFeedback({ type: 'error', message: 'Product Title and Description are required.' });
+      return;
+    }
+
+    if (productForm.hideUniversalDownload) {
+      if (filledExtraBuilds.length === 0) {
+        setFeedback({
+          type: 'error',
+          message: 'Since the Universal Download Link is deactivated, please provide at least one Device-Specific Build URL below.',
+        });
+        return;
+      }
+    } else if (!productForm.directApkUrl.trim()) {
+      setFeedback({
+        type: 'error',
+        message: 'GitHub Release Package URL is required (or deactivate it and provide device-specific links below).',
+      });
       return;
     }
 
@@ -860,26 +923,17 @@ export const DeveloperStudio = ({
     }
 
     const apk = productForm.directApkUrl.trim();
-    let isPermittedDownloadUrl = false;
-    try {
-      const parsedApkUrl = new URL(apk);
-      const host = parsedApkUrl.hostname.toLowerCase();
-      isPermittedDownloadUrl =
-        parsedApkUrl.protocol === 'https:' &&
-        (host === 'github.com' ||
-          host.endsWith('.github.com') ||
-          host === 'githubusercontent.com' ||
-          host.endsWith('.githubusercontent.com') ||
-          host === 'huggingface.co' ||
-          host.endsWith('.huggingface.co'));
-    } catch {
-      isPermittedDownloadUrl = false;
-    }
-
-    if (!apk || !isPermittedDownloadUrl) {
+    if (!productForm.hideUniversalDownload && (!apk || !isPermittedRepoUrl(apk))) {
       setFeedback({
         type: 'error',
         message: 'A valid HTTPS GitHub Release or Hugging Face download URL is required.',
+      });
+      return;
+    }
+    if (productForm.hideUniversalDownload && apk && !isPermittedRepoUrl(apk)) {
+      setFeedback({
+        type: 'error',
+        message: 'Universal Download URL must be a valid HTTPS GitHub Release or Hugging Face URL.',
       });
       return;
     }
@@ -907,31 +961,35 @@ export const DeveloperStudio = ({
       }
     }
 
-    const extraBuilds = Array.isArray(productForm.additionalDownloads)
-      ? productForm.additionalDownloads
-      : [];
     for (let i = 0; i < extraBuilds.length; i++) {
       const extraUrl = (extraBuilds[i]?.url || '').trim();
+      const extraLabel = (extraBuilds[i]?.label || '').trim();
+      if (extraLabel && extraLabel.length > 18) {
+        setFeedback({
+          type: 'error',
+          message: `Build ${i + 1} label cannot exceed 18 characters.`,
+        });
+        return;
+      }
+      if (extraLabel && !extraUrl) {
+        setFeedback({
+          type: 'error',
+          message: `Build ${i + 1} has a label ("${extraLabel}") but is missing its GitHub Release URL.`,
+        });
+        return;
+      }
       if (extraUrl) {
-        let validExtra = false;
-        try {
-          const parsedExtra = new URL(extraUrl);
-          const extraHost = parsedExtra.hostname.toLowerCase();
-          validExtra =
-            parsedExtra.protocol === 'https:' &&
-            (extraHost === 'github.com' ||
-              extraHost.endsWith('.github.com') ||
-              extraHost === 'githubusercontent.com' ||
-              extraHost.endsWith('.githubusercontent.com') ||
-              extraHost === 'huggingface.co' ||
-              extraHost.endsWith('.huggingface.co'));
-        } catch {
-          validExtra = false;
-        }
-        if (!validExtra) {
+        if (!isPermittedRepoUrl(extraUrl)) {
           setFeedback({
             type: 'error',
             message: `Device Build Link #${i + 1} must be a valid HTTPS GitHub Release or Hugging Face URL.`,
+          });
+          return;
+        }
+        if (extraSlotStatus[i] !== 'verified') {
+          setFeedback({
+            type: 'error',
+            message: `Please click "Verify Asset" on Device Build #${i + 1} before publishing.`,
           });
           return;
         }
@@ -940,11 +998,14 @@ export const DeveloperStudio = ({
 
     // Mandatory Pre-Flight Asset Verification Enforcement
     if (!productForm.securityDetails || preflightState.status !== 'verified') {
+      const fallbackVerifyUrl = productForm.hideUniversalDownload
+        ? (filledExtraBuilds[0]?.url || '').trim()
+        : apk;
       setFeedback({
         type: 'error',
         message: 'Mandatory Asset Verification: You must verify your release package before uploading to Upper Store. Running Pre-Flight Security Audit now...',
       });
-      runPreflightInspection(apk);
+      runPreflightInspection(fallbackVerifyUrl, productForm.hideUniversalDownload ? 0 : null);
       const preflightEl = document.querySelector('.dev-preflight-card');
       if (preflightEl) {
         preflightEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1421,8 +1482,11 @@ export const DeveloperStudio = ({
 
                     <div className="dev-field-group">
                       <div className="dev-label-with-action">
-                        <label>GitHub Release Package URL <span className="req-star">*</span></label>
-                        {productForm.directApkUrl && (
+                        <label>
+                          GitHub Release Package URL{' '}
+                          {!productForm.hideUniversalDownload && <span className="req-star">*</span>}
+                        </label>
+                        {!productForm.hideUniversalDownload && productForm.directApkUrl && (
                           <button
                             type="button"
                             className="dev-inline-verify-btn"
@@ -1435,8 +1499,14 @@ export const DeveloperStudio = ({
                       </div>
                       <input
                         type="url"
-                        placeholder="https://github.com/owner/repo/releases/download/v1.0.0/app.apk"
+                        className={productForm.hideUniversalDownload ? 'dev-field-disabled' : ''}
+                        placeholder={
+                          productForm.hideUniversalDownload
+                            ? 'Universal link deactivated — using device builds below'
+                            : 'https://github.com/owner/repo/releases/download/v1.0.0/app.apk'
+                        }
                         value={productForm.directApkUrl}
+                        disabled={productForm.hideUniversalDownload}
                         onChange={(e) => {
                           const val = e.target.value;
                           const hasChanged = val.trim() !== verifiedAssetUrlRef.current;
@@ -1455,51 +1525,104 @@ export const DeveloperStudio = ({
                           }
                         }}
                         onBlur={() => {
-                          if (productForm.directApkUrl && productForm.directApkUrl.trim() !== verifiedAssetUrlRef.current && preflightState.status === 'idle') {
+                          if (
+                            !productForm.hideUniversalDownload &&
+                            productForm.directApkUrl &&
+                            productForm.directApkUrl.trim() !== verifiedAssetUrlRef.current &&
+                            preflightState.status === 'idle'
+                          ) {
                             runPreflightInspection(productForm.directApkUrl);
                           }
                         }}
-                        required
+                        required={!productForm.hideUniversalDownload}
                       />
                       <small className="field-hint">
-                        Direct download link hosted on GitHub Releases (CDN fast downloads).
+                        {productForm.hideUniversalDownload
+                          ? 'Universal download link is deactivated. Add and verify at least one device-specific build below.'
+                          : 'Direct download link hosted on GitHub Releases (CDN fast downloads).'}
                       </small>
                     </div>
                   </div>
 
+                  {/* TOGGLE TO DEACTIVATE UNIVERSAL DOWNLOAD LINK */}
+                  <label className="dev-universal-toggle-row">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(productForm.hideUniversalDownload)}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setProductForm((prev) => ({
+                          ...prev,
+                          hideUniversalDownload: checked,
+                        }));
+                      }}
+                    />
+                    <div className="dev-universal-toggle-texts">
+                      <span className="dev-universal-toggle-title">
+                        Deactivate Universal Download Link (Device-Specific Builds Only)
+                      </span>
+                      <span className="dev-universal-toggle-sub">
+                        Hide the single universal download button on the product card and show only your device/architecture links below.
+                      </span>
+                    </div>
+                  </label>
+
                   {/* 4 OPTIONAL DEVICE / ARCHITECTURE BUILD SLOTS */}
                   <div className="dev-extra-builds-block">
                     <div className="dev-extra-builds-header">
-                      <span className="dev-extra-builds-title">Additional Device &amp; Architecture Builds (Optional)</span>
-                      <span className="dev-extra-builds-sub">Provide up to 4 extra GitHub Release links (e.g. Android 13+, Older Phones, ARM64, x64)</span>
+                      <span className="dev-extra-builds-title">
+                        Additional Device &amp; Architecture Builds {productForm.hideUniversalDownload ? '(At least 1 required)' : '(Optional)'}
+                      </span>
+                      <span className="dev-extra-builds-sub">Provide up to 4 GitHub Release links (e.g. Android 13+, Older Phones, ARM64, x64) and verify each link</span>
                     </div>
                     <div className="form-fields-grid grid-2">
                       {[
-                        { labelPh: 'e.g. Android 13+', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-android13.apk' },
-                        { labelPh: 'e.g. Older Phones (Android <13)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-legacy.apk' },
-                        { labelPh: 'e.g. ARM64 (arm64-v8a)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-arm64.apk' },
-                        { labelPh: 'e.g. x64 / 64-bit', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-x64.exe' },
+                        { labelPh: 'Android 13+', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-android13.apk' },
+                        { labelPh: 'Older Phones', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-legacy.apk' },
+                        { labelPh: 'ARM64 (64-bit)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-arm64.apk' },
+                        { labelPh: 'x64 / Desktop', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-x64.exe' },
                       ].map((slot, idx) => {
                         const currentSlot = productForm.additionalDownloads?.[idx] || { label: '', url: '' };
+                        const slotStatus = extraSlotStatus[idx];
                         return (
                           <div key={idx} className="dev-extra-build-slot">
                             <div className="dev-field-group">
-                              <label>Build {idx + 1} Label</label>
+                              <label>Build {idx + 1} Label <small className="dev-hint-inline">(max 18 chars)</small></label>
                               <input
                                 type="text"
-                                maxLength={60}
+                                maxLength={18}
                                 placeholder={slot.labelPh}
                                 value={currentSlot.label}
                                 onChange={(e) => {
                                   const next = [...(productForm.additionalDownloads || [])];
                                   while (next.length < 4) next.push({ label: '', url: '' });
-                                  next[idx] = { ...next[idx], label: e.target.value };
+                                  next[idx] = { ...next[idx], label: e.target.value.slice(0, 18) };
                                   setProductForm({ ...productForm, additionalDownloads: next });
                                 }}
                               />
                             </div>
                             <div className="dev-field-group">
-                              <label>Build {idx + 1} GitHub Release URL</label>
+                              <div className="dev-label-with-action">
+                                <label>Build {idx + 1} GitHub Release URL</label>
+                                <div className="dev-slot-verify-actions">
+                                  {slotStatus === 'verified' && (
+                                    <span className="dev-slot-status-pill verified">Verified ✓</span>
+                                  )}
+                                  {slotStatus === 'error' && (
+                                    <span className="dev-slot-status-pill error">Failed</span>
+                                  )}
+                                  {currentSlot.url && (
+                                    <button
+                                      type="button"
+                                      className="dev-inline-verify-btn"
+                                      onClick={() => runPreflightInspection(currentSlot.url, idx)}
+                                      disabled={slotStatus === 'scanning' || preflightState.localFileHashing}
+                                    >
+                                      {slotStatus === 'scanning' ? 'Verifying...' : 'Verify Asset'}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
                               <input
                                 type="url"
                                 placeholder={slot.urlPh}
@@ -1509,6 +1632,7 @@ export const DeveloperStudio = ({
                                   while (next.length < 4) next.push({ label: '', url: '' });
                                   next[idx] = { ...next[idx], url: e.target.value };
                                   setProductForm({ ...productForm, additionalDownloads: next });
+                                  setExtraSlotStatus((prev) => prev.map((s, i) => (i === idx ? null : s)));
                                 }}
                               />
                             </div>

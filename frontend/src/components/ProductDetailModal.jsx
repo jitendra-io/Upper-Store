@@ -784,10 +784,11 @@ const ProductDetailModal = ({ product, onClose }) => {
 
               return (
                 <div className="modal-actions modal-actions-group">
-                  {product.apkFile ? (
+                  {product.apkFile || (Array.isArray(product.additionalDownloads) && product.additionalDownloads.some((v) => v && v.url)) ? (
                     isFeeCleared ? (
                       /* VIP OR FEE-PAID OR FEE REMOVED: UNRESTRICTED FREE DOWNLOAD */
                       <>
+                      {!product.hideUniversalDownload && product.apkFile && (
                       <a
                         href={isLoggedIn && hasUserAcceptedTerms() && !isConsentWithdrawn ? getSecureDownloadUrl(product) : '#'}
                         target={isDirectDownloadFile(product?.apkFile) ? '_self' : '_blank'}
@@ -815,6 +816,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                           <span className="btn-shine"></span>
                         </button>
                       </a>
+                      )}
 
                       {/* ADDITIONAL DEVICE / ARCHITECTURE BUILDS */}
                       {Array.isArray(product.additionalDownloads) &&

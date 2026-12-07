@@ -379,6 +379,29 @@ const createProduct = async (req, res) => {
       }
     }
 
+    const hideUniversalDownload =
+      req.body.hideUniversalDownload === true || req.body.hideUniversalDownload === 'true';
+
+    let additionalDownloads = [];
+    try {
+      const rawVariants = typeof req.body.additionalDownloads === 'string'
+        ? JSON.parse(req.body.additionalDownloads)
+        : req.body.additionalDownloads;
+      if (Array.isArray(rawVariants)) {
+        additionalDownloads = rawVariants
+          .slice(0, 4)
+          .map((item, idx) => {
+            const url = item && typeof item.url === 'string' ? item.url.trim() : '';
+            const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 18) : '';
+            if (!url || !/^https?:\/\//i.test(url)) return null;
+            return { label: label || `Build ${idx + 1}`, url };
+          })
+          .filter(Boolean);
+      }
+    } catch (_) {
+      additionalDownloads = [];
+    }
+
     // Process package file upload or external GitHub/HuggingFace release link
     let apkUrl = (directApkUrl || '').trim();
     let originalFilename = '';
@@ -387,6 +410,15 @@ const createProduct = async (req, res) => {
       const uploadedFile = req.files.apk[0];
       originalFilename = uploadedFile.originalname || uploadedFile.filename;
       apkUrl = await handlePackageFileUpload(uploadedFile, cleanTitle, cleanVersion, cleanDescription, req);
+    } else if (hideUniversalDownload) {
+      if (additionalDownloads.length === 0) {
+        return res.status(400).json({
+          message: 'Please provide at least one device-specific GitHub Release download link when the universal link is deactivated.',
+        });
+      }
+      if (!apkUrl) {
+        apkUrl = additionalDownloads[0].url;
+      }
     } else {
       const isPermittedDownloadHost =
         apkUrl.toLowerCase().includes('github.com') ||
@@ -491,26 +523,6 @@ const createProduct = async (req, res) => {
     const licensePrice = req.body.licensePrice ? String(req.body.licensePrice).trim() : '';
     const isPlatformFeeWaived = req.body.isPlatformFeeWaived === true || req.body.isPlatformFeeWaived === 'true';
 
-    let additionalDownloads = [];
-    try {
-      const rawVariants = typeof req.body.additionalDownloads === 'string'
-        ? JSON.parse(req.body.additionalDownloads)
-        : req.body.additionalDownloads;
-      if (Array.isArray(rawVariants)) {
-        additionalDownloads = rawVariants
-          .slice(0, 4)
-          .map((item, idx) => {
-            const url = item && typeof item.url === 'string' ? item.url.trim() : '';
-            const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 60) : '';
-            if (!url || !/^https?:\/\//i.test(url)) return null;
-            return { label: label || `Build ${idx + 1}`, url };
-          })
-          .filter(Boolean);
-      }
-    } catch (_) {
-      additionalDownloads = [];
-    }
-
     const effectiveTier = (req.membership?.plan === 'elite' || req.membership?.plan === 'pro')
       ? req.membership.plan
       : (req.developer?.vipPlan === 'elite' || req.developer?.vipPlan === 'pro') && !req.developer.subscriptionEnded
@@ -542,6 +554,7 @@ const createProduct = async (req, res) => {
       videoUrl: finalVideoUrl,
       videoPoster: finalVideoPosterUrl,
       apkFile: apkUrl,
+      hideUniversalDownload: Boolean(hideUniversalDownload),
       additionalDownloads,
       originalFilename: originalFilename || null,
       downloadCount: 0,
@@ -763,6 +776,11 @@ const updateProduct = async (req, res) => {
       updatedData.logo = await resolveDirectImageUrl(logoUrl);
     }
 
+    if (req.body.hideUniversalDownload !== undefined) {
+      updatedData.hideUniversalDownload =
+        req.body.hideUniversalDownload === true || req.body.hideUniversalDownload === 'true';
+    }
+
     if (req.body.additionalDownloads !== undefined) {
       let parsedVariants = [];
       try {
@@ -774,7 +792,7 @@ const updateProduct = async (req, res) => {
             .slice(0, 4)
             .map((item, idx) => {
               const url = item && typeof item.url === 'string' ? item.url.trim() : '';
-              const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 60) : '';
+              const label = item && typeof item.label === 'string' ? item.label.trim().slice(0, 18) : '';
               if (!url || !/^https?:\/\//i.test(url)) return null;
               return { label: label || `Build ${idx + 1}`, url };
             })
