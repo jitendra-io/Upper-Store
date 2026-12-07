@@ -2256,9 +2256,15 @@
 .modal-variant-download-chip:hover {
   background: rgba(224, 35, 28, 0.1);
   border-color: #e0231c;
-  color: #ffffff;
+  color: #ff4a43;
+  text-shadow: 0 0 10px rgba(224, 35, 28, 0.75);
   transform: translateY(-2px);
   box-shadow: 0 6px 16px -6px rgba(224, 35, 28, 0.35);
+}
+
+.modal-variant-download-chip:hover .modal-variant-label {
+  color: #ff4a43;
+  text-shadow: 0 0 10px rgba(224, 35, 28, 0.75);
 }
 
 .modal-variant-download-chip:hover svg {
