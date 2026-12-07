@@ -2281,3 +2281,80 @@
     font-size: 0.8rem;
   }
 }
+
+/* ==========================================================================
+   PHONE-ONLY COLLAPSIBLE PRE-FLIGHT SECURITY DETAILS
+   ========================================================================== */
+.mobile-security-toggle-btn {
+  display: none;
+}
+
+.modal-security-collapsible-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .modal-security-card {
+    padding: 0.65rem 0.8rem !important;
+  }
+
+  .mobile-security-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0.25rem 0.15rem;
+    background: transparent;
+    border: none;
+    color: #F3F3F5;
+    font-family: 'Inter', var(--font-body), system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .mobile-sec-toggle-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mobile-sec-score-pill {
+    font-family: 'JetBrains Mono', var(--font-mono), monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #1B1B20;
+    border: 1px solid #25252B;
+    color: #9494A0;
+  }
+
+  .mobile-sec-toggle-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: 'JetBrains Mono', var(--font-mono), monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #9494A0;
+    flex-shrink: 0;
+  }
+
+  .modal-security-collapsible-body {
+    display: none;
+    padding-top: 0.75rem;
+    margin-top: 0.55rem;
+    border-top: 1px solid #25252B;
+  }
+
+  .modal-security-card.mobile-expanded .modal-security-collapsible-body {
+    display: flex;
+  }
+}

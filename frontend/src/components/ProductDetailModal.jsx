@@ -63,6 +63,7 @@ const ProductDetailModal = ({ product, onClose }) => {
   const [releaseNotesModalOpen, setReleaseNotesModalOpen] = useState(false);
   const [expandedImage, setExpandedImage] = useState(null);
   const [shareCopied, setShareCopied] = useState(false);
+  const [mobileSecurityExpanded, setMobileSecurityExpanded] = useState(false);
 
   // Phone and PC browser Back button support and history synchronization
   const modalHistoryKeyRef = useRef(`upper-product-${product?.id || 'modal'}-${Date.now()}`);
@@ -85,6 +86,7 @@ const ProductDetailModal = ({ product, onClose }) => {
     setCopiedSha(false);
     setExpandedImage(null);
     setShareCopied(false);
+    setMobileSecurityExpanded(false);
     setDownloadCount(getProductDownloadCount(product?.id, product?.downloadCount));
     try {
       setFeePaid(
@@ -1024,7 +1026,47 @@ const ProductDetailModal = ({ product, onClose }) => {
 
           {/* PRE-FLIGHT SECURITY & ARCHITECTURE AUDIT CARD */}
           {(product.sha256Checksum || product.securityDetails) && (
-            <div className="modal-security-card">
+            <div className={`modal-security-card ${mobileSecurityExpanded ? 'mobile-expanded' : ''}`}>
+              {/* Phone-only compact toggle button */}
+              <button
+                type="button"
+                className="mobile-security-toggle-btn"
+                onClick={() => setMobileSecurityExpanded((prev) => !prev)}
+                aria-expanded={mobileSecurityExpanded}
+              >
+                <div className="mobile-sec-toggle-left">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e0231c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  <span>Pre-Flight Security Audit</span>
+                  {product.securityDetails && (
+                    <span className="mobile-sec-score-pill">
+                      {product.securityDetails.securityScore || 100}/100
+                    </span>
+                  )}
+                </div>
+                <span className="mobile-sec-toggle-action">
+                  {mobileSecurityExpanded ? 'Hide' : 'Details'}
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      transform: mobileSecurityExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.2s ease',
+                    }}
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+
+              <div className="modal-security-collapsible-body">
               {product.securityDetails && (
                 <>
                   <div className="sec-card-header">
@@ -1121,6 +1163,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                   </button>
                 </div>
               )}
+              </div>
             </div>
           )}
         </div>
