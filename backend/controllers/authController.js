@@ -349,6 +349,11 @@ const registerUser = async (req, res) => {
       createdAt,
     });
 
+    try {
+      const { invalidateSearchCache } = require('../services/searchService');
+      invalidateSearchCache();
+    } catch (_) {}
+
     const userProfile = {
       uid: newUserRef.id,
       email: cleanEmail,
@@ -549,6 +554,11 @@ const googleOAuthLogin = async (req, res) => {
       const now = new Date();
       const joinedAt = formatExactMonthYear(now);
       const createdAt = now.toISOString();
+
+      try {
+        const { invalidateSearchCache } = require('../services/searchService');
+        invalidateSearchCache();
+      } catch (_) {}
 
       const newUserRef = await db.collection('users').add({
         email: cleanEmail,

@@ -31,12 +31,14 @@ const tokenizeText = (text, minLen = 2) => {
   if (!text || typeof text !== 'string') return tokenSet;
 
   const normalized = text.toLowerCase().replace(/[^a-z0-9\s_.-]/g, ' ');
-  const words = normalized.split(/\s+/).filter((w) => w.length >= minLen);
+  const rawWords = normalized.split(/\s+/).filter((w) => w.length >= minLen);
+  const subWords = normalized.split(/[\s_.-]+/).filter((w) => w.length >= minLen);
+  const words = new Set([...rawWords, ...subWords]);
 
   for (const word of words) {
     tokenSet.add(word);
-    // Add prefix n-grams (lengths 2 to min(6, word.length)) for fast typing completion
-    const maxPrefix = Math.min(word.length, 6);
+    // Add prefix n-grams (up to 20 chars) for fast typing completion across full usernames & titles
+    const maxPrefix = Math.min(word.length, 20);
     for (let len = minLen; len <= maxPrefix; len++) {
       tokenSet.add(word.substring(0, len));
     }
@@ -54,9 +56,10 @@ const refreshIndex = async () => {
   isIndexing = true;
 
   try {
-    const [prodSnap, devSnap, officialDoc] = await Promise.all([
+    const [prodSnap, devSnap, usersSnap, officialDoc] = await Promise.all([
       db.collection('products').get().catch(() => ({ docs: [] })),
       db.collection('developers').get().catch(() => ({ docs: [] })),
+      db.collection('users').get().catch(() => ({ docs: [] })),
       db.collection('system_settings').doc('official_profile').get().catch(() => ({ exists: false })),
     ]);
 
@@ -125,6 +128,37 @@ const refreshIndex = async () => {
         isDeveloper: true,
         productsCount: devProds.length,
         totalDownloads: devDownloads,
+      });
+    });
+
+    // Index all remaining user accounts from `users` collection (Community Members & non-dev accounts)
+    const now = new Date();
+    usersSnap.docs.forEach((doc) => {
+      const data = doc.data() || {};
+      if (data.isBanned) return;
+      const username = (data.username || (data.email ? data.email.split('@')[0] : '')).toLowerCase().trim();
+      if (!username || username === 'upperstore' || developersMap.has(username)) return;
+
+      const hasActiveVip =
+        (data.membership?.plan === 'pro' || data.membership?.plan === 'elite') &&
+        data.membership?.validUntil &&
+        new Date(data.membership.validUntil) > now;
+
+      developersMap.set(username, {
+        id: doc.id,
+        username,
+        displayName: data.displayName || username,
+        avatar:
+          data.photoURL ||
+          data.avatar ||
+          `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(username)}`,
+        bio: data.bio && data.bio.trim() ? data.bio : 'Upper Store Community Member',
+        vipPlan: hasActiveVip ? data.membership.plan : 'free',
+        isVerified: false,
+        isOfficial: false,
+        isDeveloper: false,
+        productsCount: 0,
+        totalDownloads: 0,
       });
     });
 
@@ -243,7 +277,7 @@ const scoreDeveloper = (dev, queryWords, rawQuery) => {
  * @returns {Promise<Object>} Search results payload
  */
 const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
-  const q = String(rawQuery || '').trim().toLowerCase();
+  const q = String(rawQuery || '').trim().toLowerCase().replace(/^@+/, '');
   const maxLimit = Math.min(Math.max(1, parseInt(limit, 10) || 10), 20);
 
   if (!q || q.length < 2) {
@@ -260,7 +294,9 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
     await refreshIndex();
   }
 
-  const queryWords = q.split(/\s+/).filter((w) => w.length >= 2);
+  const normalizedQuery = q.replace(/[^a-z0-9\s_.-]/g, ' ');
+  const queryWords = normalizedQuery.split(/\s+/).filter((w) => w.length >= 2);
+  const subQueryWords = normalizedQuery.split(/[\s_.-]+/).filter((w) => w.length >= 2);
 
   // =========================================================================
   // TIER 1: BLOOM FILTER GATEKEEPER CHECK (O(1) execution in < 0.05ms)
@@ -268,7 +304,10 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
   // guarantee with 100% mathematical certainty that no document matches.
   // We exit immediately without touching the in-memory inverted index!
   // =========================================================================
-  const hasTokenHit = bloomFilter.has(q) || queryWords.some((w) => bloomFilter.has(w));
+  const hasTokenHit =
+    bloomFilter.has(q) ||
+    queryWords.some((w) => bloomFilter.has(w)) ||
+    subQueryWords.some((w) => bloomFilter.has(w));
   if (!hasTokenHit) {
     return {
       success: true,

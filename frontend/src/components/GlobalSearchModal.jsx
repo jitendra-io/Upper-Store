@@ -122,10 +122,12 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
     }
 
     setLoading(true);
+    const controller = new AbortController();
     const handler = setTimeout(async () => {
       try {
         const res = await fetch(
-          `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}&type=${activeTab}&limit=12`
+          `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}&type=${activeTab}&limit=12`,
+          { signal: controller.signal }
         );
         const data = await res.json();
         if (data && data.results) {
@@ -137,15 +139,21 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
           setResults({ products: [], developers: [] });
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         console.warn('Search query error:', err.message);
         setResults({ products: [], developers: [] });
       } finally {
-        setLoading(false);
-        setSelectedIndex(-1);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setSelectedIndex(-1);
+        }
       }
     }, 220);
 
-    return () => clearTimeout(handler);
+    return () => {
+      clearTimeout(handler);
+      controller.abort();
+    };
   }, [query, activeTab, saveRecentSearch]);
 
   // Combined flat list of selectable items for keyboard navigation
@@ -379,7 +387,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
               {(activeTab === 'all' || activeTab === 'developers') && results.developers?.length > 0 && (
                 <div className="search-hit-category-group">
                   <div className="category-group-header">
-                    <span>Developers</span>
+                    <span>Creators &amp; Users</span>
                     <span className="category-count">{results.developers.length}</span>
                   </div>
 
@@ -426,7 +434,9 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
 
                           <div className="hit-meta-stats">
                             <span className="hit-meta-badge">
-                              {dev.productsCount} {dev.productsCount === 1 ? 'Product' : 'Products'}
+                              {dev.isDeveloper
+                                ? `${dev.productsCount} ${dev.productsCount === 1 ? 'Product' : 'Products'}`
+                                : 'Member'}
                             </span>
                             {dev.totalDownloads > 0 && (
                               <span className="hit-meta-badge highlight-gold">
