@@ -41,9 +41,9 @@ function stripMarkdownToPlainText(raw) {
 
 function resolveProductMetaImage(product, origin, backendBase) {
   const candidate =
+    product?.logo ||
     product?.image ||
     (Array.isArray(product?.images) && product.images[0]) ||
-    product?.logo ||
     '';
   const raw = String(candidate || '').trim();
   if (!raw) return `${origin}/logo.jpg`;
@@ -253,7 +253,7 @@ export async function onRequest(context) {
             meta.imageAlt = `${product.title} on Upper Store`;
             meta.imageType = detectImageMime(resolvedImage);
             meta.ogType = 'product';
-            meta.twitterCard = 'summary_large_image';
+            meta.twitterCard = product?.logo ? 'summary' : 'summary_large_image';
           }
         } else if (prodRes.status === 404) {
           meta.title = 'Upper Store — Product Not Found';
