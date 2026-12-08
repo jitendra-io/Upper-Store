@@ -1,5 +1,7 @@
 const VALID_USERNAME_RE = /^[a-z0-9_.-]{2,50}$/;
+const VALID_PRODUCT_ID_RE = /^[a-zA-Z0-9_-]{3,80}$/;
 const PROFILE_ROUTE_RE = /^\/(?:developer|developers|dev)\/([^/?#]+)\/?$/i;
+const PRODUCT_DETAIL_ROUTE_RE = /^\/products\/([^/?#]+)\/?$/i;
 const STATIC_EXT_RE = /\.(?:js|mjs|cjs|css|map|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|json|txt|xml|pdf|mp3|mp4|webm|wasm)$/i;
 
 function resolveBackendBase(env) {
@@ -24,6 +26,54 @@ function buildProfileDescription(dev, stats, cleanUsername) {
   const productsText = count > 0 ? ` ${count} published ${count === 1 ? 'release' : 'releases'}.` : '';
 
   return `${displayName} (@${uname}) on Upper Store.${bioSnippet}${productsText}`.trim();
+}
+
+function stripMarkdownToPlainText(raw) {
+  return String(raw || '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*_~|-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function resolveProductMetaImage(product, origin, backendBase) {
+  const candidate =
+    product?.image ||
+    (Array.isArray(product?.images) && product.images[0]) ||
+    product?.logo ||
+    '';
+  const raw = String(candidate || '').trim();
+  if (!raw) return `${origin}/logo.jpg`;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('/uploads/')) return `${backendBase}${raw}`;
+  if (raw.startsWith('/')) return `${origin}${raw}`;
+  return `${origin}/logo.jpg`;
+}
+
+function detectImageMime(imageUrl) {
+  const lower = String(imageUrl || '').toLowerCase().split('?')[0];
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
+}
+
+function buildProductDescription(product) {
+  const parts = [];
+  if (product?.category) parts.push(String(product.category).trim());
+  if (product?.version) parts.push(`v${String(product.version).replace(/^v/i, '').trim()}`);
+  if (product?.price) parts.push(String(product.price).trim());
+  const creator = product?.developerName || (product?.developerUsername ? `@${product.developerUsername}` : '');
+  if (creator) parts.push(`by ${creator}`);
+
+  const prefix = parts.length > 0 ? `${parts.join(' · ')} — ` : '';
+  const plainDesc = stripMarkdownToPlainText(product?.description || '');
+  const fallback = 'Verified software & digital asset available on Upper Store.';
+  const body = (plainDesc || fallback).slice(0, 180);
+  return `${prefix}${body}`.trim();
 }
 
 function shouldSkipMiddleware(request, pathname) {
@@ -115,9 +165,13 @@ export async function onRequest(context) {
   };
 
   try {
-    const match = url.pathname.match(PROFILE_ROUTE_RE);
-    if (match) {
-      const cleanUsername = decodeURIComponent(match[1]).replace(/^@/, '').trim().toLowerCase();
+    const profileMatch = url.pathname.match(PROFILE_ROUTE_RE);
+    const productPathMatch = url.pathname.match(PRODUCT_DETAIL_ROUTE_RE);
+    const productQueryId = url.pathname.replace(/\/+$/, '') === '/products' ? (url.searchParams.get('product') || '').trim() : '';
+    const rawProductId = productQueryId || (productPathMatch ? decodeURIComponent(productPathMatch[1]).trim() : '');
+
+    if (profileMatch) {
+      const cleanUsername = decodeURIComponent(profileMatch[1]).replace(/^@/, '').trim().toLowerCase();
       if (VALID_USERNAME_RE.test(cleanUsername)) {
         const backendBase = resolveBackendBase(context.env);
         let vipTag = 'free';
@@ -167,6 +221,45 @@ export async function onRequest(context) {
           meta.imageHeight = '800';
           meta.ogType = 'profile';
         }
+      }
+    } else if (rawProductId && VALID_PRODUCT_ID_RE.test(rawProductId)) {
+      const backendBase = resolveBackendBase(context.env);
+      meta.canonicalUrl = productQueryId
+        ? `${url.origin}/products?product=${encodeURIComponent(rawProductId)}`
+        : `${url.origin}/products/${encodeURIComponent(rawProductId)}`;
+
+      try {
+        const prodRes = await fetch(`${backendBase}/api/products/${encodeURIComponent(rawProductId)}`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(6500),
+          headers: {
+            Accept: 'application/json',
+            'User-Agent': 'UpperStore-Edge-Meta/1.0',
+          },
+          cf: {
+            cacheEverything: true,
+            cacheTtl: 120,
+          },
+        });
+
+        if (prodRes.ok) {
+          const product = await prodRes.json();
+          if (product && product.title) {
+            const verLabel = product.version ? ` v${String(product.version).replace(/^v/i, '').trim()}` : '';
+            const resolvedImage = resolveProductMetaImage(product, url.origin, backendBase);
+            meta.title = `${product.title}${verLabel} — Upper Store`;
+            meta.description = buildProductDescription(product);
+            meta.image = resolvedImage;
+            meta.imageAlt = `${product.title} on Upper Store`;
+            meta.imageType = detectImageMime(resolvedImage);
+            meta.ogType = 'product';
+            meta.twitterCard = 'summary_large_image';
+          }
+        } else if (prodRes.status === 404) {
+          meta.title = 'Upper Store — Product Not Found';
+        }
+      } catch (_) {
+        // Fallback to default store metadata if backend times out
       }
     }
 
