@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import BackgroundAnimation from './BackgroundAnimation';
 import Navbar from './components/Navbar';
@@ -55,8 +54,6 @@ function AppContent() {
   // History tracking refs for phone & browser Back button support
   const searchHistoryPushedRef = useRef(false);
   const isHandlingPopStateRef = useRef(false);
-  const cursorDotRef = useRef(null);
-  const cursorRingRef = useRef(null);
 
   const isSwissThemeRoute =
     location.pathname === '/' ||
@@ -75,61 +72,13 @@ function AppContent() {
       document.body.classList.add('swiss-theme-active');
       document.documentElement.setAttribute('data-theme', 'dark');
     } else {
-      document.body.classList.remove('swiss-theme-active', 'cursor-active', 'cursor-hover', 'cursor-down');
+      document.body.classList.remove('swiss-theme-active');
       document.documentElement.removeAttribute('data-theme');
     }
     return () => {
-      document.body.classList.remove('swiss-theme-active', 'cursor-active', 'cursor-hover', 'cursor-down');
+      document.body.classList.remove('swiss-theme-active');
     };
   }, [isSwissThemeRoute]);
-
-  // Global Precision Custom Cursor across ALL routes & modals (Desktop fine pointer only)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    const dot = cursorDotRef.current;
-    const ring = cursorRingRef.current;
-    if (!dot || !ring) return;
-
-    let mouseX = -100, mouseY = -100;
-    let ringX = -100, ringY = -100;
-    let rafId = null;
-
-    const onMouseMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      document.body.classList.add('cursor-active');
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      const interactive = e.target.closest('button, a, input, textarea, select, [role="button"], [data-cursor="interactive"]');
-      document.body.classList.toggle('cursor-hover', Boolean(interactive));
-    };
-
-    const onMouseDown = () => document.body.classList.add('cursor-down');
-    const onMouseUp = () => document.body.classList.remove('cursor-down');
-    const onMouseLeave = () => document.body.classList.remove('cursor-active');
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    document.addEventListener('mouseleave', onMouseLeave);
-
-    const tick = () => {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   // Auto scroll to top on every navigation route, hash, or search change
   useEffect(() => {
@@ -269,13 +218,6 @@ function AppContent() {
 
   return (
     <div className="app-container">
-      {typeof document !== 'undefined' && createPortal(
-        <>
-          <div id="swiss-cursor-dot" ref={cursorDotRef} aria-hidden="true" />
-          <div id="swiss-cursor-ring" ref={cursorRingRef} aria-hidden="true" />
-        </>,
-        document.body
-      )}
       <OfflineBanner />
       <BackgroundAnimation />
       <Navbar onOpenSearch={openSearch} disabled={isMaintenance} />
