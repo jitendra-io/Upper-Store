@@ -33,8 +33,8 @@ const getTodayDateKey = () => {
  * Derive a clean, human-readable device name from Client Hints + User-Agent.
  */
 const resolveDeviceName = (req) => {
-  const rawUa = String(req.headers['user-agent'] || '');
   const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const rawUa = String(req.headers['user-agent'] || body.userAgent || '');
   const hintedModel = String(body.deviceModel || '')
     .replace(/[^\w\s.+/-]/g, '')
     .trim()
@@ -49,6 +49,7 @@ const resolveDeviceName = (req) => {
   if (/Edg\//i.test(rawUa)) browser = 'Edge';
   else if (/OPR\/|Opera/i.test(rawUa)) browser = 'Opera';
   else if (/SamsungBrowser/i.test(rawUa)) browser = 'Samsung Browser';
+  else if (/HeadlessChrome/i.test(rawUa)) browser = 'Headless Chrome';
   else if (/Chrome|CriOS/i.test(rawUa)) browser = 'Chrome';
   else if (/Firefox|FxiOS/i.test(rawUa)) browser = 'Firefox';
   else if (/Safari/i.test(rawUa) && !/Chrome|CriOS/i.test(rawUa)) browser = 'Safari';
@@ -79,8 +80,12 @@ const resolveDeviceName = (req) => {
     deviceLabel = hintedModel ? `${hintedModel} (Linux)` : 'Linux PC';
   } else if (hintedModel) {
     deviceLabel = hintedPlatform ? `${hintedModel} (${hintedPlatform})` : hintedModel;
-  } else if (/bot|crawler|spider|preview|whatsapp|telegram/i.test(rawUa)) {
+  } else if (/bot|crawler|spider|preview|whatsapp|telegram|facebookexternalhit|discordbot|slackbot|uptimerobot|pingdom/i.test(rawUa)) {
     deviceLabel = 'Bot / Link Preview';
+  } else if (/curl|wget|python|go-http-client|axios|node-fetch|postman/i.test(rawUa)) {
+    deviceLabel = 'Automated HTTP Client';
+  } else if (hintedPlatform) {
+    deviceLabel = hintedPlatform;
   } else {
     deviceLabel = 'Unknown Device';
   }
@@ -139,13 +144,15 @@ const getVisitors = async (req, res) => {
         ip: data.ip || 'unknown',
         deviceName: data.deviceName || 'Unknown Device',
         date: data.date || '',
+        updatedAt: data.updatedAt || '',
         visits: Number(data.visits) || 1,
       });
     });
 
-    // Sort newest date first, then highest daily visits first
+    // Sort newest date first, then most recent visit time first, then highest daily visits
     records.sort((a, b) => {
       if (b.date !== a.date) return b.date.localeCompare(a.date);
+      if (b.updatedAt !== a.updatedAt) return b.updatedAt.localeCompare(a.updatedAt);
       return b.visits - a.visits;
     });
 

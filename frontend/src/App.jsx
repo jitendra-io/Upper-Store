@@ -194,7 +194,11 @@ function AppContent() {
       fetch(`${API_BASE}/api/visitors/track`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deviceModel, platform }),
+        body: JSON.stringify({
+          deviceModel,
+          platform: platform || navigator.platform || '',
+          userAgent: navigator.userAgent || '',
+        }),
         keepalive: true,
       }).catch(() => {});
     };

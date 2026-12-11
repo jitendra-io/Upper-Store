@@ -3852,20 +3852,35 @@ const AdminDashboard = () => {
                     <thead>
                       <tr>
                         <th>Date</th>
+                        <th>Time</th>
                         <th>IP Address</th>
                         <th>Device</th>
                         <th>Visits Per Day</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {filteredVisitors.map((row) => (
-                        <tr key={row.id}>
-                          <td><code>{row.date}</code></td>
-                          <td><code>{row.ip}</code></td>
-                          <td>{row.deviceName || 'Unknown Device'}</td>
-                          <td><strong>{row.visits}</strong></td>
-                        </tr>
-                      ))}
+                      {filteredVisitors.map((row) => {
+                        let visitTime = '—';
+                        if (row.updatedAt) {
+                          try {
+                            visitTime = new Date(row.updatedAt).toLocaleTimeString('en-IN', {
+                              timeZone: 'Asia/Kolkata',
+                              hour: 'numeric',
+                              minute: '2-digit',
+                              hour12: true,
+                            });
+                          } catch (_) {}
+                        }
+                        return (
+                          <tr key={row.id}>
+                            <td style={{ whiteSpace: 'nowrap' }}><code>{row.date}</code></td>
+                            <td style={{ whiteSpace: 'nowrap', color: '#9494A0' }}><code>{visitTime}</code></td>
+                            <td><code>{row.ip}</code></td>
+                            <td>{row.deviceName || 'Unknown Device'}</td>
+                            <td><strong>{row.visits}</strong></td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
