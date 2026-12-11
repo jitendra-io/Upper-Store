@@ -204,9 +204,110 @@ const sendDispatchEmail = async ({ to, subject, html, emailType = 'Notification'
   return { success: false, skipped: true };
 };
 
+const formatSafeEmailDisplay = (email) => {
+  const escaped = escapeHtml(email || '');
+  return escaped.replace('@', '<span>@</span>');
+};
+
+const buildKeyValueTable = (rows, { accentLeft = false } = {}) => {
+  const borderStyle = accentLeft
+    ? 'border: 1px solid #26262F; border-left: 3px solid #e0231c;'
+    : 'border: 1px solid #26262F;';
+
+  const rowsHtml = rows
+    .filter(Boolean)
+    .map((row, idx, arr) => {
+      const isLast = idx === arr.length - 1;
+      const rowBorder = isLast ? '' : 'border-bottom: 1px solid #1E1E26;';
+      const valColor = row.color || '#F3F3F5';
+      const valFont = row.mono ? "'JetBrains Mono', Consolas, monospace" : 'inherit';
+      return `
+        <tr>
+          <td class="kv-row-cell" style="padding: 11px 16px; ${rowBorder}">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="kv-label" align="left" valign="top" style="color: #9494A0; font-size: 13px; font-weight: 600; width: 44%; padding-right: 10px;">
+                  ${escapeHtml(row.label)}
+                </td>
+                <td class="kv-value" align="right" valign="top" style="color: ${valColor}; font-size: 13px; font-weight: 600; font-family: ${valFont}; word-break: break-word;">
+                  ${row.rawHtml ? row.value : escapeHtml(row.value)}
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>`;
+    })
+    .join('');
+
+  return `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: #16161B; ${borderStyle} border-radius: 10px; border-collapse: separate; margin: 22px 0;">
+      ${rowsHtml}
+    </table>`;
+};
+
+const buildEmailShell = ({ title, headerSubtitle = '', bodyHtml }) => `
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <title>${escapeHtml(title)}</title>
+    <style>
+      body { margin: 0; padding: 0; background-color: #09090B; color: #F3F3F5; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+      a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+      @media only screen and (max-width: 600px) {
+        .email-outer-pad { padding: 12px 8px !important; }
+        .email-header-pad { padding: 22px 16px 18px !important; }
+        .email-body-pad { padding: 22px 16px !important; }
+        .email-footer-pad { padding: 18px 14px !important; }
+        .email-title { font-size: 19px !important; line-height: 1.3 !important; }
+        .kv-row-cell { padding: 10px 12px !important; }
+        .kv-label, .kv-value { display: block !important; width: 100% !important; text-align: left !important; padding-right: 0 !important; }
+        .kv-label { margin-bottom: 3px !important; font-size: 12px !important; }
+        .kv-value { font-size: 13px !important; }
+        .cta-btn { display: block !important; width: 100% !important; box-sizing: border-box !important; padding: 13px 16px !important; text-align: center !important; }
+        .license-key { font-size: 16px !important; padding: 10px 12px !important; letter-spacing: 1px !important; word-break: break-all !important; }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #09090B; color: #F3F3F5;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#09090B" style="background-color: #09090B; width: 100%;">
+      <tr>
+        <td class="email-outer-pad" align="center" style="padding: 24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; width: 100%; background-color: #111114; border: 1px solid #26262F; border-radius: 14px; overflow: hidden;">
+            <tr>
+              <td style="height: 3px; background-color: #e0231c; font-size: 0; line-height: 0;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td class="email-header-pad" align="center" style="background-color: #0D0D10; padding: 26px 24px 20px; border-bottom: 1px solid #1E1E26;">
+                <div style="font-size: 24px; font-weight: 800; letter-spacing: 2.5px; line-height: 1.2;">
+                  <span style="color: #e0231c;">UPPER</span> <span style="color: #F3F3F5;">STORE</span>
+                </div>
+                ${headerSubtitle ? `<div style="font-size: 11px; color: #e0231c; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 8px;">${headerSubtitle}</div>` : ''}
+              </td>
+            </tr>
+            <tr>
+              <td class="email-body-pad" style="padding: 28px 26px; line-height: 1.65; color: #9494A0; font-size: 14px;">
+                ${bodyHtml}
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer-pad" align="center" style="background-color: #09090B; padding: 20px 18px; font-size: 11.5px; color: #6B6B76; border-top: 1px solid #1E1E26;">
+                &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+  </html>
+`;
 
 /**
- * Send Welcome Email to newly registered user
+ * Send Welcome Email to newly registered users
  */
 const sendWelcomeEmail = async (userEmail, displayName) => {
   if (!isEmailConfigured()) {
@@ -216,64 +317,28 @@ const sendWelcomeEmail = async (userEmail, displayName) => {
 
   const name = escapeHtml(displayName || userEmail.split('@')[0]);
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Welcome to Upper Store</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .welcome-badge { display: inline-block; background: rgba(230, 25, 25, 0.14); color: #ff4d4d; border: 1px solid rgba(230, 25, 25, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 18px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .title-accent { color: #ff2a2a; }
-        .text-lead { color: #cbd5e1; font-size: 15px; margin-bottom: 16px; }
-        .info-pill-box { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 18px 20px; margin: 24px 0; }
-        .info-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .info-row:last-child { border-bottom: none; }
-        .info-label { color: #71717a; font-weight: 600; }
-        .info-val { color: #ffffff; font-weight: 600; font-family: 'JetBrains Mono', Consolas, monospace; }
-        .cta-btn { display: inline-block; background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%); color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 14px; letter-spacing: 0.4px; box-shadow: 0 8px 24px rgba(230, 25, 25, 0.4); text-align: center; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-        </div>
-        <div class="email-body">
-          <div class="welcome-badge">Account Initialized</div>
-          <h2 class="title">Welcome to the Platform, <span class="title-accent">${name}</span></h2>
-          <p class="text-lead">Thank you for joining <strong>Upper Store</strong> &mdash; your high-performance destination for verified digital software releases, developer tooling, and zero-latency CDN distribution.</p>
-          <div class="info-pill-box">
-            <div class="info-row"><span class="info-label">Account Identity:</span> <span class="info-val">${userEmail}</span></div>
-            <div class="info-row"><span class="info-label">Security Tier:</span> <span class="info-val" style="color: #4ade80;">Active / Verified</span></div>
-            <div class="info-row"><span class="info-label">Package Verification:</span> <span class="info-val">SHA-256 Enforced</span></div>
-          </div>
-          <p>Your workspace is active. You can immediately browse verified releases, run automated downloads, activate cryptographic license keys, and configure deployment settings.</p>
-          <div style="text-align: center; margin: 32px 0 20px;">
-            <a href="${frontendUrl}/products" class="cta-btn">Explore Software Catalog &rarr;</a>
-          </div>
-          <p style="font-size: 12.5px; color: #71717a; margin-top: 28px;">If you did not authorize this account registration, please notify our security response team immediately.</p>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
+
+  const infoTable = buildKeyValueTable([
+    { label: 'Account Identity', value: safeEmailHtml, rawHtml: true, mono: true },
+    { label: 'Security Tier', value: 'Active / Verified', color: '#4ade80', mono: true },
+    { label: 'Package Verification', value: 'SHA-256 Enforced', mono: true },
+  ]);
+
+  const htmlContent = buildEmailShell({
+    title: 'Welcome to Upper Store',
+    bodyHtml: `
+      <div style="display: inline-block; background-color: rgba(224, 35, 28, 0.14); color: #ff4d4d; border: 1px solid rgba(224, 35, 28, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px;">Account Initialized</div>
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">Welcome to the Platform, <span style="color: #e0231c;">${name}</span></h2>
+      <p style="color: #D4D4DC; font-size: 15px; margin: 0 0 14px 0;">Thank you for joining <strong style="color: #F3F3F5;">Upper Store</strong> &mdash; your high-performance destination for verified digital software releases, developer tooling, and zero-latency CDN distribution.</p>
+      ${infoTable}
+      <p style="margin: 0 0 24px 0;">Your workspace is active. You can immediately browse verified releases, run automated downloads, activate cryptographic license keys, and configure deployment settings.</p>
+      <div style="text-align: center; margin: 26px 0 18px;">
+        <a href="${frontendUrl}/products" class="cta-btn" style="display: inline-block; background-color: #e0231c; color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; letter-spacing: 0.3px;">Explore Software Catalog &rarr;</a>
       </div>
-    </body>
-    </html>
-  `;
+      <p style="font-size: 12.5px; color: #71717A; margin: 24px 0 0 0;">If you did not authorize this account registration, please notify our security response team immediately.</p>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
@@ -294,6 +359,7 @@ const sendLoginAlertEmail = async (userEmail, displayName, loginMethod = 'Email 
 
   const name = escapeHtml(displayName || userEmail.split('@')[0]);
   const safeMethod = escapeHtml(loginMethod);
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
   const loginTime = new Date().toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -303,59 +369,27 @@ const sendLoginAlertEmail = async (userEmail, displayName, loginMethod = 'Email 
     hour12: true,
   });
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Login Security Alert</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .alert-badge { display: inline-block; background: rgba(230, 25, 25, 0.14); color: #ff4d4d; border: 1px solid rgba(230, 25, 25, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 18px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .info-box { background: rgba(255, 255, 255, 0.02); border-left: 3px solid #e61919; border-top: 1px solid rgba(255, 255, 255, 0.06); border-right: 1px solid rgba(255, 255, 255, 0.06); border-bottom: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 18px 20px; margin: 24px 0; }
-        .info-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .info-row:last-child { border-bottom: none; }
-        .info-label { color: #71717a; font-weight: 600; }
-        .info-val { color: #ffffff; font-weight: 600; font-family: 'JetBrains Mono', Consolas, monospace; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-        </div>
-        <div class="email-body">
-          <div class="alert-badge">Telemetry &bull; Security Event</div>
-          <h2 class="title">New Session Authentication Detected</h2>
-          <p>Hello <strong>${name}</strong>,</p>
-          <p>A new verified authentication event was logged on your <strong>Upper Store</strong> workspace account.</p>
-          <div class="info-box">
-            <div class="info-row"><span class="info-label">Account Identity:</span> <span class="info-val">${userEmail}</span></div>
-            <div class="info-row"><span class="info-label">Authentication Method:</span> <span class="info-val">${safeMethod}</span></div>
-            <div class="info-row"><span class="info-label">Event Timestamp:</span> <span class="info-val">${loginTime}</span></div>
-            <div class="info-row"><span class="info-label">Telemetry Status:</span> <span class="info-val" style="color: #4ade80;">Authenticated</span></div>
-          </div>
-          <p style="font-size: 12.5px; color: #71717a; margin-top: 24px;">If this session was initiated by you, no further action is required. If you did not authorize this session, please revoke active tokens and reset your credentials immediately.</p>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
-      </div>
-    </body>
-    </html>
-  `;
+  const infoTable = buildKeyValueTable(
+    [
+      { label: 'Account Identity', value: safeEmailHtml, rawHtml: true, mono: true },
+      { label: 'Authentication Method', value: safeMethod, mono: true },
+      { label: 'Event Timestamp', value: loginTime, mono: true },
+      { label: 'Telemetry Status', value: 'Authenticated', color: '#4ade80', mono: true },
+    ],
+    { accentLeft: true }
+  );
+
+  const htmlContent = buildEmailShell({
+    title: 'Login Security Alert',
+    bodyHtml: `
+      <div style="display: inline-block; background-color: rgba(224, 35, 28, 0.14); color: #ff4d4d; border: 1px solid rgba(224, 35, 28, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px;">Telemetry &bull; Security Event</div>
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">New Session Authentication Detected</h2>
+      <p style="margin: 0 0 10px 0;">Hello <strong style="color: #F3F3F5;">${name}</strong>,</p>
+      <p style="margin: 0 0 16px 0;">A new verified authentication event was logged on your <strong style="color: #F3F3F5;">Upper Store</strong> workspace account.</p>
+      ${infoTable}
+      <p style="font-size: 12.5px; color: #71717A; margin: 20px 0 0 0;">If this session was initiated by you, no further action is required. If you did not authorize this session, please revoke active tokens and reset your credentials immediately.</p>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
@@ -388,89 +422,44 @@ const sendLicenseDeliveryEmail = async ({
   const safeLicenseKey = escapeHtml(licenseKey || 'N/A');
   const safePlan = escapeHtml(plan || 'Standard');
   const safeOrderId = escapeHtml(orderId || 'Direct-Order');
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
   const expiryFormatted = expiresAt ? new Date(expiresAt).toLocaleDateString() : 'Lifetime (Perpetual)';
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Your Upper Store License Certificate</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .success-badge { display: inline-block; background: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 18px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .license-box { background: rgba(230, 25, 25, 0.05); border: 1.5px dashed rgba(230, 25, 25, 0.45); border-radius: 12px; padding: 24px 20px; text-align: center; margin: 26px 0; }
-        .license-title { font-size: 11px; color: #ff4d4d; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700; margin-bottom: 10px; }
-        .license-key { font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: 2px; background: rgba(0, 0, 0, 0.5); padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid rgba(230, 25, 25, 0.3); }
-        .order-meta { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; padding: 18px 20px; margin: 24px 0; font-size: 13px; }
-        .order-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .order-row:last-child { border-bottom: none; }
-        .order-label { color: #71717a; font-weight: 600; }
-        .order-val { color: #ffffff; font-weight: 600; }
-        .instructions-box { background: rgba(255, 255, 255, 0.02); border-left: 3px solid #e61919; border-radius: 8px; padding: 16px 20px; margin: 22px 0; font-size: 13px; color: #9496a1; line-height: 1.8; }
-        .instructions-box ol { margin: 8px 0 0; padding-left: 18px; }
-        .instructions-box li { margin-bottom: 6px; }
-        .cta-btn { display: inline-block; background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%); color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 14px; letter-spacing: 0.4px; box-shadow: 0 8px 24px rgba(230, 25, 25, 0.4); text-align: center; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-        </div>
-        <div class="email-body">
-          <div class="success-badge">Cryptographic License Issued</div>
-          <h2 class="title">License Certificate for ${safeProductTitle}</h2>
-          <p>Hello <strong>${name}</strong>, your purchase has been cryptographically confirmed. Your personal license key and order receipt are detailed below.</p>
-          
-          <div class="license-box">
-            <div class="license-title">Cryptographic License Key</div>
-            <div class="license-key">${safeLicenseKey}</div>
-            <p style="font-size: 11.5px; color: #71717a; margin: 12px 0 0 0;">Paste this key into the in-app activation modal to unlock full production access.</p>
-          </div>
+  const orderTable = buildKeyValueTable([
+    { label: 'Order Reference', value: safeOrderId, mono: true },
+    { label: 'Software / Asset', value: safeProductTitle },
+    { label: 'License Plan', value: safePlan.toUpperCase(), color: '#ff4d4d' },
+    { label: 'Validity / Term', value: expiryFormatted },
+    amount ? { label: 'Total Amount', value: `${amount} ${currency}` } : null,
+  ]);
 
-          <div class="order-meta">
-            <div class="order-row"><span class="order-label">Order Reference:</span> <span class="order-val" style="font-family: 'JetBrains Mono', Consolas, monospace;">${safeOrderId}</span></div>
-            <div class="order-row"><span class="order-label">Software / Asset:</span> <span class="order-val">${safeProductTitle}</span></div>
-            <div class="order-row"><span class="order-label">License Plan:</span> <span class="order-val" style="text-transform: uppercase; color: #ff4d4d;">${safePlan}</span></div>
-            <div class="order-row"><span class="order-label">Validity / Term:</span> <span class="order-val">${expiryFormatted}</span></div>
-            ${amount ? `<div class="order-row"><span class="order-label">Total Amount:</span> <span class="order-val" style="color: #ffffff;">${amount} ${currency}</span></div>` : ''}
-          </div>
-
-          <div class="instructions-box">
-            <strong style="color: #ffffff;">Activation Steps:</strong>
-            <ol>
-              <li>Launch the software binary on your system.</li>
-              <li>Open <strong>Settings &rarr; Activate License / Enter Pro Key</strong>.</li>
-              <li>Provide your registered account email (<code>${userEmail}</code>) and your license key above.</li>
-              <li>Instant verification will bind the license to your hardware node.</li>
-            </ol>
-          </div>
-
-          <div style="text-align: center; margin: 32px 0 20px;">
-            <a href="${frontendUrl}" class="cta-btn">Access My Workspace Licenses &rarr;</a>
-          </div>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
+  const htmlContent = buildEmailShell({
+    title: 'Your Upper Store License Certificate',
+    bodyHtml: `
+      <div style="display: inline-block; background-color: rgba(34, 197, 94, 0.14); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px;">Cryptographic License Issued</div>
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">License Certificate for ${safeProductTitle}</h2>
+      <p style="margin: 0 0 18px 0;">Hello <strong style="color: #F3F3F5;">${name}</strong>, your purchase has been cryptographically confirmed. Your personal license key and order receipt are detailed below.</p>
+      <div style="background-color: rgba(224, 35, 28, 0.06); border: 1.5px dashed rgba(224, 35, 28, 0.45); border-radius: 12px; padding: 22px 16px; text-align: center; margin: 22px 0;">
+        <div style="font-size: 11px; color: #ff4d4d; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 10px;">Cryptographic License Key</div>
+        <div class="license-key" style="font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; font-size: 19px; font-weight: 800; color: #F3F3F5; letter-spacing: 2px; background-color: #09090B; padding: 12px 18px; border-radius: 8px; display: inline-block; border: 1px solid rgba(224, 35, 28, 0.35);">${safeLicenseKey}</div>
+        <p style="font-size: 11.5px; color: #71717A; margin: 12px 0 0 0;">Paste this key into the in-app activation modal to unlock full production access.</p>
       </div>
-    </body>
-    </html>
-  `;
+      ${orderTable}
+      <div style="background-color: #16161B; border: 1px solid #26262F; border-left: 3px solid #e0231c; border-radius: 8px; padding: 16px 18px; margin: 20px 0; font-size: 13px; color: #9494A0; line-height: 1.75;">
+        <strong style="color: #F3F3F5;">Activation Steps:</strong>
+        <ol style="margin: 8px 0 0; padding-left: 18px;">
+          <li style="margin-bottom: 6px;">Launch the software binary on your system.</li>
+          <li style="margin-bottom: 6px;">Open <strong style="color: #F3F3F5;">Settings &rarr; Activate License / Enter Pro Key</strong>.</li>
+          <li style="margin-bottom: 6px;">Provide your registered account email (<code style="color: #F3F3F5;">${safeEmailHtml}</code>) and your license key above.</li>
+          <li>Instant verification will bind the license to your hardware node.</li>
+        </ol>
+      </div>
+      <div style="text-align: center; margin: 28px 0 16px;">
+        <a href="${frontendUrl}" class="cta-btn" style="display: inline-block; background-color: #e0231c; color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; letter-spacing: 0.3px;">Access My Workspace Licenses &rarr;</a>
+      </div>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
@@ -505,10 +494,11 @@ const sendVipSubscriptionEmail = async ({
   const planTitle = isElite ? 'Upper Elite VIP (Annual All-Access)' : 'Upper Pro Member (Monthly Pass)';
   const badgeTitle = isElite ? 'Crimson Diamond Elite VIP Badge' : 'Golden Crown Pro VIP Badge';
   const ringTitle = isElite ? 'Glowing Crimson & White Avatar Ring' : 'Glowing Yellow & White Aura Ring';
-  const themeColor = isElite ? '#ff2a2a' : '#ffd700';
-  const themeBgGlow = isElite ? 'rgba(230, 25, 25, 0.12)' : 'rgba(255, 215, 0, 0.12)';
-  const themeBorder = isElite ? 'rgba(230, 25, 25, 0.45)' : 'rgba(255, 215, 0, 0.45)';
+  const themeColor = isElite ? '#e0231c' : '#ffd700';
+  const themeBgGlow = isElite ? 'rgba(224, 35, 28, 0.10)' : 'rgba(255, 215, 0, 0.10)';
+  const themeBorder = isElite ? 'rgba(224, 35, 28, 0.45)' : 'rgba(255, 215, 0, 0.45)';
   const safeOrderId = escapeHtml(orderId || 'Direct-VIP');
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
   const formatEmailDate = (dateVal) => {
@@ -529,114 +519,48 @@ const sendVipSubscriptionEmail = async ({
   const endFormatted = formatEmailDate(validUntil);
 
   const iconSvg = isElite
-    ? `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle;"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M11 3 8 9l4 12 4-12-3-6"></path><path d="M2 9h20"></path></svg>`
-    : `<svg width="34" height="34" viewBox="0 0 24 24" fill="#ffd700" stroke="none" style="display: inline-block; vertical-align: middle;"><path d="M5 19h14a1 1 0 0 0 0-2H5a1 1 0 0 0 0 2zm15.6-11.8a1 1 0 0 0-1.1-.2L16 8.7l-3.2-5.4a1 1 0 0 0-1.6 0L8 8.7 4.5 7a1 1 0 0 0-1.4 1.2l2.3 8.3c.1.3.4.5.7.5h11.8c.3 0 .6-.2.7-.5l2.3-8.3a1 1 0 0 0-.3-1z"></path></svg>`;
+    ? `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e0231c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M11 3 8 9l4 12 4-12-3-6"></path><path d="M2 9h20"></path></svg>`
+    : `<svg width="30" height="30" viewBox="0 0 24 24" fill="#ffd700" stroke="none" style="display: block;"><path d="M5 19h14a1 1 0 0 0 0-2H5a1 1 0 0 0 0 2zm15.6-11.8a1 1 0 0 0-1.1-.2L16 8.7l-3.2-5.4a1 1 0 0 0-1.6 0L8 8.7 4.5 7a1 1 0 0 0-1.4 1.2l2.3 8.3c.1.3.4.5.7.5h11.8c.3 0 .6-.2.7-.5l2.3-8.3a1 1 0 0 0-.3-1z"></path></svg>`;
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8">
-      <title>Welcome to Upper VIP Club</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .header-subtitle { font-size: 11px; color: ${themeColor}; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-top: 8px; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .badge-card { background: ${themeBgGlow}; border: 1.5px solid ${themeBorder}; border-radius: 14px; padding: 22px; text-align: center; margin: 24px 0; }
-        .badge-icon-wrap { width: 64px; height: 64px; border-radius: 50%; background: rgba(0, 0, 0, 0.5); border: 2px solid ${themeColor}; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; }
-        .badge-title { font-size: 18px; font-weight: 800; color: #ffffff; margin: 0 0 4px; }
-        .badge-subtitle { font-size: 12.5px; color: ${themeColor}; font-weight: 600; margin: 0; }
-        .details-table { width: 100%; border-collapse: collapse; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 12px; overflow: hidden; margin: 24px 0; font-size: 13.5px; }
-        .details-table tr { border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .details-table tr:last-child { border-bottom: none; }
-        .details-table td { padding: 12px 18px; }
-        .details-table td.label { color: #71717a; font-weight: 600; width: 42%; }
-        .details-table td.value { color: #ffffff; font-weight: 600; text-align: right; }
-        .perks-list { background: rgba(255, 255, 255, 0.02); border-left: 3px solid ${themeColor}; padding: 16px 20px; border-radius: 8px; margin: 22px 0; font-size: 13px; line-height: 1.8; color: #9496a1; }
-        .cta-btn { display: inline-block; background: ${isElite ? 'linear-gradient(135deg, #e61919 0%, #ff2a2a 100%)' : 'linear-gradient(135deg, #ffd700 0%, #d4af37 100%)'}; color: ${isElite ? '#ffffff' : '#0a0a0f'} !important; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 14px; letter-spacing: 0.4px; box-shadow: 0 8px 24px ${isElite ? 'rgba(230, 25, 25, 0.45)' : 'rgba(255, 215, 0, 0.45)'}; text-align: center; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-          <div class="header-subtitle">VIP Club Membership Certificate</div>
-        </div>
-        <div class="email-body">
-          <h2 class="title">Welcome to Upper VIP Club, ${name}</h2>
-          <p>Your subscription is officially confirmed. Your account (<strong>${userEmail}</strong>) has been elevated to verified VIP tier with high-priority privileges across the network.</p>
-          
-          <div class="badge-card">
-            <div class="badge-icon-wrap">
-              ${iconSvg}
-            </div>
-            <h3 class="badge-title">${badgeTitle}</h3>
-            <p class="badge-subtitle">${planTitle}</p>
-          </div>
+  const detailsTable = buildKeyValueTable([
+    { label: 'Membership Plan', value: planTitle },
+    { label: 'VIP Verified Badge', value: badgeTitle, color: themeColor },
+    { label: 'VIP Avatar Ring', value: ringTitle, color: themeColor },
+    { label: 'Effective Start Date', value: startFormatted },
+    { label: 'Valid Until', value: endFormatted, color: '#4ade80' },
+    { label: 'Order Reference', value: safeOrderId, mono: true },
+    { label: 'Total Paid', value: amount ? `${amount} ${currency}` : (isElite ? '399 INR' : '99 INR') },
+  ]);
 
-          <table class="details-table">
-            <tr>
-              <td class="label">Membership Plan:</td>
-              <td class="value">${planTitle}</td>
-            </tr>
-            <tr>
-              <td class="label">VIP Verified Badge:</td>
-              <td class="value" style="color: ${themeColor};">${badgeTitle}</td>
-            </tr>
-            <tr>
-              <td class="label">VIP Avatar Ring:</td>
-              <td class="value" style="color: ${themeColor};">${ringTitle}</td>
-            </tr>
-            <tr>
-              <td class="label">Effective Start Date:</td>
-              <td class="value">${startFormatted}</td>
-            </tr>
-            <tr>
-              <td class="label">Valid Until:</td>
-              <td class="value" style="color: #4ade80;">${endFormatted}</td>
-            </tr>
-            <tr>
-              <td class="label">Order Reference:</td>
-              <td class="value" style="font-family: 'JetBrains Mono', Consolas, monospace;">${safeOrderId}</td>
-            </tr>
-            <tr>
-              <td class="label">Total Paid:</td>
-              <td class="value">${amount ? `${amount} ${currency}` : (isElite ? '399 INR' : '99 INR')}</td>
-            </tr>
-          </table>
-
-          <div class="perks-list">
-            <div>&bull; <strong>0 INR Platform Fee:</strong> Unlimited complimentary downloads for all free software in the catalog.</div>
-            <div>&bull; <strong>VIP Avatar Ring:</strong> ${ringTitle} active in dark mode across the store.</div>
-            <div>&bull; <strong>Verified Community Badge:</strong> ${badgeTitle} displayed alongside your username in community and review discussions.</div>
-            <div>&bull; <strong>Edge CDN Priority:</strong> Direct low-latency routing through dedicated mirror servers.</div>
-            ${isElite ? '<div>&bull; <strong>Top-Ranked Pinned Comments:</strong> Your reviews are highlighted with crimson ribbon and pinned at the top of every product page.</div>' : ''}
-          </div>
-
-          <p style="font-size: 12.5px; color: #71717a;">Your VIP privileges remain active through <strong>${endFormatted}</strong>. You can view or manage your subscription anytime from your profile.</p>
-
-          <div style="text-align: center; margin: 32px 0 20px;">
-            <a href="${frontendUrl}/products" class="cta-btn">Browse Software with 0 INR Platform Fee &rarr;</a>
-          </div>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
+  const htmlContent = buildEmailShell({
+    title: 'Welcome to Upper VIP Club',
+    headerSubtitle: `<span style="color: ${themeColor};">VIP Club Membership Certificate</span>`,
+    bodyHtml: `
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">Welcome to Upper VIP Club, ${name}</h2>
+      <p style="margin: 0 0 18px 0;">Your subscription is officially confirmed. Your account (<strong style="color: #F3F3F5;">${safeEmailHtml}</strong>) has been elevated to verified VIP tier with high-priority privileges across the network.</p>
+      <div style="background-color: ${themeBgGlow}; border: 1.5px solid ${themeBorder}; border-radius: 12px; padding: 20px 16px; text-align: center; margin: 22px 0;">
+        <table role="presentation" width="60" height="60" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 12px; border-radius: 50%; background-color: #09090B; border: 2px solid ${themeColor};">
+          <tr>
+            <td align="center" valign="middle">${iconSvg}</td>
+          </tr>
+        </table>
+        <h3 style="font-size: 17px; font-weight: 800; color: #F3F3F5; margin: 0 0 4px;">${badgeTitle}</h3>
+        <p style="font-size: 12.5px; color: ${themeColor}; font-weight: 600; margin: 0;">${planTitle}</p>
       </div>
-    </body>
-    </html>
-  `;
+      ${detailsTable}
+      <div style="background-color: #16161B; border: 1px solid #26262F; border-left: 3px solid ${themeColor}; padding: 16px 18px; border-radius: 8px; margin: 20px 0; font-size: 13px; line-height: 1.75; color: #9494A0;">
+        <div>&bull; <strong style="color: #F3F3F5;">0 INR Platform Fee:</strong> Unlimited complimentary downloads for all free software in the catalog.</div>
+        <div>&bull; <strong style="color: #F3F3F5;">VIP Avatar Ring:</strong> ${ringTitle} active in dark mode across the store.</div>
+        <div>&bull; <strong style="color: #F3F3F5;">Verified Community Badge:</strong> ${badgeTitle} displayed alongside your username in community and review discussions.</div>
+        <div>&bull; <strong style="color: #F3F3F5;">Edge CDN Priority:</strong> Direct low-latency routing through dedicated mirror servers.</div>
+        ${isElite ? '<div>&bull; <strong style="color: #F3F3F5;">Top-Ranked Pinned Comments:</strong> Your reviews are highlighted with crimson ribbon and pinned at the top of every product page.</div>' : ''}
+      </div>
+      <p style="font-size: 12.5px; color: #71717A; margin: 0 0 22px 0;">Your VIP privileges remain active through <strong style="color: #F3F3F5;">${endFormatted}</strong>. You can view or manage your subscription anytime from your profile.</p>
+      <div style="text-align: center; margin: 28px 0 16px;">
+        <a href="${frontendUrl}/products" class="cta-btn" style="display: inline-block; background-color: ${isElite ? '#e0231c' : '#ffd700'}; color: ${isElite ? '#ffffff' : '#09090B'} !important; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; letter-spacing: 0.3px;">Browse Software with 0 INR Platform Fee &rarr;</a>
+      </div>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
@@ -648,15 +572,12 @@ const sendVipSubscriptionEmail = async ({
 
 /**
  * Send VIP Subscription Cancellation Confirmation Email
- * @param {string} userEmail - User's email
- * @param {string} userName - User's display name
- * @param {string} previousPlan - 'pro' | 'elite'
- * @param {string} cancelledAt - ISO date string
  */
 const sendSubscriptionCancellationEmail = async (userEmail, userName, previousPlan, cancelledAt) => {
   const isElite = previousPlan === 'elite' || previousPlan === 'vip_yearly';
   const planTitle = isElite ? 'Elite VIP Plan (Annual)' : 'Pro Member Plan (Monthly)';
   const safeName = escapeHtml(userName || 'User');
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
   const dateFormatted = new Date(cancelledAt || Date.now()).toLocaleDateString('en-US', {
     weekday: 'long',
@@ -667,81 +588,31 @@ const sendSubscriptionCancellationEmail = async (userEmail, userName, previousPl
     minute: '2-digit',
   });
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8" />
-      <title>VIP Subscription Invalidation</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .header-subtitle { font-size: 11px; color: #ff4d4d; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-top: 8px; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .details-table { width: 100%; border-collapse: collapse; margin: 24px 0; background: rgba(255, 255, 255, 0.02); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.07); font-size: 13.5px; }
-        .details-table td { padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .details-table tr:last-child td { border-bottom: none; }
-        .details-table td.label { color: #71717a; font-weight: 600; width: 45%; }
-        .details-table td.value { color: #ffffff; font-weight: 600; text-align: right; }
-        .revoked-list { background: rgba(230, 25, 25, 0.06); border-left: 3px solid #e61919; border-radius: 8px; padding: 16px 20px; margin: 22px 0; font-size: 13px; color: #fca5a5; line-height: 1.8; }
-        .cta-btn { display: inline-block; background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%); color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 14px; letter-spacing: 0.4px; box-shadow: 0 8px 24px rgba(230, 25, 25, 0.4); text-align: center; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-          <div class="header-subtitle">VIP Subscription Invalidation Notice</div>
-        </div>
-        <div class="email-body">
-          <h2 class="title">Subscription Terminated</h2>
-          <p>Hello <strong>${safeName}</strong>,</p>
-          <p>We are confirming that your <strong>${planTitle}</strong> on Upper Store (<strong>${userEmail}</strong>) has been officially cancelled per your request.</p>
+  const detailsTable = buildKeyValueTable([
+    { label: 'Terminated Plan', value: planTitle },
+    { label: 'Cancellation Timestamp', value: dateFormatted },
+    { label: 'Current Account Tier', value: 'Standard Tier', color: '#9494A0' },
+  ]);
 
-          <table class="details-table">
-            <tr>
-              <td class="label">Terminated Plan:</td>
-              <td class="value">${planTitle}</td>
-            </tr>
-            <tr>
-              <td class="label">Cancellation Timestamp:</td>
-              <td class="value">${dateFormatted}</td>
-            </tr>
-            <tr>
-              <td class="label">Current Account Tier:</td>
-              <td class="value" style="color: #71717a;">Standard Tier</td>
-            </tr>
-          </table>
-
-          <div class="revoked-list">
-            <div>&bull; <strong>VIP Badge Revoked:</strong> Your verified badge has been removed from your profile and community reviews.</div>
-            <div>&bull; <strong>Platform Fee Reinstated:</strong> Standard platform fee now applies to free software downloads.</div>
-            <div>&bull; <strong>Priority Placement Invalidated:</strong> Reviews revert to standard chronological display order.</div>
-          </div>
-
-          <p style="font-size: 12.5px; color: #71717a;">You may renew or resubscribe anytime to reactivate 0 INR platform fees and restore your verified badge.</p>
-
-          <div style="text-align: center; margin: 32px 0 20px;">
-            <a href="${frontendUrl}/vip-club" class="cta-btn">View VIP Plans &amp; Resubscribe &rarr;</a>
-          </div>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
+  const htmlContent = buildEmailShell({
+    title: 'VIP Subscription Invalidation',
+    headerSubtitle: 'VIP Subscription Invalidation Notice',
+    bodyHtml: `
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">Subscription Terminated</h2>
+      <p style="margin: 0 0 10px 0;">Hello <strong style="color: #F3F3F5;">${safeName}</strong>,</p>
+      <p style="margin: 0 0 18px 0;">We are confirming that your <strong style="color: #F3F3F5;">${planTitle}</strong> on Upper Store (<strong style="color: #F3F3F5;">${safeEmailHtml}</strong>) has been officially cancelled per your request.</p>
+      ${detailsTable}
+      <div style="background-color: rgba(224, 35, 28, 0.06); border: 1px solid #26262F; border-left: 3px solid #e0231c; border-radius: 8px; padding: 16px 18px; margin: 20px 0; font-size: 13px; color: #fca5a5; line-height: 1.75;">
+        <div>&bull; <strong style="color: #F3F3F5;">VIP Badge Revoked:</strong> Your verified badge has been removed from your profile and community reviews.</div>
+        <div>&bull; <strong style="color: #F3F3F5;">Platform Fee Reinstated:</strong> Standard platform fee now applies to free software downloads.</div>
+        <div>&bull; <strong style="color: #F3F3F5;">Priority Placement Invalidated:</strong> Reviews revert to standard chronological display order.</div>
       </div>
-    </body>
-    </html>
-  `;
+      <p style="font-size: 12.5px; color: #71717A; margin: 0 0 22px 0;">You may renew or resubscribe anytime to reactivate 0 INR platform fees and restore your verified badge.</p>
+      <div style="text-align: center; margin: 28px 0 16px;">
+        <a href="${frontendUrl}/vip-club" class="cta-btn" style="display: inline-block; background-color: #e0231c; color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; letter-spacing: 0.3px;">View VIP Plans &amp; Resubscribe &rarr;</a>
+      </div>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
@@ -775,6 +646,7 @@ const sendPaymentRejectionEmail = async ({
   const safePlan = escapeHtml(planOrItem || 'Upper VIP Membership');
   const safeUtr = escapeHtml(utrNumber || 'N/A');
   const safeOrderId = escapeHtml(orderId || 'Direct-Order');
+  const safeEmailHtml = formatSafeEmailDisplay(userEmail);
   const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
   const dateFormatted = new Date(rejectedAt || Date.now()).toLocaleDateString('en-US', {
     weekday: 'long',
@@ -785,106 +657,43 @@ const sendPaymentRejectionEmail = async ({
     minute: '2-digit',
   });
 
-  const htmlContent = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="utf-8" />
-      <title>Payment Verification Unsuccessful</title>
-      <style>
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #070709; color: #f8fafc; margin: 0; padding: 24px 12px; }
-        .email-container { max-width: 600px; margin: 0 auto; background: #121217; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7); }
-        .email-accent-bar { height: 3px; background: linear-gradient(90deg, #e61919 0%, #ff4d4d 50%, #e61919 100%); }
-        .email-header { background: #0c0c10; padding: 32px 24px 24px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        .brand-logo { font-size: 26px; font-weight: 800; letter-spacing: 2.5px; text-decoration: none; display: inline-block; }
-        .logo-crimson { color: #ff2a2a; }
-        .logo-white { color: #ffffff; }
-        .header-subtitle { font-size: 11px; color: #ff4d4d; font-weight: 700; text-transform: uppercase; letter-spacing: 1.6px; margin-top: 8px; }
-        .email-body { padding: 32px 28px; line-height: 1.65; color: #9496a1; font-size: 14px; }
-        .alert-pill { display: inline-block; background: rgba(230, 25, 25, 0.14); color: #ff4d4d; border: 1px solid rgba(230, 25, 25, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 18px; }
-        .title { color: #ffffff; font-size: 22px; font-weight: 700; margin: 0 0 16px 0; letter-spacing: -0.02em; }
-        .reason-box { background: rgba(230, 25, 25, 0.06); border-left: 3px solid #e61919; border-radius: 8px; padding: 18px 20px; margin: 24px 0; }
-        .reason-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: #ff4d4d; font-weight: 700; margin: 0 0 6px 0; }
-        .reason-text { font-size: 14px; color: #ffffff; font-weight: 600; margin: 0; line-height: 1.5; }
-        .details-table { width: 100%; border-collapse: collapse; margin: 24px 0; background: rgba(255, 255, 255, 0.02); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.07); font-size: 13.5px; }
-        .details-table td { padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); }
-        .details-table tr:last-child td { border-bottom: none; }
-        .details-table td.label { color: #71717a; font-weight: 600; width: 42%; }
-        .details-table td.value { color: #ffffff; font-weight: 600; text-align: right; }
-        .steps-box { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 18px 22px; margin: 22px 0; font-size: 13px; color: #9496a1; }
-        .steps-box ol { margin: 8px 0 0; padding-left: 18px; }
-        .steps-box li { margin-bottom: 6px; }
-        .cta-btn { display: inline-block; background: linear-gradient(135deg, #e61919 0%, #b30f0f 100%); color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 34px; border-radius: 8px; font-size: 14px; letter-spacing: 0.4px; box-shadow: 0 8px 24px rgba(230, 25, 25, 0.4); text-align: center; }
-        .email-footer { background: #09090c; padding: 24px 20px; text-align: center; font-size: 11.5px; color: #52525b; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-      </style>
-    </head>
-    <body>
-      <div class="email-container">
-        <div class="email-accent-bar"></div>
-        <div class="email-header">
-          <div class="brand-logo">
-            <span class="logo-crimson">UPPER</span> <span class="logo-white">STORE</span>
-          </div>
-          <div class="header-subtitle">Transaction Verification Notice</div>
-        </div>
-        <div class="email-body">
-          <div class="alert-pill">Verification Unsuccessful</div>
-          <h2 class="title">Payment Submission Not Verified</h2>
-          <p>Hello <strong>${name}</strong>,</p>
-          <p>We reviewed your recent payment submission for <strong>${safePlan}</strong> on Upper Store (<strong>${userEmail}</strong>). The transaction could not be reconciled against bank statements at this time.</p>
+  const detailsTable = buildKeyValueTable([
+    { label: 'Order Reference', value: safeOrderId, mono: true },
+    { label: 'Target Item / Plan', value: safePlan },
+    { label: 'Submitted 12-Digit UTR', value: safeUtr, color: '#ff4d4d', mono: true },
+    amount ? { label: 'Amount', value: `INR ${amount} ${currency}` } : null,
+    { label: 'Verification Timestamp', value: dateFormatted },
+    { label: 'Verification Status', value: 'UNCONFIRMED / REJECTED', color: '#ff4d4d' },
+  ]);
 
-          <div class="reason-box">
-            <div class="reason-title">Audit Notice / Reason:</div>
-            <div class="reason-text">${safeReason}</div>
-          </div>
-
-          <table class="details-table">
-            <tr>
-              <td class="label">Order Reference:</td>
-              <td class="value" style="font-family: 'JetBrains Mono', Consolas, monospace;">${safeOrderId}</td>
-            </tr>
-            <tr>
-              <td class="label">Target Item / Plan:</td>
-              <td class="value">${safePlan}</td>
-            </tr>
-            <tr>
-              <td class="label">Submitted 12-Digit UTR:</td>
-              <td class="value"><code style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 13px; color: #ff4d4d;">${safeUtr}</code></td>
-            </tr>
-            ${amount ? `<tr><td class="label">Amount:</td><td class="value" style="color: #ffffff;">INR ${amount} ${currency}</td></tr>` : ''}
-            <tr>
-              <td class="label">Verification Timestamp:</td>
-              <td class="value">${dateFormatted}</td>
-            </tr>
-            <tr>
-              <td class="label">Verification Status:</td>
-              <td class="value" style="color: #ff4d4d; font-weight: 700;">UNCONFIRMED / REJECTED</td>
-            </tr>
-          </table>
-
-          <div class="steps-box">
-            <strong style="color: #ffffff;">Resolution Instructions:</strong>
-            <ol>
-              <li>Open your UPI payment application (Google Pay, PhonePe, Paytm, or BHIM) and verify the transaction debit status.</li>
-              <li>Confirm the transfer was dispatched to receiver <code>9692093386@naviaxis</code> (JITENDRA KUMAR MISHRA).</li>
-              <li>Inspect your bank receipt for the exact 12-digit numeric <strong>UPI Reference / UTR Number</strong>.</li>
-              <li>Log in to Upper Store, open <strong>My Licenses &amp; Subscriptions</strong>, and resubmit with the correct UTR code.</li>
-            </ol>
-          </div>
-
-          <p style="font-size: 12.5px; color: #71717a;">You may also review this audit record directly in your account dashboard under <em>My Licenses &amp; Subscriptions</em>.</p>
-
-          <div style="text-align: center; margin: 32px 0 20px;">
-            <a href="${frontendUrl}" class="cta-btn">Access Workspace &amp; Retry Payment &rarr;</a>
-          </div>
-        </div>
-        <div class="email-footer">
-          &copy; ${new Date().getFullYear()} Upper Store Inc. Cryptographic Distribution &amp; Cloud Licensing Authority.
-        </div>
+  const htmlContent = buildEmailShell({
+    title: 'Payment Verification Unsuccessful',
+    headerSubtitle: 'Transaction Verification Notice',
+    bodyHtml: `
+      <div style="display: inline-block; background-color: rgba(224, 35, 28, 0.14); color: #ff4d4d; border: 1px solid rgba(224, 35, 28, 0.35); padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 16px;">Verification Unsuccessful</div>
+      <h2 class="email-title" style="color: #F3F3F5; font-size: 22px; font-weight: 700; margin: 0 0 14px 0; letter-spacing: -0.02em;">Payment Submission Not Verified</h2>
+      <p style="margin: 0 0 10px 0;">Hello <strong style="color: #F3F3F5;">${name}</strong>,</p>
+      <p style="margin: 0 0 18px 0;">We reviewed your recent payment submission for <strong style="color: #F3F3F5;">${safePlan}</strong> on Upper Store (<strong style="color: #F3F3F5;">${safeEmailHtml}</strong>). The transaction could not be reconciled against bank statements at this time.</p>
+      <div style="background-color: rgba(224, 35, 28, 0.06); border: 1px solid #26262F; border-left: 3px solid #e0231c; border-radius: 8px; padding: 16px 18px; margin: 20px 0;">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; color: #ff4d4d; font-weight: 700; margin: 0 0 6px 0;">Audit Notice / Reason:</div>
+        <div style="font-size: 14px; color: #F3F3F5; font-weight: 600; margin: 0; line-height: 1.5;">${safeReason}</div>
       </div>
-    </body>
-    </html>
-  `;
+      ${detailsTable}
+      <div style="background-color: #16161B; border: 1px solid #26262F; border-radius: 10px; padding: 16px 18px; margin: 20px 0; font-size: 13px; color: #9494A0; line-height: 1.75;">
+        <strong style="color: #F3F3F5;">Resolution Instructions:</strong>
+        <ol style="margin: 8px 0 0; padding-left: 18px;">
+          <li style="margin-bottom: 6px;">Open your UPI payment application (Google Pay, PhonePe, Paytm, or BHIM) and verify the transaction debit status.</li>
+          <li style="margin-bottom: 6px;">Confirm the transfer was dispatched to receiver <code style="color: #F3F3F5;">9692093386@naviaxis</code> (JITENDRA KUMAR MISHRA).</li>
+          <li style="margin-bottom: 6px;">Inspect your bank receipt for the exact 12-digit numeric <strong style="color: #F3F3F5;">UPI Reference / UTR Number</strong>.</li>
+          <li>Log in to Upper Store, open <strong style="color: #F3F3F5;">My Licenses &amp; Subscriptions</strong>, and resubmit with the correct UTR code.</li>
+        </ol>
+      </div>
+      <p style="font-size: 12.5px; color: #71717A; margin: 0 0 22px 0;">You may also review this audit record directly in your account dashboard under <em style="color: #9494A0;">My Licenses &amp; Subscriptions</em>.</p>
+      <div style="text-align: center; margin: 28px 0 16px;">
+        <a href="${frontendUrl}" class="cta-btn" style="display: inline-block; background-color: #e0231c; color: #ffffff !important; font-weight: 700; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-size: 14px; letter-spacing: 0.3px;">Access Workspace &amp; Retry Payment &rarr;</a>
+      </div>
+    `,
+  });
 
   await sendDispatchEmail({
     to: userEmail,
