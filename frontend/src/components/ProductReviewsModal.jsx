@@ -35,7 +35,16 @@ const sortVipReviews = (reviewList) => {
   });
 };
 
-const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => {
+const ProductReviewsModal = ({
+  product,
+  isOpen,
+  onClose,
+  showBack = false,
+  fullPage = false,
+  onShareProduct,
+  shareCopied: externalShareCopied = false,
+  onCloseAll,
+}) => {
   const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(() => Number(product?.averageRating) || 5.0);
@@ -52,6 +61,22 @@ const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => 
   const [formMsg, setFormMsg] = useState({ type: '', text: '' });
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [isBanned, setIsBanned] = useState(Boolean(user?.isBanned));
+  const [localShareCopied, setLocalShareCopied] = useState(false);
+
+  const isShareCopied = onShareProduct ? externalShareCopied : localShareCopied;
+  const handleShareClick = () => {
+    if (onShareProduct) {
+      onShareProduct();
+      return;
+    }
+    if (!product?.id) return;
+    const shareUrl = `${window.location.origin}/products?product=${encodeURIComponent(product.id)}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setLocalShareCopied(true);
+    setTimeout(() => setLocalShareCopied(false), 2000);
+  };
 
   // Phone and PC Back button history tracking
   const reviewsKeyRef = useRef(`upper-reviews-${product?.id || 'item'}-${Date.now()}`);
@@ -412,8 +437,17 @@ const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => 
   };
 
   return createPortal(
-    <div className="reviews-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Reviews for ${product.title}`}>
-      <div className="reviews-modal-card" onClick={(e) => e.stopPropagation()}>
+    <div
+      className={`reviews-modal-backdrop ${fullPage ? 'full-page-mode' : ''}`}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Reviews for ${product.title}`}
+    >
+      <div
+        className={`reviews-modal-card ${fullPage ? 'full-page-mode' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="reviews-modal-drag-bar" />
 
         {/* MODAL HEADER */}
@@ -461,12 +495,44 @@ const ProductReviewsModal = ({ product, isOpen, onClose, showBack = false }) => 
               </div>
             </div>
           </div>
-          <button type="button" className="reviews-close-btn" onClick={onClose} title="Close Modal" aria-label="Close reviews modal">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <div className="sidebar-header-actions">
+            <button
+              type="button"
+              className={`sidebar-share-btn ${isShareCopied ? 'copied' : ''}`}
+              onClick={handleShareClick}
+              title={isShareCopied ? 'Product link copied!' : 'Share product link'}
+              aria-label="Share product link"
+            >
+              {isShareCopied ? (
+                <>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span className="sidebar-share-label">Copied</span>
+                </>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+              )}
+            </button>
+            <button
+              type="button"
+              className="reviews-close-btn"
+              onClick={onCloseAll || onClose}
+              title="Close"
+              aria-label="Close reviews modal"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
         </div>
 
         {/* BODY CONTENT */}

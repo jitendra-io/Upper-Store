@@ -27,6 +27,7 @@ const ProductDetailModal = ({ product, onClose }) => {
   const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [downloadCount, setDownloadCount] = useState(() => getProductDownloadCount(product?.id, product?.downloadCount));
   const [downloadCooldown, setDownloadCooldown] = useState(false);
+  const [isExpandedFull, setIsExpandedFull] = useState(false);
   const downloadCooldownTimerRef = useRef(null);
   const [termsModalOpen, setTermsModalOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -233,6 +234,7 @@ const ProductDetailModal = ({ product, onClose }) => {
   };
 
   useEffect(() => {
+    setIsExpandedFull(false);
     setDownloadCooldown(false);
     if (downloadCooldownTimerRef.current) {
       clearTimeout(downloadCooldownTimerRef.current);
@@ -525,8 +527,11 @@ const ProductDetailModal = ({ product, onClose }) => {
   };
 
   const modalContent = (
-    <div className="modal-backdrop-overlay" onClick={handleBackdropClick}>
-      <div className="modal-card-container">
+    <div
+      className={`modal-backdrop-overlay ${isExpandedFull ? 'expanded-full-page' : ''}`}
+      onClick={handleBackdropClick}
+    >
+      <div className={`modal-card-container ${isExpandedFull ? 'expanded-full-page' : ''}`}>
         {/* Mobile Drag Indicator */}
         <div className="modal-mobile-drag-bar" onClick={onClose} role="button" tabIndex={0} aria-label="Dismiss modal" />
 
@@ -560,6 +565,29 @@ const ProductDetailModal = ({ product, onClose }) => {
             </div>
           )}
           <div className="sidebar-header-actions">
+            <button
+              type="button"
+              className={`sidebar-expand-btn ${isExpandedFull ? 'expanded' : ''}`}
+              onClick={() => setIsExpandedFull((prev) => !prev)}
+              title={isExpandedFull ? 'Collapse to sidebar' : 'Expand to full page'}
+              aria-label={isExpandedFull ? 'Collapse product details to sidebar' : 'Expand product details to full page'}
+            >
+              {isExpandedFull ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="4 14 10 14 10 20"></polyline>
+                  <polyline points="20 10 14 10 14 4"></polyline>
+                  <line x1="14" y1="10" x2="21" y2="3"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+              )}
+            </button>
             <button
               type="button"
               className={`sidebar-share-btn ${shareCopied ? 'copied' : ''}`}
@@ -1194,12 +1222,16 @@ const ProductDetailModal = ({ product, onClose }) => {
         )}
       </div>
 
-      {/* PRODUCT REVIEWS (DOCKED IN SAME SIDEBAR ON DESKTOP) */}
+      {/* PRODUCT REVIEWS (DOCKED IN SAME SIDEBAR ON DESKTOP, FULL PAGE WHEN EXPANDED) */}
       {reviewModalOpen && (
         <ProductReviewsModal
           product={product}
           isOpen={reviewModalOpen}
           onClose={() => setReviewModalOpen(false)}
+          onCloseAll={onClose}
+          onShareProduct={handleShareProduct}
+          shareCopied={shareCopied}
+          fullPage={isExpandedFull}
           showBack={true}
         />
       )}
