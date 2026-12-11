@@ -2012,15 +2012,17 @@ const reviewAdminVipRequest = async (req, res) => {
 
     if (action === 'approve') {
       const orderId = reqData.requestId || `VIPREQ-${Date.now()}`;
-      const license = await issueLicenseAndFulfillOrder({
+      const license = await fulfillOrderAndIssueLicense({
         userEmail: reqData.userEmail,
         productId: `upper-vip-${reqData.plan}`,
         productTitle: reqData.planTitle || (reqData.plan === 'elite' ? 'Upper Elite VIP (Annual)' : 'Upper Pro Member (Monthly)'),
         plan: reqData.plan,
+        durationDays: reqData.plan === 'elite' ? 365 : 30,
         amount: 0,
         currency: 'INR',
         gateway: 'vip_request',
         orderId,
+        paymentId: orderId,
       });
 
       await docRef.update({
