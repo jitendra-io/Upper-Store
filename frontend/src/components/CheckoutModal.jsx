@@ -7,19 +7,22 @@ import './CheckoutModal.css';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued, platformFeeAmount = 19 }) => {
-  const { user, isLoggedIn } = useAuth();
-  const [gateway, setGateway] = useState('upi_qr'); // 'upi_qr' | 'stripe'
+  const { user, isLoggedIn, openAuthModal } = useAuth();
+  const [gateway, setGateway] = useState('upi_qr'); // 'upi_qr' | 'stripe' | 'vip_request'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [issuedLicense, setIssuedLicense] = useState(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [upiUtr, setUpiUtr] = useState('');
+  const [vipRequestNote, setVipRequestNote] = useState('');
   const [pendingSubmission, setPendingSubmission] = useState(null);
   const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
   const [paymentConfig, setPaymentConfig] = useState({
     upiId: '',
     payeeName: 'Upper Store Official',
+    disableDirectPayments: false,
+    enableVipRequestMode: false,
   });
 
   useEffect(() => {
@@ -27,15 +30,25 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
     setIsAgeConfirmed(false);
     setError(null);
     setUpiUtr('');
+    setVipRequestNote('');
     const fetchConfig = async () => {
       try {
         const res = await fetch(`${API_BASE}/api/settings/payment-config`);
         if (res.ok) {
           const data = await res.json();
+          const disableDirect = Boolean(data.disableDirectPayments);
+          const enableVipReq = Boolean(data.enableVipRequestMode);
           setPaymentConfig({
             upiId: data.upiId || '',
             payeeName: data.payeeName || 'Upper Store Official',
+            disableDirectPayments: disableDirect,
+            enableVipRequestMode: enableVipReq,
           });
+          if (disableDirect && enableVipReq) {
+            setGateway('vip_request');
+          } else if (!disableDirect) {
+            setGateway('upi_qr');
+          }
         }
       } catch (err) {
         console.warn('Could not fetch payment config:', err);
@@ -74,17 +87,67 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
 
   const handleCheckout = async () => {
     if (!isLoggedIn) {
-      alert('Please sign in to your Upper Store account before proceeding.');
+      if (openAuthModal) {
+        onClose();
+        openAuthModal('Please sign in to your Upper Store account before proceeding.');
+      } else {
+        alert('Please sign in to your Upper Store account before proceeding.');
+      }
       return;
     }
 
     if (isSubscription && !isAgeConfirmed) {
-      setError('You must confirm that you are 18 years old or older to purchase a subscription.');
+      setError('You must confirm that you are 18 years old or older to purchase or request a subscription.');
+      return;
+    }
+
+    if (paymentConfig.disableDirectPayments && gateway !== 'vip_request') {
+      setError('Direct UPI, UTR, and Card payments are currently disabled by the administrator.');
       return;
     }
 
     setLoading(true);
     setError(null);
+
+    // ==========================================
+    // 0. VIP MEMBERSHIP REQUEST FLOW
+    // ==========================================
+    if (gateway === 'vip_request') {
+      if (!isSubscription || !paymentConfig.enableVipRequestMode) {
+        setError('VIP request mode is only available for Pro/Elite VIP subscriptions when enabled by admin.');
+        setLoading(false);
+        return;
+      }
+      try {
+        const token = localStorage.getItem('upper_user_token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const resolvedPlan = String(plan).includes('elite') || String(product?.id || '').includes('elite') ? 'elite' : 'pro';
+        const res = await fetch(`${API_BASE}/api/payments/vip-requests`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            plan: resolvedPlan,
+            note: vipRequestNote.trim(),
+            isAgeConfirmed: true,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to submit VIP request.');
+        setPendingSubmission({
+          utrNumber: data.request?.requestId || 'VIP-REQUEST',
+          orderId: data.request?.requestId || 'VIP-REQUEST',
+          amount: resolvedPlan === 'elite' ? 399 : 99,
+          isVipRequest: true,
+        });
+      } catch (err) {
+        setError(err.message || 'Failed to submit VIP request.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     // ==========================================
     // 1. REAL UPI QR PAYMENT FLOW
@@ -267,17 +330,29 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
               <div className="success-icon-ring" style={{ background: 'rgba(245, 158, 11, 0.15)', borderColor: '#f59e0b' }}>
                 <QrCodeIcon size={36} style={{ color: '#ffd700' }} />
               </div>
-              <h3 className="success-headline">Payment Submitted for Verification!</h3>
+              <h3 className="success-headline">
+                {pendingSubmission.isVipRequest ? 'VIP Request Sent for Admin Approval!' : 'Payment Submitted for Verification!'}
+              </h3>
               <p className="success-subtext">
-                Your payment reference has been recorded. Reference UTR: <strong style={{ color: '#ffd700', fontFamily: 'monospace' }}>{pendingSubmission.utrNumber}</strong>.
+                {pendingSubmission.isVipRequest ? (
+                  <>Your VIP request reference is <strong style={{ color: '#ffd700', fontFamily: 'monospace' }}>{pendingSubmission.orderId}</strong>.</>
+                ) : (
+                  <>Your payment reference has been recorded. Reference UTR: <strong style={{ color: '#ffd700', fontFamily: 'monospace' }}>{pendingSubmission.utrNumber}</strong>.</>
+                )}
               </p>
               <div style={{ background: 'rgba(15, 23, 42, 0.7)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: '10px', padding: '12px 16px', margin: '14px 0', textAlign: 'left', fontSize: '13px', color: '#cbd5e1' }}>
-                <div><strong>Order ID:</strong> {pendingSubmission.orderId}</div>
-                <div style={{ marginTop: '4px' }}><strong>Amount:</strong> ₹{pendingSubmission.amount} INR</div>
-                <div style={{ marginTop: '4px', color: '#fbbf24' }}><strong>Status:</strong> Pending Admin Bank Match</div>
+                <div><strong>{pendingSubmission.isVipRequest ? 'Request ID:' : 'Order ID:'}</strong> {pendingSubmission.orderId}</div>
+                {!pendingSubmission.isVipRequest && (
+                  <div style={{ marginTop: '4px' }}><strong>Amount:</strong> ₹{pendingSubmission.amount} INR</div>
+                )}
+                <div style={{ marginTop: '4px', color: '#fbbf24' }}>
+                  <strong>Status:</strong> {pendingSubmission.isVipRequest ? 'Pending Admin Approval' : 'Pending Admin Bank Match'}
+                </div>
               </div>
               <p style={{ fontSize: '12px', color: '#94a3b8', margin: '10px 0 16px' }}>
-                Once verified by our administrator, your download/license will be activated automatically.
+                {pendingSubmission.isVipRequest
+                  ? 'Once approved by our administrator, your VIP subscription will activate and you will receive a full confirmation email.'
+                  : 'Once verified by our administrator, your download/license will be activated automatically.'}
               </p>
               <button className="checkout-finish-btn" onClick={onClose}>
                 Done
@@ -337,47 +412,95 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
               </div>
 
               {/* Gateway Selector */}
-              <div className="checkout-gateways-container">
-                <span className="gateway-heading">Select Payment Method:</span>
-                <div className="gateway-selection-grid">
-                  <label className={`gateway-card ${gateway === 'upi_qr' ? 'selected' : ''}`}>
-                    <input
-                      type="radio"
-                      name="gateway"
-                      value="upi_qr"
-                      checked={gateway === 'upi_qr'}
-                      onChange={() => setGateway('upi_qr')}
-                    />
-                    <div className="gateway-content">
-                      <div className="gateway-title-row">
-                        <strong>Instant UPI Payment (India)</strong>
-                        <span className="gateway-badge inr">₹{priceINR} INR</span>
-                      </div>
-                      <span className="gateway-desc">PhonePe, GPay, Paytm, BHIM, CRED</span>
-                    </div>
-                  </label>
+              {(!paymentConfig.disableDirectPayments || (isSubscription && paymentConfig.enableVipRequestMode)) ? (
+                <div className="checkout-gateways-container">
+                  <span className="gateway-heading">
+                    {paymentConfig.disableDirectPayments ? 'VIP Access Request:' : 'Select Payment Method:'}
+                  </span>
+                  <div className="gateway-selection-grid">
+                    {!paymentConfig.disableDirectPayments && (
+                      <>
+                        <label className={`gateway-card ${gateway === 'upi_qr' ? 'selected' : ''}`}>
+                          <input
+                            type="radio"
+                            name="gateway"
+                            value="upi_qr"
+                            checked={gateway === 'upi_qr'}
+                            onChange={() => setGateway('upi_qr')}
+                          />
+                          <div className="gateway-content">
+                            <div className="gateway-title-row">
+                              <strong>Instant UPI Payment (India)</strong>
+                              <span className="gateway-badge inr">₹{priceINR} INR</span>
+                            </div>
+                            <span className="gateway-desc">PhonePe, GPay, Paytm, BHIM, CRED</span>
+                          </div>
+                        </label>
 
-                  <label className={`gateway-card ${gateway === 'stripe' ? 'selected' : ''}`}>
-                    <input
-                      type="radio"
-                      name="gateway"
-                      value="stripe"
-                      checked={gateway === 'stripe'}
-                      onChange={() => setGateway('stripe')}
-                    />
-                    <div className="gateway-content">
-                      <div className="gateway-title-row">
-                        <strong>Stripe (Global / USD)</strong>
-                        <span className="gateway-badge">${priceUSD} USD</span>
-                      </div>
-                      <span className="gateway-desc">Cards, Apple Pay, Google Pay</span>
-                    </div>
-                  </label>
+                        <label className={`gateway-card ${gateway === 'stripe' ? 'selected' : ''}`}>
+                          <input
+                            type="radio"
+                            name="gateway"
+                            value="stripe"
+                            checked={gateway === 'stripe'}
+                            onChange={() => setGateway('stripe')}
+                          />
+                          <div className="gateway-content">
+                            <div className="gateway-title-row">
+                              <strong>Stripe (Global / USD)</strong>
+                              <span className="gateway-badge">${priceUSD} USD</span>
+                            </div>
+                            <span className="gateway-desc">Cards, Apple Pay, Google Pay</span>
+                          </div>
+                        </label>
+                      </>
+                    )}
+
+                    {isSubscription && paymentConfig.enableVipRequestMode && (
+                      <label className={`gateway-card ${gateway === 'vip_request' ? 'selected' : ''}`}>
+                        <input
+                          type="radio"
+                          name="gateway"
+                          value="vip_request"
+                          checked={gateway === 'vip_request'}
+                          onChange={() => setGateway('vip_request')}
+                        />
+                        <div className="gateway-content">
+                          <div className="gateway-title-row">
+                            <strong>Request Selected VIP</strong>
+                            <span className="gateway-badge inr">Admin Approval</span>
+                          </div>
+                          <span className="gateway-desc">Send Pro/Elite VIP request directly to Admin</span>
+                        </div>
+                      </label>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div style={{ background: 'rgba(224, 35, 28, 0.08)', border: '1px solid rgba(224, 35, 28, 0.35)', borderRadius: '10px', padding: '14px', margin: '14px 0', fontSize: '13px', color: '#fca5a5' }}>
+                  Direct UPI, UTR, and Card payments are currently disabled by the administrator.
+                </div>
+              )}
+
+              {/* VIP REQUEST NOTE BOX */}
+              {gateway === 'vip_request' && isSubscription && paymentConfig.enableVipRequestMode && (
+                <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '12px', margin: '12px 0' }}>
+                  <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#f1f5f9', marginBottom: '6px' }}>
+                    Optional Note to Administrator:
+                  </label>
+                  <textarea
+                    rows={2}
+                    maxLength={300}
+                    placeholder="Add an optional note or reason for your VIP request..."
+                    value={vipRequestNote}
+                    onChange={(e) => setVipRequestNote(e.target.value)}
+                    style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(9,9,11,0.8)', border: '1px solid rgba(255,255,255,0.15)', color: '#fff', padding: '8px 10px', borderRadius: '6px', fontSize: '13px', resize: 'vertical' }}
+                  />
+                </div>
+              )}
 
               {/* REAL UPI PAYMENT BOX */}
-              {gateway === 'upi_qr' && (
+              {!paymentConfig.disableDirectPayments && gateway === 'upi_qr' && (
                 <div className="checkout-upi-box" style={{ background: 'rgba(20, 16, 32, 0.75)', border: '1px solid rgba(212, 175, 55, 0.35)', borderRadius: '12px', padding: '14px', margin: '14px 0' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: '#22c55e', background: 'rgba(34, 197, 94, 0.12)', padding: '3px 8px', borderRadius: '999px', fontWeight: 800 }}>
@@ -479,18 +602,24 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
                 type="button"
                 className="checkout-pay-cta-btn"
                 onClick={handleCheckout}
-                disabled={loading || (isSubscription && !isAgeConfirmed)}
+                disabled={
+                  loading ||
+                  (isSubscription && !isAgeConfirmed) ||
+                  (paymentConfig.disableDirectPayments && gateway !== 'vip_request')
+                }
               >
                 {loading ? (
                   <span className="btn-spinner-wrap">
                     <span className="mini-spinner"></span>
-                    Submitting Payment for Verification...
+                    {gateway === 'vip_request' ? 'Sending VIP Request...' : 'Submitting Payment for Verification...'}
                   </span>
                 ) : (
                   <>
                     <LockIcon size={16} />
                     <span>
-                      {gateway === 'upi_qr'
+                      {gateway === 'vip_request'
+                        ? 'Send VIP Request for Admin Approval'
+                        : gateway === 'upi_qr'
                         ? `Verify & Submit Payment (₹${priceINR} INR)`
                         : `Pay $${priceUSD} USD via Stripe`}
                     </span>

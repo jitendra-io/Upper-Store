@@ -16,6 +16,11 @@ const {
   verifyAdminUpiPayment,
   getUserUpiPayments,
   getSubscriptionEligibility,
+  submitVipRequest,
+  getMyVipRequests,
+  getAdminVipRequests,
+  reviewAdminVipRequest,
+  deleteAdminVipRequest,
 } = require('../controllers/paymentController');
 
 // =======================================================
@@ -44,6 +49,15 @@ router.get('/my-upi-payments', protect, getUserUpiPayments);
 // =======================================================
 router.get('/admin/upi-payments', protectAdmin, getAdminUpiPayments);
 router.post('/admin/verify-upi-payment', protectAdmin, verifyAdminUpiPayment);
+
+// =======================================================
+// VIP Membership Request Routes (User -> Admin Approval)
+// =======================================================
+router.post('/vip-requests', protect, paymentLimiter, submitVipRequest);
+router.get('/my-vip-requests', protect, getMyVipRequests);
+router.get('/admin/vip-requests', protectAdmin, getAdminVipRequests);
+router.post('/admin/vip-requests/:id/review', protectAdmin, reviewAdminVipRequest);
+router.delete('/admin/vip-requests/:id', protectAdmin, deleteAdminVipRequest);
 
 // =======================================================
 // License Management & Public Validation Routes

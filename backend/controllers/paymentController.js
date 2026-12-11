@@ -198,6 +198,12 @@ const resolvePlanDetails = async (productId, plan = 'pro') => {
  */
 const createCheckoutSession = async (req, res) => {
   try {
+    const paymentCfg = await getPaymentConfigHelper();
+    if (paymentCfg.disableDirectPayments) {
+      return res.status(403).json({
+        message: 'Direct card and gateway payments are currently disabled by the administrator.',
+      });
+    }
     const { productId, plan = 'pro', gateway = 'stripe' } = req.body;
     const userEmail = (req.user?.email || '').trim().toLowerCase();
     const userId = req.user?.uid || req.user?.id || 'anon_user';
@@ -1318,6 +1324,12 @@ const cancelSubscription = async (req, res) => {
  */
 const submitUpiPayment = async (req, res) => {
   try {
+    const paymentCfg = await getPaymentConfigHelper();
+    if (paymentCfg.disableDirectPayments) {
+      return res.status(403).json({
+        message: 'Direct UPI and UTR payments are currently disabled by the administrator.',
+      });
+    }
     const userEmail = (req.user?.email || '').trim().toLowerCase();
     if (!userEmail) return res.status(401).json({ message: 'Authentication required.' });
 
@@ -1786,6 +1798,243 @@ const getSubscriptionEligibility = async (req, res) => {
   }
 };
 
+// =======================================================
+// VIP Membership Request Flow (User -> Admin Approval)
+// =======================================================
+
+const submitVipRequest = async (req, res) => {
+  try {
+    const paymentCfg = await getPaymentConfigHelper();
+    if (!paymentCfg.enableVipRequestMode) {
+      return res.status(403).json({
+        message: 'VIP membership requests are currently disabled by the administrator.',
+      });
+    }
+
+    const userEmail = (req.user?.email || '').trim().toLowerCase();
+    if (!userEmail) {
+      return res.status(401).json({ message: 'Authentication required. Please sign in to submit a VIP request.' });
+    }
+
+    const normalizedPlan = normalizeSubscriptionPlan(req.body?.plan);
+    if (!normalizedPlan) {
+      return res.status(400).json({
+        message: 'Validation Error: Please select a valid VIP plan ("pro" or "elite").',
+      });
+    }
+
+    if (req.body?.isAgeConfirmed !== true) {
+      return res.status(400).json({
+        message: 'You must confirm that you are 18 years old or older to request a VIP subscription.',
+      });
+    }
+
+    const cleanNote = String(req.body?.note || '').trim().slice(0, 300);
+
+    const userSnapshot = await db.collection('users').where('email', '==', userEmail).get();
+    if (userSnapshot.empty) {
+      return res.status(404).json({ message: 'User account not found. Please sign in again.' });
+    }
+    const userDoc = userSnapshot.docs[0];
+    const userData = userDoc.data() || {};
+
+    if (userData.isBanned) {
+      return res.status(403).json({
+        message: 'Account Restricted: Banned accounts cannot request VIP memberships.',
+      });
+    }
+
+    // Check active VIP tier hierarchy
+    const currentMem = userData.membership || null;
+    const isActiveVip = Boolean(
+      currentMem &&
+      (currentMem.plan === 'pro' || currentMem.plan === 'elite') &&
+      currentMem.validUntil &&
+      new Date(currentMem.validUntil) > new Date()
+    );
+
+    if (isActiveVip) {
+      if (currentMem.plan === 'elite') {
+        return res.status(409).json({
+          message: 'You already have an active Upper Elite VIP membership.',
+        });
+      }
+      if (currentMem.plan === 'pro' && normalizedPlan === 'pro') {
+        return res.status(409).json({
+          message: 'You already have an active Upper Pro membership. You may request an upgrade to Elite VIP instead.',
+        });
+      }
+    }
+
+    // Prevent duplicate pending requests from the same user
+    const existingSnap = await db.collection('vip_requests').where('userEmail', '==', userEmail).get();
+    const hasPending = existingSnap.docs.some((d) => (d.data() || {}).status === 'pending');
+    if (hasPending) {
+      return res.status(409).json({
+        message: 'You already have a pending VIP request awaiting administrator review.',
+      });
+    }
+
+    const nowIso = new Date().toISOString();
+    const requestId = `VIPREQ-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const planTitle = normalizedPlan === 'elite' ? 'Upper Elite VIP (Annual)' : 'Upper Pro Member (Monthly)';
+    const amountINR = normalizedPlan === 'elite' ? 399 : 99;
+
+    const payload = {
+      requestId,
+      userId: userDoc.id,
+      userEmail,
+      userName: userData.displayName || userEmail.split('@')[0],
+      username: userData.username || '',
+      plan: normalizedPlan,
+      planTitle,
+      amountINR,
+      note: cleanNote,
+      status: 'pending',
+      rejectReason: '',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    const docRef = await db.collection('vip_requests').add(payload);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Your VIP membership request has been submitted for administrator approval.',
+      request: { id: docRef.id, ...payload },
+    });
+  } catch (error) {
+    console.error('Error submitting VIP request:', error);
+    return res.status(500).json({ message: 'Failed to submit VIP request. Please try again.' });
+  }
+};
+
+const getMyVipRequests = async (req, res) => {
+  try {
+    const userEmail = (req.user?.email || '').trim().toLowerCase();
+    if (!userEmail) return res.status(401).json({ message: 'Authentication required.' });
+
+    const snap = await db.collection('vip_requests').where('userEmail', '==', userEmail).get();
+    const requests = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+    return res.json({ success: true, requests });
+  } catch (error) {
+    console.error('Error fetching user VIP requests:', error);
+    return res.status(500).json({ message: 'Failed to fetch VIP requests.' });
+  }
+};
+
+const getAdminVipRequests = async (req, res) => {
+  try {
+    const snap = await db.collection('vip_requests').get();
+    const requests = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+    const stats = {
+      total: requests.length,
+      pending: requests.filter((r) => r.status === 'pending').length,
+      approved: requests.filter((r) => r.status === 'approved').length,
+      rejected: requests.filter((r) => r.status === 'rejected').length,
+    };
+
+    return res.json({ success: true, requests, stats });
+  } catch (error) {
+    console.error('Error fetching admin VIP requests:', error);
+    return res.status(500).json({ message: 'Failed to load VIP membership requests.' });
+  }
+};
+
+const reviewAdminVipRequest = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const action = String(req.body?.action || '').trim().toLowerCase();
+    const rejectReason = String(req.body?.rejectReason || 'Request declined by administrator.').trim().slice(0, 300);
+
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ message: 'Validation Error: Action must be "approve" or "reject".' });
+    }
+
+    const docRef = db.collection('vip_requests').doc(id);
+    const docSnap = await docRef.get();
+    if (!docSnap.exists) {
+      return res.status(404).json({ message: 'VIP request not found.' });
+    }
+
+    const reqData = docSnap.data() || {};
+    if (reqData.status !== 'pending') {
+      return res.status(409).json({
+        message: `This VIP request has already been ${reqData.status}.`,
+      });
+    }
+
+    const nowIso = new Date().toISOString();
+    const reviewer = req.user?.username || req.user?.email || 'admin';
+
+    if (action === 'approve') {
+      const orderId = reqData.requestId || `VIPREQ-${Date.now()}`;
+      const license = await issueLicenseAndFulfillOrder({
+        userEmail: reqData.userEmail,
+        productId: `upper-vip-${reqData.plan}`,
+        productTitle: reqData.planTitle || (reqData.plan === 'elite' ? 'Upper Elite VIP (Annual)' : 'Upper Pro Member (Monthly)'),
+        plan: reqData.plan,
+        amount: 0,
+        currency: 'INR',
+        gateway: 'vip_request',
+        orderId,
+      });
+
+      await docRef.update({
+        status: 'approved',
+        reviewedAt: nowIso,
+        reviewedBy: reviewer,
+        orderId,
+        licenseKey: license?.licenseKey || '',
+        updatedAt: nowIso,
+      });
+
+      return res.json({
+        success: true,
+        message: `Approved ${reqData.planTitle} for ${reqData.userEmail} and sent confirmation email.`,
+      });
+    }
+
+    await docRef.update({
+      status: 'rejected',
+      rejectReason: rejectReason || 'Request declined by administrator.',
+      reviewedAt: nowIso,
+      reviewedBy: reviewer,
+      updatedAt: nowIso,
+    });
+
+    return res.json({
+      success: true,
+      message: `Rejected VIP request from ${reqData.userEmail}.`,
+    });
+  } catch (error) {
+    console.error('Error reviewing VIP request:', error);
+    return res.status(500).json({ message: 'Failed to process VIP request review.' });
+  }
+};
+
+const deleteAdminVipRequest = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const docRef = db.collection('vip_requests').doc(id);
+    const docSnap = await docRef.get();
+    if (!docSnap.exists) {
+      return res.status(404).json({ message: 'VIP request not found.' });
+    }
+    await docRef.delete();
+    return res.json({ success: true, message: 'VIP request deleted.' });
+  } catch (error) {
+    console.error('Error deleting VIP request:', error);
+    return res.status(500).json({ message: 'Failed to delete VIP request.' });
+  }
+};
+
 module.exports = {
   createCheckoutSession,
   handleStripeWebhook,
@@ -1800,5 +2049,10 @@ module.exports = {
   verifyAdminUpiPayment,
   getUserUpiPayments,
   getSubscriptionEligibility,
+  submitVipRequest,
+  getMyVipRequests,
+  getAdminVipRequests,
+  reviewAdminVipRequest,
+  deleteAdminVipRequest,
 };
 

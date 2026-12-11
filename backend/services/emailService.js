@@ -529,7 +529,17 @@ const sendVipSubscriptionEmail = async ({
     { label: 'Effective Start Date', value: startFormatted },
     { label: 'Valid Until', value: endFormatted, color: '#4ade80' },
     { label: 'Order Reference', value: safeOrderId, mono: true },
-    { label: 'Total Paid', value: amount ? `${amount} ${currency}` : (isElite ? '399 INR' : '99 INR') },
+    {
+      label: 'Total Paid',
+      value:
+        amount === 0 || amount === '0'
+          ? `0 ${currency} (Admin Approved)`
+          : amount
+          ? `${amount} ${currency}`
+          : isElite
+          ? '399 INR'
+          : '99 INR',
+    },
   ]);
 
   const htmlContent = buildEmailShell({

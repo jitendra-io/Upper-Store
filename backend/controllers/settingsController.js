@@ -190,6 +190,8 @@ let cachedPaymentConfig = {
   upiId: '9692093386@naviaxis',
   payeeName: 'JITENDRA KUMAR MISHRA',
   autoApproveUpi: false, // Strict review: Admin manually verifies bank/UPI payment before activation
+  disableDirectPayments: false, // Toggle 1: Disable both UPI/UTR and Card/Stripe payments
+  enableVipRequestMode: false, // Toggle 2: Allow logged-in users to send VIP (Pro/Elite) approval requests
   qrImageUrl: '/src/assets/upper-upi-qr.png',
   proMonthlyPriceINR: 99,
   eliteYearlyPriceINR: 399,
@@ -217,6 +219,8 @@ const getPaymentConfigHelper = async () => {
         upiId: data.upiId || '9692093386@naviaxis',
         payeeName: data.payeeName || 'JITENDRA KUMAR MISHRA',
         autoApproveUpi: Boolean(data.autoApproveUpi),
+        disableDirectPayments: Boolean(data.disableDirectPayments),
+        enableVipRequestMode: Boolean(data.enableVipRequestMode),
         qrImageUrl: data.qrImageUrl || '/src/assets/upper-upi-qr.png',
         proMonthlyPriceINR: typeof data.proMonthlyPriceINR === 'number' ? data.proMonthlyPriceINR : 99,
         eliteYearlyPriceINR: typeof data.eliteYearlyPriceINR === 'number' ? data.eliteYearlyPriceINR : 399,
@@ -232,6 +236,8 @@ const getPaymentConfigHelper = async () => {
         upiId: '9692093386@naviaxis',
         payeeName: 'JITENDRA KUMAR MISHRA',
         autoApproveUpi: false,
+        disableDirectPayments: false,
+        enableVipRequestMode: false,
         qrImageUrl: '/src/assets/upper-upi-qr.png',
         proMonthlyPriceINR: 99,
         eliteYearlyPriceINR: 399,
@@ -282,7 +288,7 @@ const getPaymentSettings = async (req, res) => {
  */
 const updatePaymentSettings = async (req, res) => {
   try {
-    const { paymentMode, upiId, payeeName, autoApproveUpi } = req.body;
+    const { paymentMode, upiId, payeeName, autoApproveUpi, disableDirectPayments, enableVipRequestMode } = req.body;
 
     const current = await getPaymentConfigHelper();
     let updatedMode = current.paymentMode;
@@ -323,12 +329,36 @@ const updatePaymentSettings = async (req, res) => {
       updatedAutoApprove = Boolean(autoApproveUpi);
     }
 
+    let updatedDisableDirectPayments = Boolean(current.disableDirectPayments);
+    if (disableDirectPayments !== undefined) {
+      if (typeof disableDirectPayments !== 'boolean') {
+        return res.status(400).json({
+          success: false,
+          message: 'Validation Error: "disableDirectPayments" must be a boolean.',
+        });
+      }
+      updatedDisableDirectPayments = disableDirectPayments;
+    }
+
+    let updatedEnableVipRequestMode = Boolean(current.enableVipRequestMode);
+    if (enableVipRequestMode !== undefined) {
+      if (typeof enableVipRequestMode !== 'boolean') {
+        return res.status(400).json({
+          success: false,
+          message: 'Validation Error: "enableVipRequestMode" must be a boolean.',
+        });
+      }
+      updatedEnableVipRequestMode = enableVipRequestMode;
+    }
+
     const newConfig = {
       ...current,
       paymentMode: updatedMode,
       upiId: updatedUpiId,
       payeeName: updatedPayee,
       autoApproveUpi: updatedAutoApprove,
+      disableDirectPayments: updatedDisableDirectPayments,
+      enableVipRequestMode: updatedEnableVipRequestMode,
       updatedAt: new Date().toISOString(),
       updatedBy: req.user?.username || req.user?.email || 'admin',
     };

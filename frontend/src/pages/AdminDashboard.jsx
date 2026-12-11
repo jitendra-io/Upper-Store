@@ -154,6 +154,8 @@ const AdminDashboard = () => {
     upiId: '',
     payeeName: '',
     autoApproveUpi: false,
+    disableDirectPayments: false,
+    enableVipRequestMode: false,
     qrImageUrl: '/src/assets/upper-upi-qr.png',
   });
   const [loadingPaymentSettings, setLoadingPaymentSettings] = useState(false);
@@ -162,6 +164,15 @@ const AdminDashboard = () => {
   const [processingPaymentId, setProcessingPaymentId] = useState(null);
   const [rejectPromptPaymentId, setRejectPromptPaymentId] = useState(null);
   const [rejectReasonInput, setRejectReasonInput] = useState('');
+
+  // VIP Membership Requests State
+  const [vipRequests, setVipRequests] = useState([]);
+  const [vipRequestStats, setVipRequestStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [loadingVipRequests, setLoadingVipRequests] = useState(false);
+  const [vipRequestFilter, setVipRequestFilter] = useState('all');
+  const [processingVipRequestId, setProcessingVipRequestId] = useState(null);
+  const [rejectPromptVipId, setRejectPromptVipId] = useState(null);
+  const [vipRejectReasonInput, setVipRejectReasonInput] = useState('');
 
   // UI Feedback
   const [submitting, setSubmitting] = useState(false);
@@ -187,6 +198,7 @@ const AdminDashboard = () => {
       fetchPlatformFeeSettings();
       fetchUpiPayments(savedToken);
       fetchPaymentSettings();
+      fetchVipRequests(savedToken);
     }
   }, [navigate]);
 
@@ -221,6 +233,8 @@ const AdminDashboard = () => {
           upiId: data.upiId || '',
           payeeName: data.payeeName || '',
           autoApproveUpi: Boolean(data.autoApproveUpi),
+          disableDirectPayments: Boolean(data.disableDirectPayments),
+          enableVipRequestMode: Boolean(data.enableVipRequestMode),
           qrImageUrl: data.qrImageUrl || '/src/assets/upper-upi-qr.png',
         });
       }
@@ -228,6 +242,72 @@ const AdminDashboard = () => {
       console.warn('Failed to fetch payment config:', err);
     } finally {
       setLoadingPaymentSettings(false);
+    }
+  };
+
+  const fetchVipRequests = async (currentToken) => {
+    const activeTok = currentToken || token || localStorage.getItem('adminToken');
+    if (!activeTok) return;
+    setLoadingVipRequests(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/payments/admin/vip-requests`, {
+        headers: { Authorization: `Bearer ${activeTok}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setVipRequests(Array.isArray(data.requests) ? data.requests : []);
+        if (data.stats) setVipRequestStats(data.stats);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch VIP requests:', err);
+    } finally {
+      setLoadingVipRequests(false);
+    }
+  };
+
+  const handleReviewVipRequest = async (requestId, action, rejectReason = '') => {
+    setProcessingVipRequestId(requestId);
+    try {
+      const res = await fetch(`${API_BASE}/api/payments/admin/vip-requests/${requestId}/review`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token || localStorage.getItem('adminToken')}`,
+        },
+        body: JSON.stringify({ action, rejectReason }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to review VIP request.');
+      setMessage({ type: 'success', text: data.message });
+      setRejectPromptVipId(null);
+      setVipRejectReasonInput('');
+      fetchVipRequests();
+      fetchUsers();
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message || 'Failed to process VIP request.' });
+    } finally {
+      setProcessingVipRequestId(null);
+    }
+  };
+
+  const handleDeleteVipRequest = async (requestId) => {
+    if (!window.confirm('Delete this VIP membership request permanently?')) return;
+    setProcessingVipRequestId(requestId);
+    try {
+      const res = await fetch(`${API_BASE}/api/payments/admin/vip-requests/${requestId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token || localStorage.getItem('adminToken')}`,
+        },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Failed to delete VIP request.');
+      setMessage({ type: 'success', text: data.message });
+      fetchVipRequests();
+    } catch (err) {
+      setMessage({ type: 'error', text: err.message || 'Failed to delete VIP request.' });
+    } finally {
+      setProcessingVipRequestId(null);
     }
   };
 
@@ -2968,6 +3048,7 @@ const AdminDashboard = () => {
               onClick={() => {
                 fetchUpiPayments();
                 fetchPaymentSettings();
+                fetchVipRequests();
               }}
               disabled={loadingUpiPayments}
             >
@@ -3077,6 +3158,64 @@ const AdminDashboard = () => {
                     : 'Recommended: Admin verifies money received in UPI/bank app before approving VIP subscription. This prevents fake UTR submissions.'}
                 </span>
               </div>
+
+              <div className="setting-field">
+                <label className="field-title-label">Disable Direct Payments (UPI, UTR &amp; Card):</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="auto-approve-toggle-btn"
+                    onClick={() =>
+                      handleSavePaymentSettings({ disableDirectPayments: !paymentSettings.disableDirectPayments })
+                    }
+                    disabled={savingPaymentSettings}
+                  >
+                    {paymentSettings.disableDirectPayments ? <ToggleOnIcon size={26} /> : <ToggleOffIcon size={26} />}
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: paymentSettings.disableDirectPayments ? '#ef4444' : '#94a3b8',
+                      }}
+                    >
+                      {paymentSettings.disableDirectPayments
+                        ? 'DIRECT PAYMENTS DISABLED (UPI, UTR & Card Hidden)'
+                        : 'DIRECT PAYMENTS ENABLED (UPI, UTR & Card Active)'}
+                    </span>
+                  </button>
+                </div>
+                <span className="field-hint">
+                  When ON, hides UPI QR, UTR input, and Card/Stripe checkout from users and blocks direct payment APIs.
+                </span>
+              </div>
+
+              <div className="setting-field">
+                <label className="field-title-label">Show &quot;Request Selected VIP (Pro or Elite)&quot; Mode:</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className="auto-approve-toggle-btn"
+                    onClick={() =>
+                      handleSavePaymentSettings({ enableVipRequestMode: !paymentSettings.enableVipRequestMode })
+                    }
+                    disabled={savingPaymentSettings}
+                  >
+                    {paymentSettings.enableVipRequestMode ? <ToggleOnIcon size={26} /> : <ToggleOffIcon size={26} />}
+                    <span
+                      style={{
+                        fontWeight: 700,
+                        color: paymentSettings.enableVipRequestMode ? '#10b981' : '#94a3b8',
+                      }}
+                    >
+                      {paymentSettings.enableVipRequestMode
+                        ? 'VIP REQUEST MODE ON (Users Can Request Pro / Elite)'
+                        : 'VIP REQUEST MODE OFF'}
+                    </span>
+                  </button>
+                </div>
+                <span className="field-hint">
+                  Signed-in users can request Pro or Elite VIP access. Approve, reject, or delete requests below.
+                </span>
+              </div>
             </div>
 
             <div className="payment-upi-details-row">
@@ -3089,6 +3228,173 @@ const AdminDashboard = () => {
                 <code className="detail-vpa">{paymentSettings.upiId}</code>
               </div>
             </div>
+          </div>
+
+          {/* VIP Membership Requests Card */}
+          <div className="admin-card" style={{ marginBottom: '1.5rem' }}>
+            <div className="card-header-row" style={{ marginBottom: '1rem', flexWrap: 'wrap', gap: '0.8rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CrownIcon size={18} style={{ color: '#ffd700' }} />
+                <h4 style={{ margin: 0 }}>
+                  VIP Membership Requests ({vipRequestStats.pending} Pending)
+                </h4>
+              </div>
+
+              <div className="payment-filter-pills" style={{ flexWrap: 'wrap' }}>
+                {['all', 'pending', 'approved', 'rejected'].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    className={`filter-pill ${vipRequestFilter === st ? 'active' : ''}`}
+                    onClick={() => setVipRequestFilter(st)}
+                  >
+                    {st.charAt(0).toUpperCase() + st.slice(1)} (
+                    {st === 'all' ? vipRequests.length : vipRequestStats[st] || 0})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loadingVipRequests ? (
+              <div className="empty-state">
+                <p>Loading VIP membership requests...</p>
+              </div>
+            ) : (() => {
+              const filteredReqs = vipRequests.filter(
+                (r) => vipRequestFilter === 'all' || r.status === vipRequestFilter
+              );
+              if (filteredReqs.length === 0) {
+                return (
+                  <div className="empty-state">
+                    <p>No VIP membership requests for this filter.</p>
+                  </div>
+                );
+              }
+              return (
+                <div className="table-responsive">
+                  <table className="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Request</th>
+                        <th>User</th>
+                        <th>Plan</th>
+                        <th>Note</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredReqs.map((reqItem) => {
+                        const isPending = reqItem.status === 'pending';
+                        const isBusy = processingVipRequestId === reqItem.id;
+                        return (
+                          <tr key={reqItem.id}>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <div><code>{reqItem.requestId}</code></div>
+                              <div style={{ fontSize: '0.72rem', color: '#9494A0' }}>
+                                {reqItem.createdAt ? new Date(reqItem.createdAt).toLocaleString() : '—'}
+                              </div>
+                            </td>
+                            <td>
+                              <div style={{ fontWeight: 600 }}>{reqItem.userName}</div>
+                              <div style={{ fontSize: '0.75rem', color: '#9494A0' }}>{reqItem.userEmail}</div>
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <span
+                                style={{
+                                  fontWeight: 700,
+                                  color: reqItem.plan === 'elite' ? '#ff4d4d' : '#ffd700',
+                                }}
+                              >
+                                {reqItem.plan === 'elite' ? 'Elite VIP' : 'Pro Member'}
+                              </span>
+                            </td>
+                            <td style={{ maxWidth: '220px', wordBreak: 'break-word', fontSize: '0.8rem' }}>
+                              {reqItem.note || <span style={{ color: '#6b7280' }}>—</span>}
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap' }}>
+                              <span
+                                className={`status-badge ${
+                                  reqItem.status === 'approved'
+                                    ? 'approved'
+                                    : reqItem.status === 'rejected'
+                                    ? 'rejected'
+                                    : 'pending'
+                                }`}
+                              >
+                                {reqItem.status?.toUpperCase()}
+                              </span>
+                            </td>
+                            <td>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
+                                {isPending && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="admin-btn primary"
+                                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.76rem' }}
+                                      disabled={isBusy}
+                                      onClick={() => handleReviewVipRequest(reqItem.id, 'approve')}
+                                    >
+                                      {isBusy ? '...' : 'Approve'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="admin-btn secondary"
+                                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.76rem' }}
+                                      disabled={isBusy}
+                                      onClick={() => {
+                                        setRejectPromptVipId(
+                                          rejectPromptVipId === reqItem.id ? null : reqItem.id
+                                        );
+                                        setVipRejectReasonInput('');
+                                      }}
+                                    >
+                                      Reject
+                                    </button>
+                                  </>
+                                )}
+                                <button
+                                  type="button"
+                                  className="admin-btn danger"
+                                  style={{ padding: '0.35rem 0.65rem', fontSize: '0.76rem' }}
+                                  disabled={isBusy}
+                                  onClick={() => handleDeleteVipRequest(reqItem.id)}
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                              {rejectPromptVipId === reqItem.id && (
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' }}>
+                                  <input
+                                    type="text"
+                                    placeholder="Rejection reason (optional)"
+                                    value={vipRejectReasonInput}
+                                    onChange={(e) => setVipRejectReasonInput(e.target.value)}
+                                    style={{ padding: '0.35rem 0.55rem', fontSize: '0.78rem', minWidth: '160px', flex: 1 }}
+                                  />
+                                  <button
+                                    type="button"
+                                    className="admin-btn danger"
+                                    style={{ padding: '0.35rem 0.65rem', fontSize: '0.76rem' }}
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleReviewVipRequest(reqItem.id, 'reject', vipRejectReasonInput)
+                                    }
+                                  >
+                                    Confirm Reject
+                                  </button>
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Transactions List */}

@@ -33,6 +33,8 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
   // UPI QR Payment State
   const [upiUtr, setUpiUtr] = useState('');
   const [payerUpiId, setPayerUpiId] = useState('');
+  const [vipRequestNote, setVipRequestNote] = useState('');
+  const [myVipRequests, setMyVipRequests] = useState([]);
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [pendingSubmission, setPendingSubmission] = useState(null);
   const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
@@ -41,6 +43,8 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
     upiId: '',
     payeeName: 'Upper Store Official',
     autoApproveUpi: false,
+    disableDirectPayments: false,
+    enableVipRequestMode: false,
   });
 
   // Fetch Eligibility Status from Backend
@@ -70,19 +74,48 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
     if (!isOpen) return;
 
     setIsAgeConfirmed(false);
+    setVipRequestNote('');
     fetchEligibility();
+
+    const fetchMyRequests = async () => {
+      if (!isLoggedIn) {
+        setMyVipRequests([]);
+        return;
+      }
+      try {
+        const token = localStorage.getItem('upper_user_token');
+        if (!token) return;
+        const res = await fetch(`${API_BASE}/api/payments/my-vip-requests`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setMyVipRequests(Array.isArray(data.requests) ? data.requests : []);
+        }
+      } catch (_) {}
+    };
+    fetchMyRequests();
 
     const fetchConfig = async () => {
       try {
         const res = await fetch(`${API_BASE}/api/settings/payment-config`);
         if (res.ok) {
           const data = await res.json();
+          const disableDirect = Boolean(data.disableDirectPayments);
+          const enableVipReq = Boolean(data.enableVipRequestMode);
           setPaymentConfig({
             paymentMode: data.paymentMode || 'upi_qr',
             upiId: data.upiId || '',
             payeeName: data.payeeName || 'Upper Store Official',
             autoApproveUpi: Boolean(data.autoApproveUpi),
+            disableDirectPayments: disableDirect,
+            enableVipRequestMode: enableVipReq,
           });
+          if (disableDirect && enableVipReq) {
+            setGateway('vip_request');
+          } else if (!disableDirect) {
+            setGateway('upi_qr');
+          }
         }
       } catch (err) {
         console.warn('Could not fetch payment config:', err);
@@ -182,6 +215,58 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
     }
 
     setError(null);
+
+    // ==========================================
+    // 0. VIP MEMBERSHIP REQUEST FLOW (ADMIN APPROVAL)
+    // ==========================================
+    if (gateway === 'vip_request') {
+      if (!paymentConfig.enableVipRequestMode) {
+        setError('VIP membership requests are currently disabled by the administrator.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const token = localStorage.getItem('upper_user_token');
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(`${API_BASE}/api/payments/vip-requests`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            plan: selectedPlan,
+            note: vipRequestNote.trim(),
+            isAgeConfirmed: true,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || 'Failed to submit VIP request.');
+        }
+
+        setPendingSubmission({
+          utrNumber: data.request?.requestId || 'VIP-REQ',
+          planName: activePlan.name,
+          amount: activePlan.priceINR,
+          orderId: data.request?.requestId || 'VIP-REQ',
+          isVipRequest: true,
+        });
+        if (data.request) {
+          setMyVipRequests((prev) => [data.request, ...prev]);
+        }
+      } catch (err) {
+        setError(err.message || 'Failed to submit VIP request.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (paymentConfig.disableDirectPayments) {
+      setError('Direct UPI, UTR, and Card payments are currently disabled by the administrator.');
+      return;
+    }
 
     // ==========================================
     // 1. REAL UPI QR PAYMENT FLOW
@@ -407,17 +492,22 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
                   <span className="detail-val">{pendingSubmission.orderId}</span>
                 </div>
                 <div className="pending-detail-row">
-                  <span className="detail-label">Submitted UTR / Ref No:</span>
+                  <span className="detail-label">
+                    {pendingSubmission.isVipRequest ? 'Request ID:' : 'Submitted UTR / Ref No:'}
+                  </span>
                   <span className="detail-val highlight-mono">{pendingSubmission.utrNumber}</span>
                 </div>
-                <div className="pending-detail-row">
-                  <span className="detail-label">Amount Transferred:</span>
-                  <span className="detail-val font-gold">₹{pendingSubmission.amount} INR</span>
-                </div>
+                {!pendingSubmission.isVipRequest && (
+                  <div className="pending-detail-row">
+                    <span className="detail-label">Amount Transferred:</span>
+                    <span className="detail-val font-gold">₹{pendingSubmission.amount} INR</span>
+                  </div>
+                )}
                 <div className="pending-detail-row">
                   <span className="detail-label">Verification Status:</span>
                   <span className="status-pill pending-pill">
-                    <span className="pulse-dot"></span> Pending Admin Verification
+                    <span className="pulse-dot"></span>
+                    {pendingSubmission.isVipRequest ? 'Pending Admin Approval' : 'Pending Admin Verification'}
                   </span>
                 </div>
               </div>
@@ -425,7 +515,9 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
               <div className="pending-notice-card">
                 <CheckIcon size={14} style={{ color: '#22c55e', flexShrink: 0, marginTop: '2px' }} />
                 <span>
-                  Our administration team checks bank receipts regularly. Once confirmed, your official VIP badge, ₹0 platform fee waiver, and cryptographic license key will activate automatically on your account.
+                  {pendingSubmission.isVipRequest
+                    ? 'Your VIP request has been delivered to the administrator. Once approved, your VIP badge, avatar ring, ₹0 platform fee waiver, and full confirmation email will be activated automatically.'
+                    : 'Our administration team checks bank receipts regularly. Once confirmed, your official VIP badge, ₹0 platform fee waiver, and cryptographic license key will activate automatically on your account.'}
                 </span>
               </div>
 
@@ -642,36 +734,105 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
               </div>
 
               {/* PAYMENT GATEWAY SELECTOR */}
-              <div className="vip-gateway-row">
-                <span className="gateway-title">Select Payment Mode:</span>
-                <div className="vip-gateway-buttons">
-                  <label className={`vip-gateway-chip ${gateway === 'upi_qr' ? 'active' : ''}`}>
-                    <input
-                      type="radio"
-                      name="vip-gateway"
-                      value="upi_qr"
-                      checked={gateway === 'upi_qr'}
-                      onChange={() => setGateway('upi_qr')}
-                    />
-                    <QrCodeIcon size={15} style={{ color: '#ffd700' }} />
-                    <span>Instant UPI Payment (PhonePe • GPay • Paytm • BHIM)</span>
-                  </label>
-                  <label className={`vip-gateway-chip ${gateway === 'stripe' ? 'active' : ''}`}>
-                    <input
-                      type="radio"
-                      name="vip-gateway"
-                      value="stripe"
-                      checked={gateway === 'stripe'}
-                      onChange={() => setGateway('stripe')}
-                    />
-                    <CreditCardIcon size={15} />
-                    <span>International Cards (USD $4.99)</span>
-                  </label>
+              {(!paymentConfig.disableDirectPayments || paymentConfig.enableVipRequestMode) ? (
+                <div className="vip-gateway-row">
+                  <span className="gateway-title">
+                    {paymentConfig.disableDirectPayments ? 'VIP Access Request:' : 'Select Payment Mode:'}
+                  </span>
+                  <div className="vip-gateway-buttons">
+                    {!paymentConfig.disableDirectPayments && (
+                      <>
+                        <label className={`vip-gateway-chip ${gateway === 'upi_qr' ? 'active' : ''}`}>
+                          <input
+                            type="radio"
+                            name="vip-gateway"
+                            value="upi_qr"
+                            checked={gateway === 'upi_qr'}
+                            onChange={() => setGateway('upi_qr')}
+                          />
+                          <QrCodeIcon size={15} style={{ color: '#ffd700' }} />
+                          <span>Instant UPI Payment (PhonePe • GPay • Paytm • BHIM)</span>
+                        </label>
+                        <label className={`vip-gateway-chip ${gateway === 'stripe' ? 'active' : ''}`}>
+                          <input
+                            type="radio"
+                            name="vip-gateway"
+                            value="stripe"
+                            checked={gateway === 'stripe'}
+                            onChange={() => setGateway('stripe')}
+                          />
+                          <CreditCardIcon size={15} />
+                          <span>International Cards (USD $4.99)</span>
+                        </label>
+                      </>
+                    )}
+
+                    {paymentConfig.enableVipRequestMode && (
+                      <label className={`vip-gateway-chip ${gateway === 'vip_request' ? 'active' : ''}`}>
+                        <input
+                          type="radio"
+                          name="vip-gateway"
+                          value="vip_request"
+                          checked={gateway === 'vip_request'}
+                          onChange={() => setGateway('vip_request')}
+                        />
+                        <CrownIcon size={15} style={{ color: '#ffd700' }} />
+                        <span>Request Selected VIP ({activePlan.name})</span>
+                      </label>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="vip-error-banner" style={{ marginBottom: '14px' }}>
+                  Direct UPI, UTR, and Card payments are currently disabled by the administrator.
+                </div>
+              )}
+
+              {/* PENDING VIP REQUEST NOTICE (IF USER ALREADY SUBMITTED ONE) */}
+              {(() => {
+                const pendingVipReq = myVipRequests.find((r) => r.status === 'pending');
+                if (!pendingVipReq) return null;
+                return (
+                  <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#fde68a' }}>
+                    <strong>Pending VIP Request ({pendingVipReq.requestId}):</strong> Your request for <strong>{pendingVipReq.planTitle}</strong> is awaiting administrator approval. You will receive an email once reviewed.
+                  </div>
+                );
+              })()}
+
+              {/* VIP REQUEST FORM BOX */}
+              {gateway === 'vip_request' && paymentConfig.enableVipRequestMode && (
+                <div className="vip-upi-box" style={{ borderColor: 'rgba(224, 35, 28, 0.35)' }}>
+                  <div className="upi-box-header">
+                    <div className="upi-badge-tag">
+                      <CrownIcon size={12} style={{ color: '#ffd700' }} />
+                      <span>DIRECT ADMIN VIP REQUEST • NO PAYMENT REQUIRED NOW</span>
+                    </div>
+                    <span className="upi-exact-amount">
+                      Selected Tier: <strong>{activePlan.name}</strong>
+                    </span>
+                  </div>
+                  <div className="upi-utr-form-section" style={{ marginTop: '10px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#f1f5f9', marginBottom: '6px' }}>
+                      Optional Note to Administrator:
+                    </label>
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      className="utr-text-input"
+                      style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical' }}
+                      placeholder={`Tell admin why you are requesting ${activePlan.name} (optional)...`}
+                      value={vipRequestNote}
+                      onChange={(e) => setVipRequestNote(e.target.value)}
+                    />
+                    <span className="utr-helper-text">
+                      * You must be signed in to send a VIP request. Upon admin approval, your badge, ring, and full email confirmation are activated automatically.
+                    </span>
+                  </div>
+                </div>
+              )}
 
               {/* REAL UPI PAYMENT BOX */}
-              {gateway === 'upi_qr' && (
+              {!paymentConfig.disableDirectPayments && gateway === 'upi_qr' && (
                 <div className="vip-upi-box">
                   <div className="upi-box-header">
                     <div className="upi-badge-tag">
@@ -787,19 +948,36 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
               {/* SUBSCRIBE CTA */}
               <button
                 type="button"
-                className={`vip-subscribe-btn ${selectedPlan === 'elite' ? 'btn-elite' : 'btn-pro'} ${isBanned || !isAgeConfirmed ? 'disabled' : ''}`}
+                className={`vip-subscribe-btn ${selectedPlan === 'elite' ? 'btn-elite' : 'btn-pro'} ${
+                  isBanned ||
+                  !isAgeConfirmed ||
+                  (paymentConfig.disableDirectPayments && gateway !== 'vip_request')
+                    ? 'disabled'
+                    : ''
+                }`}
                 onClick={handleSubscribe}
-                disabled={loading || isBanned || !isAgeConfirmed}
+                disabled={
+                  loading ||
+                  isBanned ||
+                  !isAgeConfirmed ||
+                  (paymentConfig.disableDirectPayments && gateway !== 'vip_request')
+                }
               >
                 {loading ? (
                   <span className="vip-spinner-wrap">
                     <span className="vip-spinner"></span>
-                    Submitting Payment for Verification...
+                    {gateway === 'vip_request'
+                      ? 'Sending VIP Request...'
+                      : 'Submitting Payment for Verification...'}
                   </span>
+                ) : !isLoggedIn && gateway === 'vip_request' ? (
+                  <span>Sign In to Request {activePlan.name}</span>
+                ) : gateway === 'vip_request' ? (
+                  <span>Send {activePlan.name} Request to Admin</span>
                 ) : gateway === 'upi_qr' ? (
                   <span>Verify &amp; Activate VIP Membership (₹{activePlan.priceINR})</span>
                 ) : (
-                  <span>Upgrade via Stripe ($4.99 USD)</span>
+                  <span>Upgrade via Stripe (${activePlan.priceUSD} USD)</span>
                 )}
               </button>
 
