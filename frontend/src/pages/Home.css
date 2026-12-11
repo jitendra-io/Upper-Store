@@ -65,69 +65,6 @@ body.home-swiss-active .navbar {
   border-bottom: 1px solid var(--border-hairline) !important;
 }
 
-/* Precision Custom Cursor (Desktop Pointer Only) */
-#swiss-cursor-dot,
-#swiss-cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  transition: opacity 0.2s ease, width 0.22s ease, height 0.22s ease, border-color 0.2s ease, background-color 0.2s ease;
-  will-change: transform;
-}
-
-#swiss-cursor-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--text-primary);
-  margin-left: -3px;
-  margin-top: -3px;
-}
-
-#swiss-cursor-ring {
-  width: 28px;
-  height: 28px;
-  border-radius: 9999px;
-  border: 1.25px solid var(--border-strong);
-  margin-left: -14px;
-  margin-top: -14px;
-}
-
-body.cursor-active #swiss-cursor-dot,
-body.cursor-active #swiss-cursor-ring {
-  opacity: 1;
-}
-
-body.cursor-hover #swiss-cursor-ring {
-  width: 40px;
-  height: 40px;
-  margin-left: -20px;
-  margin-top: -20px;
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-}
-
-body.cursor-hover #swiss-cursor-dot {
-  background-color: var(--accent);
-}
-
-body.cursor-down #swiss-cursor-ring {
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  margin-top: -11px;
-}
-
-@media (hover: none), (pointer: coarse) {
-  #swiss-cursor-dot,
-  #swiss-cursor-ring {
-    display: none !important;
-  }
-}
-
 /* Wrapper */
 .swiss-home-wrapper {
   max-width: 1280px;

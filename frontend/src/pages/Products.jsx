@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import ProductDetailModal from '../components/ProductDetailModal';
 import ProductReviewsModal from '../components/ProductReviewsModal';
@@ -96,8 +95,6 @@ const Products = () => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const deckTrackRef = useRef(null);
   const filterDropdownRef = useRef(null);
-  const cursorDotRef = useRef(null);
-  const cursorRingRef = useRef(null);
 
   // Apply Swiss-Industrial body class & theme attribute while on Products page
   useEffect(() => {
@@ -111,54 +108,6 @@ const Products = () => {
     return () => {
       document.body.classList.remove('products-swiss-active', 'cursor-active', 'cursor-hover', 'cursor-down');
       document.documentElement.removeAttribute('data-theme');
-    };
-  }, []);
-
-  // Precision Custom Cursor (Desktop fine pointer only, portaled to body)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-    const dot = cursorDotRef.current;
-    const ring = cursorRingRef.current;
-    if (!dot || !ring) return;
-
-    let mouseX = -100, mouseY = -100;
-    let ringX = -100, ringY = -100;
-    let rafId = null;
-
-    const onMouseMove = (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      document.body.classList.add('cursor-active');
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      const interactive = e.target.closest('button, a, input, [data-cursor="interactive"]');
-      document.body.classList.toggle('cursor-hover', Boolean(interactive));
-    };
-
-    const onMouseDown = () => document.body.classList.add('cursor-down');
-    const onMouseUp = () => document.body.classList.remove('cursor-down');
-    const onMouseLeave = () => document.body.classList.remove('cursor-active');
-
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    document.addEventListener('mouseleave', onMouseLeave);
-
-    const tick = () => {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -404,13 +353,6 @@ const Products = () => {
 
   return (
     <div className="products-container products-swiss-edition">
-      {typeof document !== 'undefined' && createPortal(
-        <>
-          <div id="swiss-cursor-dot" ref={cursorDotRef} aria-hidden="true" />
-          <div id="swiss-cursor-ring" ref={cursorRingRef} aria-hidden="true" />
-        </>,
-        document.body
-      )}
       <header className="products-header">
         <div className="products-header-action-row">
           <div className="swiss-directory-pill">
