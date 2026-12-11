@@ -174,15 +174,32 @@ function AppContent() {
 
   const isAdmin = location.pathname.startsWith('/admin');
 
-  // Track daily site visit (IP + visits/day only, skips admin routes)
+  // Track daily site visit (IP + device + visits/day, skips admin routes)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.location.pathname.startsWith('/admin')) return;
     const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
-    fetch(`${API_BASE}/api/visitors/track`, {
-      method: 'POST',
-      keepalive: true,
-    }).catch(() => {});
+
+    const sendVisitTrack = async () => {
+      let deviceModel = '';
+      let platform = '';
+      try {
+        if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform']);
+          deviceModel = hints?.model || '';
+          platform = hints?.platform || navigator.userAgentData.platform || '';
+        }
+      } catch (_) {}
+
+      fetch(`${API_BASE}/api/visitors/track`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceModel, platform }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    sendVisitTrack();
   }, []);
   const exactKnownPaths = [
     '/',

@@ -29,19 +29,80 @@ const getTodayDateKey = () => {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 };
 
-// @desc    Track a site visit (stores ONLY IP address, date, and daily visit count)
+/**
+ * Derive a clean, human-readable device name from Client Hints + User-Agent.
+ */
+const resolveDeviceName = (req) => {
+  const rawUa = String(req.headers['user-agent'] || '');
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const hintedModel = String(body.deviceModel || '')
+    .replace(/[^\w\s.+/-]/g, '')
+    .trim()
+    .slice(0, 48);
+  const hintedPlatform = String(body.platform || '')
+    .replace(/[^\w\s.+/-]/g, '')
+    .trim()
+    .slice(0, 24);
+
+  // Browser detection
+  let browser = '';
+  if (/Edg\//i.test(rawUa)) browser = 'Edge';
+  else if (/OPR\/|Opera/i.test(rawUa)) browser = 'Opera';
+  else if (/SamsungBrowser/i.test(rawUa)) browser = 'Samsung Browser';
+  else if (/Chrome|CriOS/i.test(rawUa)) browser = 'Chrome';
+  else if (/Firefox|FxiOS/i.test(rawUa)) browser = 'Firefox';
+  else if (/Safari/i.test(rawUa) && !/Chrome|CriOS/i.test(rawUa)) browser = 'Safari';
+
+  // OS & device detection
+  let deviceLabel = '';
+  if (/iPhone/i.test(rawUa)) {
+    deviceLabel = 'iPhone (iOS)';
+  } else if (/iPad/i.test(rawUa)) {
+    deviceLabel = 'iPad (iPadOS)';
+  } else if (/Android/i.test(rawUa) || /^Android$/i.test(hintedPlatform)) {
+    let model = hintedModel;
+    if (!model) {
+      const androidMatch = rawUa.match(/Android\s+[^;)]+;\s*([^;)]+?)(?:\s+Build\/|[;)])/i);
+      const parsedModel = androidMatch && androidMatch[1] ? androidMatch[1].trim() : '';
+      if (parsedModel && parsedModel.toUpperCase() !== 'K') {
+        model = parsedModel.slice(0, 48);
+      }
+    }
+    deviceLabel = model ? `${model} (Android)` : 'Android Device';
+  } else if (/Windows/i.test(rawUa) || /^Windows$/i.test(hintedPlatform)) {
+    deviceLabel = hintedModel ? `${hintedModel} (Windows)` : 'Windows PC';
+  } else if (/Macintosh|Mac OS X/i.test(rawUa) || /^macOS$/i.test(hintedPlatform)) {
+    deviceLabel = hintedModel ? `${hintedModel} (macOS)` : 'Mac (macOS)';
+  } else if (/CrOS/i.test(rawUa) || /^Chrome OS$/i.test(hintedPlatform)) {
+    deviceLabel = 'Chromebook';
+  } else if (/Linux/i.test(rawUa) || /^Linux$/i.test(hintedPlatform)) {
+    deviceLabel = hintedModel ? `${hintedModel} (Linux)` : 'Linux PC';
+  } else if (hintedModel) {
+    deviceLabel = hintedPlatform ? `${hintedModel} (${hintedPlatform})` : hintedModel;
+  } else if (/bot|crawler|spider|preview|whatsapp|telegram/i.test(rawUa)) {
+    deviceLabel = 'Bot / Link Preview';
+  } else {
+    deviceLabel = 'Unknown Device';
+  }
+
+  return (browser ? `${deviceLabel} · ${browser}` : deviceLabel).slice(0, 96);
+};
+
+// @desc    Track a site visit (stores IP address, device name, date, and daily visit count)
 // @route   POST /api/visitors/track
 // @access  Public
 const trackVisit = async (req, res) => {
   try {
     const ip = getClientIp(req);
     const date = getTodayDateKey();
+    const deviceName = resolveDeviceName(req);
     const safeIpKey = ip.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
     const docId = `${date}_${safeIpKey}`;
 
     await db.collection(COLLECTION).doc(docId).set(
       {
         ip,
+        deviceName,
         date,
         visits: FieldValue.increment(1),
         updatedAt: new Date().toISOString(),
@@ -76,6 +137,7 @@ const getVisitors = async (req, res) => {
       records.push({
         id: doc.id,
         ip: data.ip || 'unknown',
+        deviceName: data.deviceName || 'Unknown Device',
         date: data.date || '',
         visits: Number(data.visits) || 1,
       });

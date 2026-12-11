@@ -3773,13 +3773,13 @@ const AdminDashboard = () => {
               <div>
                 <h3>Site Visitors (Daily IP Tracker)</h3>
                 <span style={{ fontSize: '0.78rem', color: '#9494A0' }}>
-                  Tracks only visitor IP address and daily visit count ({visitorSummary.uniqueIps} unique IPs · {visitorSummary.totalVisits} total visits)
+                  Tracks visitor IP address, device name, and daily visit count ({visitorSummary.uniqueIps} unique IPs · {visitorSummary.totalVisits} total visits)
                 </span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
                 <input
                   type="text"
-                  placeholder="Filter by IP..."
+                  placeholder="Filter by IP or device..."
                   value={visitorIpSearch}
                   onChange={(e) => setVisitorIpSearch(e.target.value)}
                   style={{ padding: '0.45rem 0.75rem', fontSize: '0.82rem', minWidth: '150px' }}
@@ -3833,9 +3833,11 @@ const AdminDashboard = () => {
                 <p>Loading visitor IP records...</p>
               </div>
             ) : (() => {
+              const searchTerm = visitorIpSearch.trim().toLowerCase();
               const filteredVisitors = visitorRecords.filter((row) =>
-                !visitorIpSearch.trim() ||
-                row.ip.toLowerCase().includes(visitorIpSearch.trim().toLowerCase())
+                !searchTerm ||
+                row.ip.toLowerCase().includes(searchTerm) ||
+                (row.deviceName || '').toLowerCase().includes(searchTerm)
               );
               if (filteredVisitors.length === 0) {
                 return (
@@ -3851,6 +3853,7 @@ const AdminDashboard = () => {
                       <tr>
                         <th>Date</th>
                         <th>IP Address</th>
+                        <th>Device</th>
                         <th>Visits Per Day</th>
                       </tr>
                     </thead>
@@ -3859,6 +3862,7 @@ const AdminDashboard = () => {
                         <tr key={row.id}>
                           <td><code>{row.date}</code></td>
                           <td><code>{row.ip}</code></td>
+                          <td>{row.deviceName || 'Unknown Device'}</td>
                           <td><strong>{row.visits}</strong></td>
                         </tr>
                       ))}
