@@ -1866,13 +1866,50 @@ const submitVipRequest = async (req, res) => {
       }
     }
 
-    // Prevent duplicate pending requests from the same user
+    // Cooldown & duplicate checks per email:
+    // 1. Pending request already exists -> block
+    // 2. Rejected request -> 7-day cooldown for the same email
+    // 3. Any request already sent -> 3-day cooldown for the same email
     const existingSnap = await db.collection('vip_requests').where('userEmail', '==', userEmail).get();
-    const hasPending = existingSnap.docs.some((d) => (d.data() || {}).status === 'pending');
-    if (hasPending) {
+    const nowMs = Date.now();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+    const existingDocs = existingSnap.docs
+      .map((d) => d.data() || {})
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+    const pendingDoc = existingDocs.find((r) => r.status === 'pending');
+    if (pendingDoc) {
       return res.status(409).json({
         message: 'You already have a pending VIP request awaiting administrator review.',
       });
+    }
+
+    const latestRejected = existingDocs.find((r) => r.status === 'rejected');
+    if (latestRejected) {
+      const rejTime = new Date(latestRejected.reviewedAt || latestRejected.updatedAt || latestRejected.createdAt).getTime();
+      if (Number.isFinite(rejTime) && nowMs < rejTime + SEVEN_DAYS_MS) {
+        const remainingMs = rejTime + SEVEN_DAYS_MS - nowMs;
+        const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+        return res.status(429).json({
+          message: `Your previous VIP request was rejected. You cannot send another request with this email for ${remainingDays} more day(s) (7-day cooldown).`,
+          cooldownUntil: new Date(rejTime + SEVEN_DAYS_MS).toISOString(),
+        });
+      }
+    }
+
+    const latestSent = existingDocs[0];
+    if (latestSent && latestSent.createdAt) {
+      const sentTime = new Date(latestSent.createdAt).getTime();
+      if (Number.isFinite(sentTime) && nowMs < sentTime + THREE_DAYS_MS) {
+        const remainingMs = sentTime + THREE_DAYS_MS - nowMs;
+        const remainingDays = Math.ceil(remainingMs / (24 * 60 * 60 * 1000));
+        return res.status(429).json({
+          message: `You already sent a VIP request to the administrator. Please wait ${remainingDays} more day(s) (3-day cooldown).`,
+          cooldownUntil: new Date(sentTime + THREE_DAYS_MS).toISOString(),
+        });
+      }
     }
 
     const nowIso = new Date().toISOString();

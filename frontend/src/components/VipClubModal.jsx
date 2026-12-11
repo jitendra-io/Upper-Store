@@ -788,15 +788,44 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
                 </div>
               )}
 
-              {/* PENDING VIP REQUEST NOTICE (IF USER ALREADY SUBMITTED ONE) */}
+              {/* VIP REQUEST COOLDOWN / PENDING NOTICE */}
               {(() => {
+                const nowMs = Date.now();
+                const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+                const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
                 const pendingVipReq = myVipRequests.find((r) => r.status === 'pending');
-                if (!pendingVipReq) return null;
-                return (
-                  <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#fde68a' }}>
-                    <strong>Pending VIP Request ({pendingVipReq.requestId}):</strong> Your request for <strong>{pendingVipReq.planTitle}</strong> is awaiting administrator approval. You will receive an email once reviewed.
-                  </div>
-                );
+                if (pendingVipReq) {
+                  return (
+                    <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#fde68a' }}>
+                      <strong>Pending VIP Request ({pendingVipReq.requestId}):</strong> Your request for <strong>{pendingVipReq.planTitle}</strong> is awaiting administrator approval. You will receive an email once reviewed.
+                    </div>
+                  );
+                }
+                const rejectedReq = myVipRequests.find((r) => r.status === 'rejected');
+                if (rejectedReq) {
+                  const rejMs = new Date(rejectedReq.reviewedAt || rejectedReq.updatedAt || rejectedReq.createdAt).getTime();
+                  if (Number.isFinite(rejMs) && nowMs < rejMs + SEVEN_DAYS_MS) {
+                    const daysLeft = Math.ceil((rejMs + SEVEN_DAYS_MS - nowMs) / (24 * 60 * 60 * 1000));
+                    return (
+                      <div className="vip-error-banner" style={{ marginBottom: '14px' }}>
+                        <strong>Request Cooldown (7 Days):</strong> Your previous VIP request was rejected{rejectedReq.rejectReason ? ` (${rejectedReq.rejectReason})` : ''}. You can send a new request with this email in <strong>{daysLeft} day(s)</strong>.
+                      </div>
+                    );
+                  }
+                }
+                const latestReq = myVipRequests[0];
+                if (latestReq && latestReq.createdAt) {
+                  const sentMs = new Date(latestReq.createdAt).getTime();
+                  if (Number.isFinite(sentMs) && nowMs < sentMs + THREE_DAYS_MS) {
+                    const daysLeft = Math.ceil((sentMs + THREE_DAYS_MS - nowMs) / (24 * 60 * 60 * 1000));
+                    return (
+                      <div style={{ background: 'rgba(245, 158, 11, 0.1)', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px', fontSize: '12.5px', color: '#fde68a' }}>
+                        <strong>Request Cooldown (3 Days):</strong> A VIP request was recently sent for this email. You can send another request in <strong>{daysLeft} day(s)</strong>.
+                      </div>
+                    );
+                  }
+                }
+                return null;
               })()}
 
               {/* VIP REQUEST FORM BOX */}
