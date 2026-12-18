@@ -167,7 +167,7 @@ export async function onRequest(context) {
   try {
     const profileMatch = url.pathname.match(PROFILE_ROUTE_RE);
     const productPathMatch = url.pathname.match(PRODUCT_DETAIL_ROUTE_RE);
-    const productQueryId = url.pathname.replace(/\/+$/, '') === '/products' ? (url.searchParams.get('product') || '').trim() : '';
+    const productQueryId = url.pathname.replace(/\/+$/, '') === '/products' ? (url.searchParams.get('product') || url.searchParams.get('productId') || '').trim() : '';
     const rawProductId = productQueryId || (productPathMatch ? decodeURIComponent(productPathMatch[1]).trim() : '');
 
     if (profileMatch) {
@@ -224,9 +224,7 @@ export async function onRequest(context) {
       }
     } else if (rawProductId && VALID_PRODUCT_ID_RE.test(rawProductId)) {
       const backendBase = resolveBackendBase(context.env);
-      meta.canonicalUrl = productQueryId
-        ? `${url.origin}/products?product=${encodeURIComponent(rawProductId)}`
-        : `${url.origin}/products/${encodeURIComponent(rawProductId)}`;
+      meta.canonicalUrl = `${url.origin}/products/${encodeURIComponent(rawProductId)}`;
 
       try {
         const prodRes = await fetch(`${backendBase}/api/products/${encodeURIComponent(rawProductId)}`, {

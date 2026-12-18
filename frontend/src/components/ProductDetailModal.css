@@ -2157,8 +2157,7 @@
   flex-shrink: 0;
 }
 
-.sidebar-share-btn,
-.sidebar-expand-btn {
+.sidebar-share-btn {
   height: 32px;
   min-width: 32px;
   padding: 0 8px;
@@ -2174,23 +2173,10 @@
   transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
 
-.sidebar-share-btn:hover,
-.sidebar-expand-btn:hover {
+.sidebar-share-btn:hover {
   background: #202026;
   border-color: #3A3A44;
   color: #F3F3F5;
-}
-
-.sidebar-expand-btn.expanded {
-  border-color: rgba(224, 35, 28, 0.45);
-  color: #ff4d4d;
-  background: rgba(224, 35, 28, 0.12);
-}
-
-@media (max-width: 1023px) {
-  .sidebar-expand-btn {
-    display: none !important;
-  }
 }
 
 @media (min-width: 1024px) {
@@ -2224,34 +2210,6 @@
     padding: 0.9rem 2rem !important;
     background: #111114 !important;
     border-bottom: 1px solid #26262F !important;
-  }
-
-  .modal-card-container.expanded-full-page .modal-content-grid {
-    width: 100% !important;
-    max-width: 1320px !important;
-    margin: 0 auto !important;
-    display: grid !important;
-    grid-template-columns: 440px minmax(0, 1fr) !important;
-    grid-template-areas:
-      "media details"
-      "security details" !important;
-    gap: 2rem !important;
-    padding: 2rem 2.5rem 3.5rem !important;
-    align-items: start !important;
-  }
-
-  .modal-card-container.expanded-full-page .modal-content-grid > * {
-    order: unset !important;
-  }
-
-  .modal-card-container.expanded-full-page .modal-media-column {
-    grid-area: media !important;
-    position: sticky !important;
-    top: 1.5rem !important;
-  }
-
-  .modal-card-container.expanded-full-page .modal-details-body {
-    grid-area: details !important;
   }
 
   .modal-card-container.expanded-full-page .sidebar-inline-subview {

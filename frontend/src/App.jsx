@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import BackgroundAnimation from './BackgroundAnimation';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -25,11 +25,12 @@ import Footer from './components/Footer';
 import { AuthProvider } from './context/AuthContext';
 import AuthModal from './components/AuthModal';
 import GlobalSearchModal from './components/GlobalSearchModal';
-import ProductDetailModal from './components/ProductDetailModal';
+import './storefront.css';
 import './App.css';
 
 function AppContent() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [modalOpen, setModalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -37,7 +38,7 @@ function AppContent() {
     }
     return false;
   });
-  const [selectedSearchProduct, setSelectedSearchProduct] = useState(null);
+
   const [isMaintenance, setIsMaintenance] = useState(false);
 
   // Listen for global maintenance events (Firestore Quota Exhaustion / 503)
@@ -136,10 +137,7 @@ function AppContent() {
         isHandlingPopStateRef.current = false;
         return;
       }
-      if (selectedSearchProduct) {
-        setSelectedSearchProduct(null);
-        return;
-      }
+
       if (isSearchOpen) {
         closeSearch(true);
       }
@@ -147,7 +145,7 @@ function AppContent() {
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [isSearchOpen, selectedSearchProduct, closeSearch]);
+  }, [isSearchOpen, closeSearch]);
 
   // Global Ctrl+K / Cmd+K listener to open global search from anywhere
   useEffect(() => {
@@ -284,14 +282,9 @@ function AppContent() {
           <GlobalSearchModal
             isOpen={isSearchOpen}
             onClose={closeSearch}
-            onSelectProduct={(product) => setSelectedSearchProduct(product)}
+            onSelectProduct={product => navigate('/products/' + encodeURIComponent(product.id), { replace: true, state: { fromStore: true } })}
           />
-          {selectedSearchProduct && (
-            <ProductDetailModal
-              product={selectedSearchProduct}
-              onClose={() => setSelectedSearchProduct(null)}
-            />
-          )}
+
         </>
       )}
     </div>

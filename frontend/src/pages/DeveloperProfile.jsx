@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { VipAvatar } from '../components/VipAvatar';
 import StarRatingBadge from '../components/StarRatingBadge';
-import ProductDetailModal from '../components/ProductDetailModal';
+
 import EditProfileModal from '../components/EditProfileModal';
 import DeveloperDownloadsModal from '../components/DeveloperDownloadsModal';
 import DeveloperFollowModal, { clearFollowListsCache } from '../components/DeveloperFollowModal';
@@ -47,7 +47,7 @@ const DeveloperProfile = () => {
   const [developer, setDeveloper] = useState(null);
   const [stats, setStats] = useState({ productsCount: 0, totalDownloads: 0, averageRating: 0, totalReviews: 0, followersCount: 0, followingCount: 0 });
   const [products, setProducts] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const openProduct = product => navigate('/products/' + encodeURIComponent(product.id), { state: { fromStore: true } });
 
   // Single Unified Edit Profile Modal State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -880,13 +880,13 @@ const DeveloperProfile = () => {
                     <div
                       key={product.id}
                       className="dev-mini-product-card"
-                      onClick={() => setSelectedProduct(product)}
+                      onClick={() => openProduct(product)}
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          setSelectedProduct(product);
+                          openProduct(product);
                         }
                       }}
                       title={`View ${product.title} details`}
@@ -1048,7 +1048,7 @@ const DeveloperProfile = () => {
           developer={developer}
           products={products}
           totalDownloads={totalDownloads}
-          onSelectProduct={(product) => setSelectedProduct(product)}
+          onSelectProduct={(product) => openProduct(product)}
         />
       )}
 
@@ -1076,13 +1076,7 @@ const DeveloperProfile = () => {
       {/* ===============================================================
           PRODUCT DETAIL MODAL (Opens seamlessly on click)
           =============================================================== */}
-      {selectedProduct && (
-        <ProductDetailModal
-          key={selectedProduct.id}
-          product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
-        />
-      )}
+
     </div>
   );
 };

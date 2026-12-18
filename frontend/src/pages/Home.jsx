@@ -1,6 +1,7 @@
+import ProductReviewsModal from '../components/ProductReviewsModal';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import ProductDetailModal from '../components/ProductDetailModal';
+import { Link, useNavigate } from 'react-router-dom';
+
 import StarRatingBadge from '../components/StarRatingBadge';
 import { getProductDownloadCount } from '../utils/downloadTracker';
 import { LayersIcon } from '../components/Icons';
@@ -29,7 +30,8 @@ const Home = () => {
   });
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const navigate = useNavigate();
+  const openProduct = product => navigate('/products/' + encodeURIComponent(product.id), { state: { fromStore: true } });
   const [hoveredGeoProduct, setHoveredGeoProduct] = useState(null);
 
   const canvasRef = useRef(null);
@@ -107,6 +109,7 @@ const Home = () => {
   }, []);
 
   // Interactive 3D Geodesic Core Canvas (matching newcolour.html)
+  const hasProducts = products.length > 0;
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -193,7 +196,7 @@ const Home = () => {
     };
     const onCanvasClick = () => {
       if (!dragMoved && hoveredGeoRef.current) {
-        setSelectedProduct(hoveredGeoRef.current);
+        openProduct(hoveredGeoRef.current);
       }
     };
     const onMouseMove = (e) => {
@@ -256,7 +259,14 @@ const Home = () => {
       return { x: w / 2 + x2 * radius * scale, y: h / 2 + y1 * radius * scale, z: z2 };
     };
 
+    let visible = true;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !visible) rafId = requestAnimationFrame(render);
+      visible = entry.isIntersecting;
+    });
+    observer.observe(canvas);
     const render = () => {
+      if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
       const radius = Math.min(w, h) * 0.35;
@@ -398,9 +408,10 @@ const Home = () => {
       canvas.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
-      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [hasProducts]);
 
   // Card cursor sheen handler
   const handleCardMouseMove = useCallback((e) => {
@@ -410,108 +421,71 @@ const Home = () => {
     card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
   }, []);
 
-  // Magnetic button handler
-  const handleMagneticMove = useCallback((e) => {
-    const btn = e.currentTarget;
-    const rect = btn.getBoundingClientRect();
-    const dx = (e.clientX - rect.left - rect.width / 2) * 0.16;
-    const dy = (e.clientY - rect.top - rect.height / 2) * 0.16;
-    btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-  }, []);
+  const [review, setReview] = useState(null);
+  const featuredProducts = [...products].sort((a,b) => (b.downloadCount || 0) - (a.downloadCount || 0)).slice(0, 3);
+  const [selectedId, setSelectedId] = useState(null);
+  const [paused, setPaused] = useState(false);
+  const spotlight = featuredProducts.find(item => item.id === selectedId)
+    || featuredProducts.find(item => item.image && !/mobile/i.test(item.category))
+    || featuredProducts[0];
+  const nextId = featuredProducts[(featuredProducts.indexOf(spotlight) + 1) % featuredProducts.length]?.id;
+  useEffect(() => {
+    if (paused || review || !nextId || nextId === spotlight?.id) return;
+    const timer = window.setTimeout(() => setSelectedId(nextId), 2000);
+    return () => window.clearTimeout(timer);
+  }, [paused, review, nextId, spotlight?.id]);
 
-  const handleMagneticLeave = useCallback((e) => {
-    e.currentTarget.style.transform = 'translate3d(0, 0, 0)';
-  }, []);
-
-  const featuredProducts = products.slice(0, 3);
-  const totalCount = products.length;
+  const step = direction => {
+    setPaused(true);
+    const count = featuredProducts.length;
+    const next = (featuredProducts.indexOf(spotlight) + direction + count) % count;
+    setSelectedId(featuredProducts[next].id);
+  };
 
   return (
     <div className="swiss-home-wrapper">
-      {/* 1. ASYMMETRIC 2-COLUMN HERO SECTION */}
-      <section className="swiss-hero-grid">
-        {/* Left Column */}
-        <div className="swiss-hero-left">
-          <div className="swiss-kicker-pill reveal">
-            <span className="swiss-kicker-dot" />
-            <span>V2.4 ECOSYSTEM · VERIFIED BUILDS</span>
-          </div>
-
-          <h1 className="swiss-hero-title reveal reveal-d1">
-            Powering the Future Through
-            <span className="swiss-hero-title-sub">
-              Intelligent Software<span className="swiss-accent-dot">.</span>
-            </span>
-          </h1>
-
-          <p className="swiss-hero-subtitle reveal reveal-d2">
-            Advanced digital software products combining ultra-low latency performance, neural intelligence, and device-bound security—engineered for teams operating at the frontier.
-          </p>
-
-          <div className="swiss-hero-actions reveal reveal-d3">
-            <Link
-              to="/products"
-              data-cursor="interactive"
-              className="swiss-btn-primary magnetic-btn"
-              onMouseMove={handleMagneticMove}
-              onMouseLeave={handleMagneticLeave}
-            >
-              <span>Explore Catalog</span>
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link to="/about" data-cursor="interactive" className="swiss-btn-secondary">
-              About Us
-            </Link>
-          </div>
-
-          {/* Horizontal Trust Metrics Strip */}
-          <div className="swiss-trust-strip reveal reveal-d4">
-            <div className="swiss-trust-item">
-              <span className="swiss-status-dot" />
-              <div>
-                <div className="swiss-trust-val">95.05%</div>
-                <div className="swiss-trust-lbl">System Uptime</div>
+      <header className="front-intro">
+        <h1>Upper Store<span>.</span><small>Apps and developer tools</small></h1>
+        <nav><Link to="/about">About us</Link><Link to="/products">Explore catalog →</Link></nav>
+      </header>
+      {spotlight && <section className="front-stage" aria-label="Product spotlight">
+        <div className="front-art">
+          <button type="button" onClick={() => openProduct(spotlight)} aria-label={'Open ' + spotlight.title}>
+            {featuredProducts.map(item => (item.image || item.logo) && (
+              <img key={item.id} src={item.image || item.logo} alt="" referrerPolicy="no-referrer"
+                className={item.id === spotlight.id ? 'is-current' : ''}
+                onError={event => {
+                  if (item.logo && event.currentTarget.src !== item.logo) event.currentTarget.src = item.logo;
+                }}/>
+            ))}
+          </button>
+        </div>
+        <div className="front-info">
+            <div key={spotlight.id} className="front-caption" aria-live={paused ? "polite" : "off"}>
+              <div className="front-name">
+                {spotlight.logo && <img src={spotlight.logo} alt="" referrerPolicy="no-referrer"/>}
+                <h2>{spotlight.title}</h2>
               </div>
+              <p>{[spotlight.category, spotlight.version && 'v' + spotlight.version].filter(Boolean).join(' · ')}</p>
+              <dl>
+                {spotlight.developerUsername && <div><dt>Developer</dt><dd>@{spotlight.developerUsername.replace(/^@/, '')}</dd></div>}
+                {spotlight.downloadCount != null && <div><dt>Downloads</dt><dd>{getProductDownloadCount(spotlight.id, spotlight.downloadCount)}</dd></div>}
+                {spotlight.price && <div><dt>Price</dt><dd>{spotlight.price}</dd></div>}
+              </dl>
             </div>
-            <div className="swiss-trust-item">
-              <svg className="swiss-trust-icon accent" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              <div>
-                <div className="swiss-trust-val">100% Verified</div>
-                <div className="swiss-trust-lbl">SHA-256 Checksums</div>
-              </div>
-            </div>
-            <div className="swiss-trust-item">
-              <svg className="swiss-trust-icon muted" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <rect x="4" y="4" width="16" height="16" rx="2" />
-                <path strokeLinecap="round" d="M9 9h6v6H9z" />
-              </svg>
-              <div>
-                <div className="swiss-trust-val">Zero-Trust</div>
-                <div className="swiss-trust-lbl">Sandbox Audit</div>
-              </div>
-            </div>
+            <button className="front-open" onClick={() => openProduct(spotlight)}>View product →</button>
+          <div className="front-controls">
+            {featuredProducts.length > 1 && <>
+              <button aria-label="Previous product" onClick={() => step(-1)}>←</button>
+              <button aria-label="Next product" onClick={() => step(1)}>→</button>
+              <button onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</button>
+            </>}
           </div>
         </div>
+      </section>}
+      {hasProducts && <section className="front-globe" aria-label="Explore products on the globe">
+          <div className="swiss-canvas-wrap">
 
-        {/* Right Column: Architectural 3D Geodesic Core Frame */}
-        <div className="swiss-hero-right reveal reveal-d2">
-          <div className="swiss-geodesic-frame">
-            <span className="crosshair-corner tl" />
-            <span className="crosshair-corner tr" />
-            <span className="crosshair-corner bl" />
-            <span className="crosshair-corner br" />
-
-            <div className="swiss-frame-bar top">
-              <span>CORE // GEODESIC_MESH_04</span>
-              <span className="swiss-inspect-hint">
-                <span className="swiss-kicker-dot" />
-                DRAG TO INSPECT
-              </span>
-            </div>
-
-            <div className="swiss-canvas-wrap">
               <canvas ref={canvasRef} data-cursor="interactive" className="swiss-geodesic-canvas" />
 
               {hoveredGeoProduct && (() => {
@@ -535,61 +509,21 @@ const Home = () => {
                 );
               })()}
 
-              {/* Floating Spec Badge: Top-Left */}
-              <div className="swiss-spec-badge top-left">
-                <div className="swiss-spec-icon">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="swiss-spec-title">High-Speed CDN</div>
-                  <div className="swiss-spec-sub">Global ImageKit Edge Mesh</div>
-                </div>
-              </div>
-
-              {/* Floating Spec Badge: Bottom-Left */}
-              <div className="swiss-spec-badge bottom-left">
-                <div className="swiss-spec-icon accent">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.5 12l1.8 1.8 3.7-3.8" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="swiss-spec-title">Pre-Publish Tested</div>
-                  <div className="swiss-spec-sub">Zero-Trust Sandbox Audit</div>
-                </div>
-              </div>
-
-              {/* Floating Spec Badge: Bottom-Right (Live Product Count) */}
-              <div className="swiss-spec-badge bottom-right">
-                <div>
-                  <div className="swiss-spec-count">
-                    {loadingProducts ? '—' : `${totalCount} Curated`}
-                  </div>
-                  <div className="swiss-spec-sub">Verified Products</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="swiss-frame-bar bottom">
-              <span>LATENCY: &lt;18ms</span>
-              <span>INTERACTIVE 3D WIREFRAME</span>
-            </div>
-          </div>
         </div>
-      </section>
-
-      {/* 2. FEATURED RELEASES (ACTUAL LIVE DATA FROM /api/products) */}
-      <section className="swiss-featured-section">
+        <div className="globe-copy">
+          <h2>Explore the catalog<span>.</span></h2>
+          <p>Drag the globe to discover apps and tools. Open a product to see screenshots, watch available demos and read reviews.</p>
+          <Link to="/products">Browse all products →</Link>
+        </div>
+      </section>}
+      {(loadingProducts || spotlight) && <section className="swiss-featured-section">
         <div className="swiss-featured-head">
           <div>
-            <span className="swiss-featured-kicker">Featured Releases</span>
-            <h2 className="swiss-featured-title">Recent Verified Builds</h2>
+
+            <h2 className="swiss-featured-title">Popular products</h2>
           </div>
           <Link to="/products" data-cursor="interactive" className="swiss-view-all-link">
-            <span>View Full Ecosystem</span>
+            <span>View all products</span>
             <span aria-hidden="true">→</span>
           </Link>
         </div>
@@ -612,7 +546,7 @@ const Home = () => {
                   className="arch-card swiss-product-card"
                   data-cursor="interactive"
                   onMouseMove={handleCardMouseMove}
-                  onClick={() => setSelectedProduct(product)}
+                  onClick={() => openProduct(product)}
                 >
                   <div>
                     <div className="swiss-card-top">
@@ -636,13 +570,13 @@ const Home = () => {
                       )}
                     </div>
 
-                    <p className="swiss-card-desc">{product.description}</p>
+
                   </div>
 
                   <div className="swiss-card-footer">
                     <div className="swiss-card-stats">
                       <StarRatingBadge
-                        productId={product.id}
+                        productId={product.id} onClick={() => setReview(product)}
                         initialRating={product.averageRating || 5.0}
                         initialCount={product.reviewsCount || 0}
                       />
@@ -664,7 +598,7 @@ const Home = () => {
                         className="swiss-details-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedProduct(product);
+                          openProduct(product);
                         }}
                       >
                         Details →
@@ -676,14 +610,9 @@ const Home = () => {
             })
           )}
         </div>
-      </section>
+      </section>}
 
-      {selectedProduct && (
-        <ProductDetailModal
-          product={selectedProduct}
-          onClose={() => setSelectedProduct(null)}
-        />
-      )}
+      {review && <ProductReviewsModal product={review} isOpen onClose={() => setReview(null)} />}
     </div>
   );
 };

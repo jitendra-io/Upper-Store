@@ -1,3 +1,5 @@
+import ProductShare from './ProductShare';
+import { productReviews } from './productReviews';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -41,14 +43,13 @@ const ProductReviewsModal = ({
   onClose,
   showBack = false,
   fullPage = false,
-  onShareProduct,
-  shareCopied: externalShareCopied = false,
+
   onCloseAll,
 }) => {
   const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [reviews, setReviews] = useState([]);
-  const [averageRating, setAverageRating] = useState(() => Number(product?.averageRating) || 5.0);
-  const [reviewsCount, setReviewsCount] = useState(() => Number(product?.reviewsCount) || 0);
+  const reviewsCount = reviews.length;
+  const averageRating = reviewsCount ? reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviewsCount : 0;
   const [loading, setLoading] = useState(true);
   const [, setDownloadHistorySync] = useState(0);
 
@@ -61,22 +62,10 @@ const ProductReviewsModal = ({
   const [formMsg, setFormMsg] = useState({ type: '', text: '' });
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [isBanned, setIsBanned] = useState(Boolean(user?.isBanned));
-  const [localShareCopied, setLocalShareCopied] = useState(false);
-
-  const isShareCopied = onShareProduct ? externalShareCopied : localShareCopied;
-  const handleShareClick = () => {
-    if (onShareProduct) {
-      onShareProduct();
-      return;
-    }
-    if (!product?.id) return;
-    const shareUrl = `${window.location.origin}/products?product=${encodeURIComponent(product.id)}`;
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(shareUrl).catch(() => {});
-    }
-    setLocalShareCopied(true);
-    setTimeout(() => setLocalShareCopied(false), 2000);
-  };
+  const [order, setOrder] = useState('featured');
+  const ordered = order === 'featured' ? reviews : [...reviews].sort((a,b) =>
+    order === 'latest' ? new Date(b.createdAt) - new Date(a.createdAt) :
+    (a.rating - b.rating) * (order === 'highest' ? -1 : 1));
 
   // Phone and PC Back button history tracking
   const reviewsKeyRef = useRef(`upper-reviews-${product?.id || 'item'}-${Date.now()}`);
@@ -139,14 +128,8 @@ const ProductReviewsModal = ({
       const res = await fetch(`${API_BASE}/api/reviews/product/${product.id}`);
       if (res.ok) {
         const data = await res.json();
-        const sorted = sortVipReviews(data.reviews || []);
+        const sorted = sortVipReviews(productReviews(product.id, data.reviews));
         setReviews(sorted);
-        if (typeof data.averageRating === 'number') {
-          setAverageRating(data.averageRating);
-        }
-        if (typeof data.reviewsCount === 'number') {
-          setReviewsCount(data.reviewsCount);
-        }
       }
     } catch (err) {
       console.warn('Failed to fetch reviews:', err);
@@ -178,13 +161,15 @@ const ProductReviewsModal = ({
   useEffect(() => {
     if (isOpen) {
       const prevBodyOverflow = document.body.style.overflow;
+      const prevRootOverflow = document.documentElement.style.overflow;
+      const prevTouch = document.body.style.touchAction;
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
       document.body.style.touchAction = 'none';
       return () => {
         document.body.style.overflow = prevBodyOverflow;
-        document.documentElement.style.overflow = '';
-        document.body.style.touchAction = '';
+        document.documentElement.style.overflow = prevRootOverflow;
+        document.body.style.touchAction = prevTouch;
       };
     }
   }, [isOpen]);
@@ -192,7 +177,7 @@ const ProductReviewsModal = ({
   // Push history entry for standalone modal usage so phone/PC back button closes modal
   useEffect(() => {
     if (!isOpen) return;
-    if (window.history.state?.upperModal === 'product-submodal') return;
+    if (fullPage || window.history.state?.upperModal === 'product-submodal') return;
 
     pushedStandaloneRef.current = true;
     window.history.pushState(
@@ -220,13 +205,13 @@ const ProductReviewsModal = ({
         }, 150);
       }
     };
-  }, [isOpen]);
+  }, [isOpen, fullPage]);
 
   // Keyboard navigation support for ESC key
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onCloseRef.current?.();
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) onCloseRef.current?.();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -338,7 +323,6 @@ const ProductReviewsModal = ({
             (r.userEmail || '').trim().toLowerCase() !== cleanUserEmail
         )
       );
-      setReviewsCount((prev) => Math.max(0, prev - 1));
       setUserComment('');
       setUserRating(5);
 
@@ -438,7 +422,7 @@ const ProductReviewsModal = ({
 
   return createPortal(
     <div
-      className={`reviews-modal-backdrop ${fullPage ? 'full-page-mode' : ''}`}
+      className={`reviews-modal-backdrop feedback-page ${fullPage ? 'full-page-mode' : ''}`}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -486,40 +470,17 @@ const ProductReviewsModal = ({
                   </svg>
                   <span>{formatCount(reviewsCount)} {reviewsCount === 1 ? 'Review' : 'Reviews'}</span>
                 </span>
-                <span className="reviews-avg-rating">
+                {reviewsCount > 0 && averageRating > 0 && <span className="reviews-avg-rating">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                   </svg>
                   <span>{averageRating.toFixed(1)} / 5.0</span>
-                </span>
+                </span>}
               </div>
             </div>
           </div>
           <div className="sidebar-header-actions">
-            <button
-              type="button"
-              className={`sidebar-share-btn ${isShareCopied ? 'copied' : ''}`}
-              onClick={handleShareClick}
-              title={isShareCopied ? 'Product link copied!' : 'Share product link'}
-              aria-label="Share product link"
-            >
-              {isShareCopied ? (
-                <>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12"></polyline>
-                  </svg>
-                  <span className="sidebar-share-label">Copied</span>
-                </>
-              ) : (
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-              )}
-            </button>
+            <ProductShare product={product} />
             <button
               type="button"
               className="reviews-close-btn"
@@ -540,6 +501,13 @@ const ProductReviewsModal = ({
 
           {/* ELIGIBILITY & REVIEW SUBMISSION FORM */}
           <div className="reviews-submit-box">
+            {reviews.length > 0 && <div className="rating-breakdown">
+              <strong>{averageRating.toFixed(1)} <small>/ 5</small></strong>
+              {[5,4,3,2,1].map(score => {
+                const count = reviews.filter(r => Number(r.rating) === score).length;
+                return <div key={score}>{score} ★<progress aria-label={score + ' stars'} max={reviews.length} value={count}/>{count}</div>;
+              })}
+            </div>}
             <div className="reviews-submit-head">
               <h4>Share Your Rating &amp; Experience</h4>
             </div>
@@ -686,8 +654,12 @@ const ProductReviewsModal = ({
           {/* COMMENTS LIST */}
           <div className="reviews-list-section">
             <div className="reviews-list-header">
-              <h4 className="reviews-list-title">User Reviews</h4>
+              <h4 className="reviews-list-title">Reviews</h4>
               <span className="reviews-list-pill">{formatCount(reviewsCount)}</span>
+              {reviews.length > 1 && <select aria-label="Sort reviews" value={order} onChange={e => setOrder(e.target.value)}>
+                <option value="featured">Featured</option><option value="latest">Newest</option>
+                <option value="highest">Highest rated</option><option value="lowest">Lowest rated</option>
+              </select>}
             </div>
 
             {loading ? (
@@ -698,7 +670,7 @@ const ProductReviewsModal = ({
               </div>
             ) : (
               <div className="reviews-cards-stack">
-                {reviews.map((rev) => {
+                {ordered.map((rev) => {
                   const isUserCard = cleanUserEmail && (rev.userEmail || '').trim().toLowerCase() === cleanUserEmail;
                   const m = rev.userMembership || rev.membership;
                   const isVipValid = m && (m.plan === 'elite' || m.plan === 'pro') && !m.isCancelled && !m.cancelledAt && m.validUntil && new Date(m.validUntil) > new Date();

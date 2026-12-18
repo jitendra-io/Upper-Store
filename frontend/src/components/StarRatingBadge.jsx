@@ -1,3 +1,4 @@
+import { productReviews } from './productReviews';
 import { useState, useEffect } from 'react';
 import './StarRatingBadge.css';
 
@@ -24,8 +25,9 @@ const StarRatingBadge = ({ productId, initialRating = 5.0, initialCount = 0, onC
         if (res.ok) {
           const data = await res.json();
           if (data) {
-            setRating(data.averageRating || 5.0);
-            setCount(data.reviewsCount || 0);
+            const rows = productReviews(productId, data.reviews);
+            setRating(rows.reduce((sum, row) => sum + Number(row.rating), 0) / (rows.length || 1));
+            setCount(rows.length);
           }
         }
       } catch (err) {
@@ -43,11 +45,20 @@ const StarRatingBadge = ({ productId, initialRating = 5.0, initialCount = 0, onC
     return () => window.removeEventListener('reviewsUpdated', handleUpdate);
   }, [productId]);
 
-  const fullStars = Math.floor(rating);
-  const hasHalfStar = rating % 1 >= 0.5;
+  const fullStars = count ? Math.floor(rating) : 0;
+  const hasHalfStar = count > 0 && rating % 1 >= 0.5;
 
   return (
     <div
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={event => {
+        if (onClick && ['Enter', ' '].includes(event.key)) {
+          event.preventDefault();
+          event.stopPropagation();
+          onClick(event);
+        }
+      }}
       className={`star-rating-badge ${className}`.trim()}
       onClick={(e) => {
         e.stopPropagation();
@@ -76,7 +87,7 @@ const StarRatingBadge = ({ productId, initialRating = 5.0, initialCount = 0, onC
           );
         })}
       </div>
-      <span className="rating-num">{rating.toFixed(1)}</span>
+      <span className="rating-num">{count ? Number(rating).toFixed(1) : '—'}</span>
       <span className="rating-count">({formatCount(count)})</span>
     </div>
   );

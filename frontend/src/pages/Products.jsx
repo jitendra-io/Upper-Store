@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import ProductDetailModal from '../components/ProductDetailModal';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+
 import ProductReviewsModal from '../components/ProductReviewsModal';
 import StarRatingBadge from '../components/StarRatingBadge';
 import { getProductDownloadCount, formatDownloadCount } from '../utils/downloadTracker';
@@ -83,14 +83,19 @@ const Products = () => {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedProduct, setSelectedProduct] = useState(null);
+  const navigate = useNavigate();
+  const saved = location.state?.catalog;
+  const openProduct = product => {
+    const catalog = { selectedCategory, searchQuery, currentPage, activeSection, viewMode, scroll: window.scrollY };
+    window.history.replaceState({ ...window.history.state, usr: { ...location.state, catalog } }, '');
+    navigate('/products/' + encodeURIComponent(product.id), { state: { fromStore: true } });
+  };
   const [reviewModalProduct, setReviewModalProduct] = useState(null);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeSearch, setActiveSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [activeSection, setActiveSection] = useState(initialSection); // 'products' | 'videos'
-  const [viewMode, setViewMode] = useState(getInitialViewMode); // 'grid' | 'list'
+  const [selectedCategory, setSelectedCategory] = useState(saved?.selectedCategory ?? 'All');
+  const [searchQuery, setSearchQuery] = useState(saved?.searchQuery ?? '');
+  const [currentPage, setCurrentPage] = useState(saved?.currentPage ?? 1);
+  const [activeSection, setActiveSection] = useState(saved?.activeSection ?? initialSection); // 'products' | 'videos'
+  const [viewMode, setViewMode] = useState(saved?.viewMode ?? getInitialViewMode); // 'grid' | 'list'
   const [activeVideoId, setActiveVideoId] = useState(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const deckTrackRef = useRef(null);
@@ -138,20 +143,6 @@ const Products = () => {
     } catch (_) {}
   };
 
-  const handleCloseProductModal = useCallback(() => {
-    setSelectedProduct(null);
-    try {
-      const currentParams = new URLSearchParams(window.location.search);
-      if (currentParams.get('product') || currentParams.get('productId')) {
-        currentParams.delete('product');
-        currentParams.delete('productId');
-        const newQuery = currentParams.toString();
-        const newUrl = `${window.location.pathname}${newQuery ? `?${newQuery}` : ''}${window.location.hash}`;
-        window.history.replaceState(null, '', newUrl);
-      }
-    } catch (_) {}
-  }, []);
-
   useEffect(() => {
     if (!mobileFilterOpen) return;
     const handleClickOutside = (e) => {
@@ -169,10 +160,11 @@ const Products = () => {
 
   useEffect(() => {
     const prodId = searchParams.get('product') || searchParams.get('productId');
-    if (prodId && products.length > 0) {
-      const found = products.find(p => String(p.id) === String(prodId) || String(p._id) === String(prodId));
-      if (found) setSelectedProduct(found);
+    if (prodId) {
+      navigate('/products/' + encodeURIComponent(prodId), { replace: true });
+      return;
     }
+    if (saved) return;
     if (searchParams.get('tab') === 'videos' || location.hash === '#videos') {
       setActiveSection('videos');
     }
@@ -183,7 +175,11 @@ const Products = () => {
         localStorage.setItem('upper_products_view_mode', urlView);
       } catch (_) {}
     }
-  }, [products, location.search, location.hash]);
+  }, [location.search, location.hash]);
+
+  useEffect(() => {
+    if (!loading && saved?.scroll) window.scrollTo(0, saved.scroll);
+  }, [loading, saved]);
 
   const ITEMS_PER_PAGE = 10;
   const MAX_PAGES_LIMIT = 10;
@@ -250,24 +246,16 @@ const Products = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (selectedProduct) {
-      setReviewModalProduct(null);
-      const fresh = products.find(p => p.id === selectedProduct.id);
-      if (fresh) setSelectedProduct(fresh);
-    }
-  }, [products, selectedProduct?.id]);
+
 
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
-    setActiveSearch(searchQuery);
     setCurrentPage(1);
     setActiveSection('products');
   };
 
   const handleClearSearch = () => {
     setSearchQuery('');
-    setActiveSearch('');
     setCurrentPage(1);
   };
 
@@ -320,7 +308,7 @@ const Products = () => {
       (selectedCategory === 'Privacy Clean' && (catLower.includes('privacy') || catLower.includes('offline') || descLower.includes('offline') || descLower.includes('privacy') || !catLower.includes('ad'))) ||
       (selectedCategory === 'Others' && (catLower.includes('other') || (!catLower.includes('mobile') && !catLower.includes('windows') && !catLower.includes('desktop') && !catLower.includes('ai') && !catLower.includes('game') && !catLower.includes('developer'))));
     
-    const queryToUse = activeSearch || searchQuery;
+    const queryToUse = searchQuery;
     const searchWords = queryToUse.toLowerCase().trim().split(/\s+/).filter(Boolean);
     
     let matchesSearch = true;
@@ -354,10 +342,14 @@ const Products = () => {
   return (
     <div className="products-container products-swiss-edition">
       <header className="products-header">
+        <div className="catalog-intro">
+          <div className="catalog-art" aria-hidden="true">
+            {products.filter((item, index) => item.logo && products.findIndex(other => other.logo === item.logo) === index).slice(0,3).map(item => <img key={item.id} src={item.logo} alt="" referrerPolicy="no-referrer"/>)}
+          </div>
         <div className="products-header-action-row">
           <div className="swiss-directory-pill">
             <span className="swiss-directory-dot" />
-            <span>DIRECTORY // {products.length} VERIFIED RELEASES</span>
+            <span>{products.length} PRODUCTS</span>
           </div>
           <Link to="/about#publish" className="publish-product-btn" data-cursor="interactive">
             Publish Your Product
@@ -365,12 +357,13 @@ const Products = () => {
         </div>
 
         <h1 className="products-title">
-          Product Ecosystem<span className="swiss-title-dot">.</span>
+          Explore products<span className="swiss-title-dot">.</span>
         </h1>
         <p className="products-sub">
-          Explore our curated collection of verified applications, desktop utilities, developer tools, and live video demonstrations.
+          Browse apps, tools and video demos from developers on Upper Store.
         </p>
 
+        </div>
         {/* CONTROLS BAR: SECTIONS SWITCHER + VIEW MODE TOGGLE (CARDS / LIST) */}
         <div className="products-controls-bar">
           <div className="products-section-switcher">
@@ -456,7 +449,7 @@ const Products = () => {
               type="text"
               placeholder="Search software, frameworks, APKs, tools..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
             />
             {searchQuery && (
               <button type="button" onClick={handleClearSearch} className="catalog-clear-btn" title="Clear Search">
@@ -592,7 +585,7 @@ const Products = () => {
               </svg>
               <h3>No products found</h3>
               <p>No products matched any search keywords or category filters.</p>
-              {(searchQuery || activeSearch) && (
+              {searchQuery && (
                 <button onClick={handleClearSearch} className="catalog-reset-btn">
                   Reset Search Filter
                 </button>
@@ -606,15 +599,15 @@ const Products = () => {
                 const rawUsername = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '')).trim();
                 const isOfficial = !product.developerId && (!rawUsername || rawUsername.toLowerCase() === 'upperstore' || product.isStoreOfficial);
                 const devHandle = isOfficial ? 'upperstore' : rawUsername.replace(/^@/, '');
-                const isInspecting = selectedProduct?.id === product.id;
+
 
                 return (
                   <div
                     key={product.id}
-                    className={`product-list-row view-item-animate ${isInspecting ? 'inspecting' : ''}`}
+                    className={`product-list-row view-item-animate `}
                     style={{ '--item-idx': idx }}
                     data-cursor="interactive"
-                    onClick={() => setSelectedProduct(product)}
+                    onClick={() => openProduct(product)}
                     onMouseMove={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
                       e.currentTarget.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
@@ -662,9 +655,6 @@ const Products = () => {
                             @{devHandle}
                           </Link>
                         </div>
-                        <p className="product-list-desc" title={product.description}>
-                          {product.description}
-                        </p>
                       </div>
                     </div>
 
@@ -693,10 +683,10 @@ const Products = () => {
                         className="product-list-details-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedProduct(product);
+                          openProduct(product);
                         }}
                       >
-                        <span>{isInspecting ? 'Inspecting' : 'Details →'}</span>
+                        <span>Details →</span>
                       </button>
                     </div>
                   </div>
@@ -713,7 +703,7 @@ const Products = () => {
                     className="bento-product-card view-item-animate"
                     style={{ '--item-idx': idx }}
                     data-cursor="interactive"
-                    onClick={() => setSelectedProduct(product)}
+                    onClick={() => openProduct(product)}
                     onMouseMove={handleCardTilt}
                     onMouseLeave={handleCardLeave}
                   >
@@ -785,9 +775,6 @@ const Products = () => {
                     </div>
 
                     {/* Description Paragraph */}
-                    <p className="bento-product-desc" title={product.description}>
-                      {product.description}
-                    </p>
 
                     {/* Stats Row: Gold Stars on left, Downloads Count on right */}
                     <div className="bento-stats-row">
@@ -834,7 +821,7 @@ const Products = () => {
                         className="bento-action-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedProduct(product);
+                          openProduct(product);
                         }}
                       >
                         Details →
@@ -965,7 +952,7 @@ const Products = () => {
                     <button
                       type="button"
                       className="btn-crimson-primary"
-                      onClick={() => setSelectedProduct(matchingVideoProduct)}
+                      onClick={() => openProduct(matchingVideoProduct)}
                       style={{ marginTop: '1.2rem', width: 'fit-content' }}
                     >
                       View Product Details & Downloads
@@ -1032,13 +1019,7 @@ const Products = () => {
       )}
 
       {/* Product Detail Modal Overlay */}
-      {selectedProduct && (
-        <ProductDetailModal
-          key={selectedProduct.id}
-          product={selectedProduct}
-          onClose={handleCloseProductModal}
-        />
-      )}
+
 
       {/* Product Reviews & User Comments Modal Popup */}
       {reviewModalProduct && (
