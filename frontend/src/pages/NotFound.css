@@ -1,0 +1,74 @@
+.store-not-found {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 44px 18px clamp(48px, 12vh, 120px);
+  background: radial-gradient(ellipse at 50% 36%, #6e121936, transparent 56%);
+  color: #fafafa;
+}
+.missing-code {
+  display: flex;
+  align-items: center;
+  gap: .08em;
+  font: 750 clamp(104px, 17vw, 208px)/1 var(--font-heading);
+  color: #ff454c;
+  margin-bottom: 28px;
+}
+.missing-code span {
+  width: .86em;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ff565647;
+  border-radius: 50%;
+}
+.missing-code span::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid transparent;
+  border-top-color: #ff555a;
+}
+.missing-code img {
+  width: 60%;
+  border-radius: 23%;
+  box-shadow: 0 0 0 1px #ff505055, 0 0 44px #f1262633;
+}
+.store-not-found h1 {
+  margin: 0;
+  font: 700 clamp(32px, 4.5vw, 56px)/1.15 var(--font-heading);
+  letter-spacing: -.05em;
+}
+.store-not-found h1 span { color: #ff454c; }
+.store-not-found p {
+  max-width: 420px;
+  margin: 16px 0 30px;
+  color: #babac4;
+  font-size: clamp(15px, 1.6vw, 18px);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+.store-not-found nav { display: flex; gap: 12px; }
+.store-not-found a {
+  padding: 14px 20px;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  background: #19191e;
+  color: white;
+  text-decoration: none;
+  font: 600 15px var(--font-body);
+}
+.store-not-found a:first-child { background: #d51e25; }
+.store-not-found a:hover { filter: brightness(1.13); }
+.store-not-found a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+@media (max-width: 440px) {
+  .store-not-found nav { flex-direction: column; width: min(100%, 288px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .missing-code span::before { animation: missing-orbit 6s linear infinite; }
+  @keyframes missing-orbit { to { transform: rotate(360deg); } }
+}

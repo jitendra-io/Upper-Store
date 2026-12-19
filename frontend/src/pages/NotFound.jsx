@@ -1,19 +1,19 @@
 import { Link } from 'react-router-dom';
-import CrystalCore3D from '../components/CrystalCore3D';
-import './ErrorPage.css';
+import logo from '../assets/logo.jpg';
+import './NotFound.css';
 
-const NotFound = () => {
+export default function NotFound() {
   return (
-    <main className="error-page-container">
-      <div className="error-orb-wrapper">
-        <CrystalCore3D minimal={true} />
+    <main className="store-not-found" aria-label="404">
+      <div className="missing-code" aria-hidden="true">
+        4<span><img src={logo} alt="" /></span>4
       </div>
-      <h1 className="error-heading">404 NOT FOUND</h1>
-      <Link to="/" className="error-back-btn">
-        Return to Home
-      </Link>
+      <h1>Page not found<span>.</span></h1>
+      <p>This link may be outdated, or the address may be incorrect.</p>
+      <nav aria-label="Return to Upper Store">
+        <Link to="/">← Back to home</Link>
+        <Link to="/products">Explore catalog →</Link>
+      </nav>
     </main>
   );
-};
-
-export default NotFound;
+}
