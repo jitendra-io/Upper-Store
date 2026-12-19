@@ -1135,3 +1135,260 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+
+/* ==========================================================================
+   SWISS-INDUSTRIAL POLISH & NAVBAR Z-INDEX SYNC
+   ========================================================================== */
+.edit-profile-modal-backdrop {
+  z-index: 1000050 !important;
+  background: rgba(5, 5, 8, 0.84) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  padding: 1.25rem !important;
+}
+
+.edit-profile-modal-box {
+  background: #111114 !important;
+  border: 1px solid #26262F !important;
+  border-radius: 16px !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.03) !important;
+  max-width: 620px !important;
+  max-height: calc(100dvh - 2.5rem) !important;
+}
+
+.edit-profile-header {
+  padding: 1.25rem 1.5rem !important;
+  background: #111114 !important;
+  border-bottom: 1px solid #1E1E26 !important;
+}
+
+.edit-profile-header-icon {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: #18181D !important;
+  border: 1px solid #26262F !important;
+}
+
+.edit-profile-title {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: #F3F3F5 !important;
+  letter-spacing: -0.02em !important;
+}
+
+.edit-profile-subtitle {
+  color: #8E8E9A !important;
+  font-size: 0.78rem !important;
+}
+
+.edit-profile-close-btn {
+  background: #18181D !important;
+  border: 1px solid #26262F !important;
+  color: #9494A0 !important;
+  border-radius: 8px !important;
+}
+
+.edit-profile-close-btn:hover {
+  background: rgba(224, 35, 28, 0.14) !important;
+  border-color: rgba(224, 35, 28, 0.45) !important;
+  color: #F3F3F5 !important;
+}
+
+.edit-profile-tabs {
+  padding: 0 1.5rem !important;
+  gap: 1.25rem !important;
+  background: #0E0E12 !important;
+  border-bottom: 1px solid #1E1E26 !important;
+}
+
+.edit-profile-tab {
+  padding: 0.8rem 0.1rem !important;
+  font-size: 0.84rem !important;
+  color: #8E8E9A !important;
+}
+
+.edit-profile-tab:hover {
+  color: #F3F3F5 !important;
+}
+
+.edit-profile-tab.active {
+  color: #F3F3F5 !important;
+  border-bottom-color: #e0231c !important;
+}
+
+.edit-profile-body {
+  padding: 1.4rem 1.5rem !important;
+  background: #111114 !important;
+}
+
+.edit-profile-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.edit-profile-body::-webkit-scrollbar-thumb {
+  background: #26262F;
+  border-radius: 999px;
+}
+
+.edit-profile-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Inputs & Selects */
+.edit-form-label {
+  color: #D8D8E0 !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+}
+
+.edit-form-hint {
+  color: #7E7E8A !important;
+  font-size: 0.74rem !important;
+}
+
+.edit-form-input,
+.edit-form-textarea,
+.edit-form-select,
+.edit-input-prefix-wrap {
+  background: #0B0B0E !important;
+  border-color: #26262F !important;
+  border-radius: 10px !important;
+  color: #F3F3F5 !important;
+}
+
+.edit-form-input:focus,
+.edit-form-textarea:focus,
+.edit-form-select:focus,
+.edit-input-prefix-wrap:focus-within {
+  border-color: #e0231c !important;
+  box-shadow: 0 0 0 2px rgba(224, 35, 28, 0.16) !important;
+}
+
+/* Aesthetic Minimal Badges */
+.edit-cdn-badge {
+  display: none !important;
+}
+
+.edit-tab-status-dot,
+.edit-consent-pill,
+.edit-profile-tab span[class*="badge"],
+.edit-profile-tab span[class*="pill"] {
+  background: rgba(34, 197, 94, 0.1) !important;
+  border: 1px solid rgba(34, 197, 94, 0.28) !important;
+  color: #4ade80 !important;
+  font-size: 0.65rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em !important;
+  padding: 2px 8px !important;
+  border-radius: 999px !important;
+}
+
+.edit-locked-vip-pill,
+.edit-locked-badge {
+  background: #18181D !important;
+  border: 1px solid #2A2A34 !important;
+  color: #A0A0AC !important;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.03em !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+}
+
+.edit-cover-preview-card {
+  border: 1px solid #26262F !important;
+  border-radius: 12px !important;
+  background: #0B0B0E !important;
+}
+
+.edit-cover-drag-badge,
+.edit-cover-uploading-live-badge {
+  background: rgba(12, 12, 16, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #E4E4EA !important;
+  font-size: 0.7rem !important;
+  font-weight: 500 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+
+.edit-cover-overlay-btn {
+  background: rgba(12, 12, 16, 0.78) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #F3F3F5 !important;
+  border-radius: 8px !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+}
+
+.edit-cover-overlay-btn:hover {
+  background: rgba(24, 24, 30, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+.edit-cover-overlay-btn.danger:hover {
+  background: rgba(224, 35, 28, 0.22) !important;
+  border-color: rgba(224, 35, 28, 0.55) !important;
+  color: #fca5a5 !important;
+}
+
+.edit-banner-adjust-panel {
+  background: #16161B !important;
+  border: 1px solid #26262F !important;
+  border-radius: 12px !important;
+}
+
+.edit-adjust-val-badge {
+  background: #0D0D11 !important;
+  border: 1px solid #26262F !important;
+  color: #E4E4EA !important;
+  border-radius: 6px !important;
+  font-size: 0.7rem !important;
+}
+
+.edit-p-tag {
+  background: #18181D !important;
+  border: 1px solid #26262F !important;
+  color: #9494A0 !important;
+  font-size: 0.68rem !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+}
+
+.edit-profile-footer {
+  padding: 1rem 1.5rem !important;
+  background: #0E0E12 !important;
+  border-top: 1px solid #1E1E26 !important;
+}
+
+@media (max-width: 640px) {
+  .edit-profile-modal-backdrop {
+    padding: 0.65rem !important;
+  }
+
+  .edit-profile-modal-box {
+    max-height: calc(100dvh - 1.3rem) !important;
+    border-radius: 14px !important;
+  }
+
+  .edit-profile-header {
+    padding: 1rem 1.1rem !important;
+  }
+
+  .edit-profile-tabs {
+    padding: 0 1.1rem !important;
+  }
+
+  .edit-profile-body {
+    padding: 1.1rem !important;
+  }
+
+  .edit-profile-footer {
+    padding: 0.85rem 1.1rem !important;
+  }
+}

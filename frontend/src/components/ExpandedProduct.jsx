@@ -1,3 +1,4 @@
+import ProductShare from './ProductShare';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MarkdownViewer from './MarkdownViewer';
@@ -14,7 +15,7 @@ function Stars({ value }) {
 }
 
 export default function ExpandedProduct({ product, images, playing, setPlaying, downloads, actions, checksum,
-  enlarge, openPermissions, hidden }) {
+  enlarge, openPermissions, hidden, closeButton }) {
   const [reviews, setReviews] = useState(null);
   const [notesExpanded, setNotesExpanded] = useState(false);
   const [expanded, setExpanded] = useState(() => new URLSearchParams(window.location.search).get('reviews') === '1');
@@ -78,13 +79,17 @@ export default function ExpandedProduct({ product, images, playing, setPlaying, 
   return (
     <article hidden={hidden} className="ep" aria-label={product.title}>
       <header className="ep-hero">
+        {closeButton}
         {product.logo && <img className="ep-logo" src={product.logo} alt="" referrerPolicy="no-referrer"
           onError={e => { e.currentTarget.hidden = true; }} />}
         <div className="ep-identity">
           <h1>{product.title}</h1>
-          {developer ? <Link to={'/developer/' + encodeURIComponent(developer)}>
-            @{developer} ↗
-          </Link> : product.developerName && <span>{product.developerName}</span>}
+          <div className="ep-byline">
+            {developer ? <Link to={'/developer/' + encodeURIComponent(developer)}>
+              @{developer} ↗
+            </Link> : product.developerName && <span>{product.developerName}</span>}
+            <ProductShare product={product} />
+          </div>
           {tags.length > 0 && <div className="ep-keywords">{tags.map(tag => <span key={tag}>{tag}</span>)}</div>}
         </div>
         <div className="ep-actions">{actions}</div>

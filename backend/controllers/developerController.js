@@ -998,6 +998,7 @@ const getPublicDeveloperProfile = async (req, res) => {
           avatar: officialData.avatar || '/logo.png',
           coverImage: officialData.coverImage || officialData.banner || '',
           banner: officialData.coverImage || officialData.banner || '',
+          bannerBlur: officialData.bannerBlur ?? 5,
           bannerPosY: officialData.bannerPosY !== undefined ? officialData.bannerPosY : 50,
           bannerZoom: officialData.bannerZoom !== undefined ? officialData.bannerZoom : 1.0,
           bannerFit: officialData.bannerFit || 'cover',
@@ -1235,6 +1236,7 @@ const getPublicDeveloperProfile = async (req, res) => {
       subscriptionEnded: subscriptionEnded,
       isVerified: isDeveloper && !devData?.isSuspended,
       isSuspended: Boolean(devData?.isSuspended || userData?.isBanned),
+      bannerBlur: devData?.bannerBlur ?? userData?.bannerBlur ?? 5,
       coverImage: devData?.coverImage || devData?.banner || userData?.coverImage || userData?.banner || '',
       banner: devData?.banner || devData?.coverImage || userData?.banner || userData?.coverImage || '',
       location: (devData?.location && devData.location.trim()) || (userData?.location && userData.location.trim()) || 'None',
@@ -1371,6 +1373,7 @@ const getOfficialProfile = async (req, res) => {
         avatar: officialData.avatar || '/logo.png',
         coverImage: officialData.coverImage || officialData.banner || '',
         banner: officialData.coverImage || officialData.banner || '',
+        bannerBlur: officialData.bannerBlur ?? 5,
         bannerPosY: officialData.bannerPosY !== undefined ? officialData.bannerPosY : 50,
         bannerZoom: officialData.bannerZoom !== undefined ? officialData.bannerZoom : 1.0,
         bannerFit: officialData.bannerFit || 'cover',
@@ -1404,6 +1407,9 @@ const updateOfficialProfile = async (req, res) => {
     if (displayName) updates.displayName = String(displayName).slice(0, 60);
     if (bio !== undefined) updates.bio = String(bio).slice(0, 500);
     if (location !== undefined) updates.location = String(location).slice(0, 80);
+    if (Number.isFinite(req.body.bannerBlur)) {
+      updates.bannerBlur = Math.max(0, Math.min(20, Math.round(req.body.bannerBlur)));
+    }
     if (bannerPosY !== undefined) updates.bannerPosY = Math.max(0, Math.min(100, Number(bannerPosY)));
     if (bannerZoom !== undefined) updates.bannerZoom = Math.max(1.0, Math.min(2.5, Number(bannerZoom)));
     if (bannerFit !== undefined && ['cover', 'contain'].includes(bannerFit)) updates.bannerFit = bannerFit;

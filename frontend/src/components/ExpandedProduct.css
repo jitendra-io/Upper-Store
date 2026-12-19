@@ -44,6 +44,7 @@ body .modal-card-container.expanded-full-page .sidebar-sticky-header {
 .ep button {cursor: pointer;}
 .ep :focus-visible {outline: 2px solid #ff777a;outline-offset: -3px;}
 .ep-hero {
+  position: relative;
   display: flex;
   align-items: center;
   gap: clamp(18px,2.4vw,36px);
@@ -57,7 +58,8 @@ body .modal-card-container.expanded-full-page .sidebar-sticky-header {
 .ep-logo {width: clamp(120px,12vw,164px);aspect-ratio:1;object-fit:cover;border-radius:23%;box-shadow:0 10px 32px #08030955;}
 .ep-identity {flex:1;min-width:0;}
 .ep h1 {font:750 clamp(30px,3.4vw,50px)/1.1 var(--font-body);letter-spacing:-.045em;color:white;margin:0 0 8px;}
-.ep-identity a,.ep-identity>span {color:#ffd1d4;text-decoration:none;font-weight:550;}
+.ep-byline {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.ep-identity a,.ep-byline>span {color:#ffd1d4;text-decoration:none;font-weight:550;}
 .ep-identity a:hover {text-decoration:underline;}
 .ep-keywords {display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
 .ep-keywords span {font-size:13px;padding:4px 11px;background:#ffffff0e;color:#ece6e8;border:1px solid #ffffff18;border-radius:8px;}
@@ -137,6 +139,32 @@ body .expanded-full-page .sidebar-sticky-header {
 body .expanded-full-page .sidebar-close-btn {
   position:static!important;
   transform:none!important;
+}
+body .expanded-full-page .ep-hero > .sidebar-close-btn {
+  position:absolute!important;
+  inset:12px 12px auto auto!important;
+  z-index:2;
+}
+@media(max-width:1023px){
+  .ep-hero .ep-identity {padding-right:32px;}
+}
+body .expanded-full-page .ep-hero .sidebar-share-btn,
+body .expanded-full-page .ep-hero > .sidebar-close-btn {
+  background: transparent !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  color: rgba(243, 243, 245, 0.85) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: none !important;
+  transform: scale(1) !important;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+body .expanded-full-page .ep-hero .sidebar-share-btn:hover,
+body .expanded-full-page .ep-hero > .sidebar-close-btn:hover {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: rgba(243, 243, 245, 0.85) !important;
+  transform: scale(1.12) !important;
 }
 .expanded-full-page .sidebar-sticky-title {
   display:inline-flex;align-items:center;gap:8px;font:600 12px var(--font-mono);letter-spacing:.08em;

@@ -418,6 +418,7 @@ const DeveloperProfile = () => {
 
   // Resolved cover banner URL (No demo background image)
   const coverBannerUrl = developer ? (developer.coverImage || developer.banner || '') : '';
+  const profileBackground = coverBannerUrl || developer?.avatar;
 
   // Keep client-side page title and Open Graph tags synced for browser bookmarks/shares
   useEffect(() => {
@@ -568,49 +569,23 @@ const DeveloperProfile = () => {
         </button>
       </div>
 
-      {/* ===============================================================
-          TOP LANDSCAPE COVER BANNER (Strict Fixed Area, Size Never Changes)
-          =============================================================== */}
-      <div className={`dev-ref-banner-frame ${coverBannerUrl ? 'has-custom-cover' : 'default-mesh-cover'}`}>
-        {coverBannerUrl ? (
-          <>
-            {/* Ambient Blurred Background for Depth */}
-            <div
-              className="dev-ref-banner-ambient-bg"
-              style={{
-                backgroundImage: `url(${coverBannerUrl.split('#')[0]})`,
-              }}
-              aria-hidden="true"
-            />
-            {/* Main Adjustable Banner Image */}
+      <div className="dev-storefront-layout">
+        <aside className="dev-profile-sidebar">
+          {profileBackground && (
             <img
-              src={coverBannerUrl.split('#')[0]}
-              alt="Developer Profile Cover Banner"
-              className={`dev-ref-banner-img fit-${bannerSettings.fit}`}
-              style={{
+              key={profileBackground}
+              className="dev-profile-background"
+              src={profileBackground.split('#')[0]}
+              alt=""
+              style={{ filter: `blur(${developer.bannerBlur ?? 5}px)`, ...(coverBannerUrl ? {
                 objectFit: bannerSettings.fit,
                 objectPosition: `center ${bannerSettings.posY}%`,
-                transform: bannerSettings.zoom > 1 ? `scale(${bannerSettings.zoom})` : undefined,
+                transform: `scale(${Math.max(1, bannerSettings.zoom)})`,
                 transformOrigin: `center ${bannerSettings.posY}%`,
-              }}
-              onError={(e) => {
-                e.target.style.display = 'none';
-              }}
+              } : {}) }}
+              onError={event => { event.currentTarget.hidden = true }}
             />
-          </>
-        ) : (
-          <div className="dev-ref-banner-mesh-pattern"></div>
-        )}
-        <div className="dev-ref-banner-overlay"></div>
-      </div>
-
-      {/* ===============================================================
-          2-COLUMN STOREFRONT LAYOUT (SIDEBAR LEFT + SHOWCASE RIGHT)
-          =============================================================== */}
-      <div className="dev-storefront-layout">
-        {/* LEFT COLUMN: CREATOR PROFILE SIDEBAR */}
-        <aside className="dev-profile-sidebar">
-          {/* HEADER ROW: AVATAR LEFT + SOCIAL STATS (FOLLOWERS/FOLLOWING) RIGHT */}
+          )}
           <div className="dev-sidebar-header-row">
             {/* AVATAR OVERLAPPING BANNER */}
             <div className="dev-sidebar-avatar-wrapper">
@@ -1014,12 +989,13 @@ const DeveloperProfile = () => {
         onClose={() => setIsEditModalOpen(false)}
         developer={developer}
         products={products}
-        onProfileUpdated={({ displayName, username: newUsername, bio, coverImage: newCover, location: newLoc, locationLocked }) => {
+        onProfileUpdated={({ displayName, username: newUsername, bio, coverImage: newCover, bannerBlur, location: newLoc, locationLocked }) => {
           setDeveloper((prev) => ({
             ...prev,
             displayName,
             username: newUsername,
             bio,
+            bannerBlur: bannerBlur ?? prev.bannerBlur,
             coverImage: newCover !== undefined ? newCover : prev.coverImage,
             banner: newCover !== undefined ? newCover : prev.banner,
             location: newLoc !== undefined ? newLoc : prev.location,

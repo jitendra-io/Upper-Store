@@ -63,6 +63,7 @@ export const EditProfileModal = ({
 
   // Cover Banner Positioning & Scale Adjustment State
   const [bannerPosY, setBannerPosY] = useState(50);
+  const [bannerBlur, setBannerBlur] = useState(5);
   const [bannerZoom, setBannerZoom] = useState(1.0);
   const [bannerFit, setBannerFit] = useState('contain');
   const dragStartYRef = useRef(null);
@@ -124,6 +125,7 @@ export const EditProfileModal = ({
       setCoverImage(existingBg);
       setCoverPreview(existingBg);
       const parsedSettings = parseBannerSettings(existingBg, developer.username || user?.username || '');
+      setBannerBlur(developer.bannerBlur ?? 5);
       setBannerPosY(parsedSettings.posY);
       setBannerZoom(parsedSettings.zoom);
       setBannerFit(parsedSettings.fit);
@@ -244,7 +246,7 @@ export const EditProfileModal = ({
       const finalCoverWithSettings = `${cdnUrl.split('#')[0]}#vpos=${bannerPosY}&zoom=${bannerZoom}&fit=${bannerFit}`;
       setCoverImage(finalCoverWithSettings);
       setCoverPreview(cdnUrl);
-      setSuccessMessage('Background image uploaded to ImageKit CDN successfully! You can adjust its alignment, zoom, or fit below.');
+      setSuccessMessage('Background image uploaded! Adjust its alignment, zoom, or fit below.');
 
       if (!isOfficial && updateUserProfile) {
         updateUserProfile({ coverImage: finalCoverWithSettings, banner: finalCoverWithSettings });
@@ -400,6 +402,7 @@ export const EditProfileModal = ({
       displayName: cleanName,
       username: cleanUser,
       bio: cleanBio,
+      bannerBlur,
       coverImage: finalCover,
     };
 
@@ -434,6 +437,7 @@ export const EditProfileModal = ({
           displayName: data.user.displayName,
           username: data.user.username,
           bio: data.user.bio,
+          bannerBlur,
           coverImage: data.user.coverImage,
           banner: data.user.coverImage,
           location: data.user.location,
@@ -448,6 +452,7 @@ export const EditProfileModal = ({
           displayName: isOfficial ? (displayName || 'Upper Store Official') : cleanName,
           username: isOfficial ? 'upperstore' : cleanUser,
           bio: cleanBio,
+          bannerBlur,
           coverImage: finalCover,
           banner: finalCover,
           location: isOfficial ? location : (data.user?.location || (isLocationLocked ? location : (payload.location || 'None'))),
@@ -698,14 +703,6 @@ export const EditProfileModal = ({
                 <label className="edit-form-label">
                   Background / Cover Image
                 </label>
-                {coverImage && (
-                  <span className="edit-cdn-badge">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-                    </svg>
-                    ImageKit CDN
-                  </span>
-                )}
               </div>
 
               {/* Hidden file input */}
@@ -753,6 +750,7 @@ export const EditProfileModal = ({
                       alt="Cover preview"
                       className="edit-cover-preview-banner"
                       style={{
+                        filter: `blur(${bannerBlur}px)`,
                         objectFit: bannerFit,
                         objectPosition: `center ${bannerPosY}%`,
                         transform: bannerZoom > 1 ? `scale(${bannerZoom})` : undefined,
@@ -776,7 +774,7 @@ export const EditProfileModal = ({
                         {uploadingCover && (
                           <div className="edit-cover-uploading-live-badge">
                             <span className="edit-spinner-ring sm"></span>
-                            <span>Uploading to CDN... (Adjustable now)</span>
+                            <span>Uploading...</span>
                           </div>
                         )}
                       </div>
@@ -971,9 +969,24 @@ export const EditProfileModal = ({
                   <span className="edit-dropzone-meta">JPG, PNG, WEBP, GIF · Up to 8MB</span>
                 </div>
               )}
-              <span className="edit-form-hint">
-                Personalize your profile header banner with an image from your computer. Uploads directly to ImageKit CDN with global delivery.
-              </span>
+              <div className="edit-cover-adjust-panel">
+                {!coverPreview && developer.avatar && (
+                  <div style={{ overflow: 'hidden', borderRadius: 10, height: 100 }}>
+                    <img src={developer.avatar} alt="Profile background preview"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', filter: `blur(${bannerBlur}px)`, opacity: 0.52 }} />
+                  </div>
+                )}
+                <div className="edit-adjust-row">
+                  <div className="edit-adjust-label-row">
+                    <label htmlFor="profile-blur" className="edit-adjust-label">Background blur</label>
+                    <output htmlFor="profile-blur" className="edit-adjust-val-badge">{bannerBlur} px</output>
+                  </div>
+                  <input id="profile-blur" className="edit-adjust-slider" type="range"
+                    min="0" max="20" step="1" value={bannerBlur}
+                    onChange={event => setBannerBlur(Number(event.target.value))} />
+                  <span className="edit-form-hint">Choose 0 for a sharp image. The default is 5 px.</span>
+                </div>
+              </div>
             </div>
 
             {/* Location (Default None, Can be updated only ONCE) */}

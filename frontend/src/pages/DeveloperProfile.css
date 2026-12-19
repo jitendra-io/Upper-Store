@@ -78,64 +78,19 @@
 /* --------------------------------------------------------------------------
    COVER BANNER (STRICT FIXED AREA - NEVER CHANGES SIZE REGARDLESS OF IMAGE)
    -------------------------------------------------------------------------- */
-.dev-ref-banner-frame {
-  position: relative;
-  width: 100%;
-  height: 260px;
-  min-height: 260px;
-  max-height: 260px;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: #090a10;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
-  contain: strict;
-  box-sizing: border-box;
-}
 
-.dev-ref-banner-ambient-bg {
-  position: absolute;
-  inset: -25px;
-  background-size: cover;
-  background-position: center;
-  filter: blur(28px) brightness(0.4);
-  opacity: 0.7;
-  pointer-events: none;
-  transform: scale(1.15);
-}
 
-.dev-ref-banner-mesh-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 24px 24px;
-  pointer-events: none;
-}
 
-.dev-ref-banner-img {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 1;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), object-position 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
 
-.dev-ref-banner-img.fit-contain {
-  object-fit: contain;
-}
 
-.dev-ref-banner-img.fit-cover {
-  object-fit: cover;
-}
 
-.dev-ref-banner-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 0%, rgba(7, 7, 9, 0.72) 100%);
-  pointer-events: none;
-  z-index: 2;
-}
+
+
+
+
+
+
+
 
 /* --------------------------------------------------------------------------
    HEADER ACTIONS ROW (AVATAR OVERLAPPING BANNER & RIGHT ACTIONS)
@@ -1243,12 +1198,7 @@
     padding: 0.5rem 1rem 60px 1rem;
   }
 
-  .dev-ref-banner-frame {
-    height: 185px;
-    min-height: 185px;
-    max-height: 185px;
-    border-radius: 14px;
-  }
+
 
   .dev-ref-header-actions-row {
     margin-top: -52px;
@@ -1351,11 +1301,7 @@
     padding: 0.75rem 0.75rem 50px 0.75rem;
   }
 
-  .dev-ref-banner-frame {
-    height: 145px;
-    min-height: 145px;
-    max-height: 145px;
-  }
+
 
   .vip-avatar-wrap.dev-ref-vip-avatar {
     width: 88px !important;
@@ -1565,30 +1511,9 @@ body.swiss-theme-active .dev-ref-back-btn:hover {
   color: #ffffff !important;
 }
 
-body.swiss-theme-active .dev-ref-banner-frame {
-  position: relative !important;
-  width: 100% !important;
-  height: 260px !important;
-  min-height: 260px !important;
-  max-height: 260px !important;
-  flex-shrink: 0 !important;
-  contain: strict !important;
-  overflow: hidden !important;
-  background: #131316 !important;
-  border: 1px solid #25252B !important;
-  border-radius: 16px !important;
-  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.55) !important;
-}
 
-body.swiss-theme-active .dev-ref-banner-img {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  display: block !important;
-}
+
+
 
 body.swiss-theme-active .dev-ref-display-name {
   color: #F3F3F5 !important;
@@ -1659,12 +1584,7 @@ body.swiss-theme-active .dev-ref-action-pill-btn.edit-btn:hover {
     box-sizing: border-box !important;
   }
 
-  body.swiss-theme-active .dev-ref-banner-frame {
-    height: 180px !important;
-    min-height: 180px !important;
-    max-height: 180px !important;
-    border-radius: 12px !important;
-  }
+
 
   body.swiss-theme-active .dev-ref-header-actions-row {
     flex-direction: column !important;
@@ -1685,259 +1605,138 @@ body.swiss-theme-active .dev-ref-action-pill-btn.edit-btn:hover {
   }
 }
 
-/* ==========================================================================
-   SWISS-INDUSTRIAL PROFILE SIDEBAR, STATS & PUBLISHED CARDS (EXACT CLASSES)
-   ========================================================================== */
-body.swiss-theme-active .dev-storefront-layout {
-  display: grid !important;
-  grid-template-columns: 360px 1fr !important;
-  gap: 1.75rem !important;
-  align-items: start !important;
+/* Public creator profile and product showcase */
+.dev-ref-page-container {
+  width: 100%;
+  container-type: inline-size;
+  padding-top: 24px;
+}
+.dev-ref-top-nav-bar { margin-bottom: 18px; }
+
+.dev-storefront-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 32px;
+  margin-top: 0;
 }
 
-body.swiss-theme-active .dev-profile-sidebar {
-  background: #131316 !important;
-  border: 1px solid #25252B !important;
-  border-radius: 16px !important;
-  padding: 1.5rem !important;
-  margin-top: -56px !important;
-  position: relative !important;
-  z-index: 10 !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7) !important;
+.dev-profile-sidebar {
+  position: relative;
+  top: auto;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) minmax(315px,32%);
+  grid-template-areas: "avatar identity social" "avatar identity stats";
+  align-items: center;
+  gap: 16px 30px;
+  padding: clamp(20px,3cqi,40px);
+  background: radial-gradient(ellipse at 0 0, #a3212338, transparent 52%), #131316;
+  border: 1px solid #ffffff17;
+  box-shadow: 0 12px 36px #0003;
+  margin: 0;
 }
-
-body.swiss-theme-active .dev-sidebar-social-strip,
-body.swiss-theme-active .dev-segmented-stats-bar.stats-3-col {
-  background: transparent !important;
-  border: none !important;
-  gap: 0.5rem !important;
-  padding: 0 !important;
+.dev-profile-background {
+  position: absolute;
+  inset: -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 20px);
+  max-width: none;
+  object-fit: cover;
+  filter: blur(5px);
+  opacity: .52;
+  z-index: -2;
+  pointer-events: none;
 }
-
-body.swiss-theme-active .dev-sidebar-social-strip .stat-segment,
-body.swiss-theme-active .dev-segmented-stats-bar .stat-segment {
-  background: #1B1B20 !important;
-  border: 1px solid #25252B !important;
-  border-radius: 10px !important;
-  padding: 0.6rem 0.5rem !important;
+.dev-profile-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, #09090dd9 15%, #09090d96 48%, #09090d22);
+  z-index: -1;
+  pointer-events: none;
 }
-
-body.swiss-theme-active .dev-sidebar-social-strip .stat-segment.stat-clickable:hover,
-body.swiss-theme-active .dev-segmented-stats-bar .stat-segment.stat-clickable:hover {
-  border-color: #3A3A44 !important;
+.dev-sidebar-header-row { display: contents; }
+.dev-sidebar-avatar-wrapper { grid-area: avatar; margin: 0; }
+.dev-sidebar-identity { grid-area: identity; min-width: 0; overflow-wrap: anywhere; }
+.dev-sidebar-identity .dev-ref-meta-row {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 10px 20px;
+  margin: 6px 0 0;
 }
-
-body.swiss-theme-active .stat-segment-val {
-  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
-  color: #F3F3F5 !important;
+.dev-sidebar-actions-row { margin-top: 12px; }
+.dev-sidebar-actions-row .dev-ref-action-pill-btn { min-height: 40px; padding-inline: 20px; }
+.dev-sidebar-social-strip { grid-area: social; align-self: end; }
+.dev-segmented-stats-bar.stats-3-col { grid-area: stats; align-self: start; }
+.dev-profile-sidebar :is(.dev-sidebar-social-strip,.dev-segmented-stats-bar) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 12px 0;
+  background: #101015cc;
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  gap: 0;
 }
-
-body.swiss-theme-active .stat-segment-val.highlight-crimson {
-  color: #e0231c !important;
+.dev-profile-sidebar .stat-segment {
+  background: none;
+  box-shadow: none;
+  padding: 4px;
+  border: none;
 }
-
-body.swiss-theme-active .stat-segment-lbl {
-  font-family: 'JetBrains Mono', var(--font-mono), monospace !important;
-  color: #686875 !important;
+.dev-profile-sidebar .stat-segment + .stat-segment { border-left: 1px solid #ffffff16; }
+.dev-profile-sidebar .stat-segment-val { font-size: 21px; color: #fafafa; }
+.dev-profile-sidebar .stat-segment-lbl {
+  font: 500 13px/1.4 var(--font-body);
+  color: #adaeb9;
+  text-transform: none;
+  letter-spacing: normal;
 }
-
-body.swiss-theme-active .dev-showcase-title {
-  color: #F3F3F5 !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.025em !important;
+.dev-showcase-main { width: 100%; height: auto; }
+.dev-showcase-main .dev-showcase-title { font-size: 24px; }
+body .dev-ref-page-container .dev-showcase-main .dev-showcase-content .dev-products-grid {
+  grid-template-columns: repeat(6,minmax(0,1fr)) !important;
+  gap: 10px !important;
 }
-
-body.swiss-theme-active .dev-mini-product-card {
-  background: #131316 !important;
-  border: 1px solid #25252B !important;
-  border-radius: 12px !important;
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.55) !important;
+.dev-products-grid .dev-mini-product-card {
+  border-radius: 12px;
+  background: #151519;
+  border: 1px solid #ffffff18;
 }
-
-body.swiss-theme-active .dev-mini-product-card:hover {
-  border-color: #3A3A44 !important;
+.dev-products-grid .dev-mini-product-card:is(:hover,:focus-visible) { border-color: #dc4444; }
+.dev-products-grid .dev-mini-card-body { padding: 8px; gap: 6px; }
+.dev-products-grid .dev-mini-card-header-row { gap: 10px; }
+.dev-products-grid :is(.dev-mini-app-logo,.dev-mini-logo-placeholder) { width: 20px; height: 20px; border-radius: 5px; }
+.dev-products-grid .dev-mini-card-title { font-size: 13px; }
+.dev-products-grid :is(.dev-mini-card-price,.dev-mini-card-cat) {
+  font-size: 10px;
+  padding: 2px 5px;
+  background: #101014ed;
+  border-radius: 7px;
+  color: white;
 }
-
-body.swiss-theme-active .dev-mini-card-cat,
-body.swiss-theme-active .dev-mini-card-price {
-  background: #1B1B20 !important;
-  border: 1px solid #25252B !important;
-  color: #9494A0 !important;
+.dev-products-grid :is(.dev-mini-card-version,.dev-mini-card-downloads,.rating-num) { font-size: 11px; color: #c5c5ce; }
+.dev-products-grid .dev-mini-card-meta-row { padding-top: 5px; border-top: 1px solid #ffffff10; }
+@container (max-width: 990px) {
+  body .dev-ref-page-container .dev-showcase-main .dev-showcase-content .dev-products-grid { grid-template-columns: repeat(5,minmax(0,1fr)) !important; }
 }
-
-/* Mobile & Phone Responsiveness for .dev-storefront-layout */
-@media (max-width: 960px) {
-  body.swiss-theme-active .dev-storefront-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 1.5rem !important;
+@container (max-width: 850px) {
+  .dev-profile-sidebar {
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-areas: "avatar social" "identity identity" "stats stats";
+    gap: 18px;
   }
-
-  body.swiss-theme-active .dev-profile-sidebar {
-    position: static !important;
-    top: auto !important;
-    margin-top: -28px !important;
-    margin-bottom: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    flex-shrink: 0 !important;
-    box-sizing: border-box !important;
-  }
-
-  body.swiss-theme-active .dev-showcase-main {
-    position: relative !important;
-    width: 100% !important;
-    height: auto !important;
-    margin-top: 0 !important;
-    flex-shrink: 0 !important;
-  }
-
-  body.swiss-theme-active .dev-products-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.85rem !important;
-  }
+  .dev-sidebar-social-strip { align-self: center; }
+  body .dev-ref-page-container .dev-showcase-main .dev-showcase-content .dev-products-grid { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
 }
-
-@media (max-width: 640px) {
-  body.swiss-theme-active .dev-ref-page-container {
-    padding: 0.75rem 0.9rem 4rem !important;
-    max-width: 100vw !important;
-    overflow-x: clip !important;
-    box-sizing: border-box !important;
-  }
-
-  body.swiss-theme-active .dev-ref-top-nav-bar {
-    margin-bottom: 0.75rem !important;
-  }
-
-  body.swiss-theme-active .dev-ref-banner-frame {
-    height: 145px !important;
-    min-height: 145px !important;
-    max-height: 145px !important;
-    border-radius: 12px !important;
-  }
-
-  body.swiss-theme-active .dev-storefront-layout {
-    gap: 1.35rem !important;
-  }
-
-  body.swiss-theme-active .dev-profile-sidebar {
-    margin-top: -24px !important;
-    padding: 1.15rem !important;
-    border-radius: 14px !important;
-    gap: 0.85rem !important;
-  }
-
-  body.swiss-theme-active .dev-sidebar-header-row {
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 0.75rem !important;
-  }
-
-  body.swiss-theme-active .dev-sidebar-name {
-    font-size: 1.15rem !important;
-    line-height: 1.25 !important;
-    word-break: break-word !important;
-  }
-
-  body.swiss-theme-active .dev-sidebar-bio-text {
-    font-size: 0.82rem !important;
-    line-height: 1.55 !important;
-  }
-
-  body.swiss-theme-active .dev-sidebar-actions-row {
-    gap: 0.6rem !important;
-  }
-
-  body.swiss-theme-active .dev-showcase-header {
-    margin-bottom: 0.85rem !important;
-    gap: 0.5rem !important;
-    flex-wrap: wrap !important;
-  }
-
-  /* Compact 2-column grid on phones (~half desktop card size, zero congestion) */
-  body.swiss-theme-active .dev-products-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.65rem !important;
-  }
-
-  body.swiss-theme-active .dev-mini-product-card {
-    border-radius: 10px !important;
-  }
-
-  body.swiss-theme-active .dev-mini-card-body {
-    padding: 0.48rem 0.52rem !important;
-    gap: 0.2rem !important;
-  }
-
-  body.swiss-theme-active .dev-mini-card-title {
-    font-size: 0.74rem !important;
-    line-height: 1.25 !important;
-  }
-
-  body.swiss-theme-active .dev-mini-card-meta,
-  body.swiss-theme-active .dev-mini-card-stats {
-    font-size: 0.62rem !important;
-  }
-
-  body.swiss-theme-active .dev-mini-card-cat,
-  body.swiss-theme-active .dev-mini-card-price {
-    font-size: 0.48rem !important;
-    padding: 1px 4px !important;
-  }
+@container (max-width: 650px) {
+  body .dev-ref-page-container .dev-showcase-main .dev-showcase-content .dev-products-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
 }
-
-/* ==========================================================================
-   LAPTOP & DESKTOP REFLOW WHEN RIGHT PRODUCT DETAILS SIDEBAR IS OPEN
-   ========================================================================== */
-@media (min-width: 769px) {
-  body.swiss-theme-active.inspector-sidebar-open .dev-ref-page-container {
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-  }
-
-  body.swiss-theme-active.inspector-sidebar-open .dev-storefront-layout {
-    grid-template-columns: 300px minmax(0, 1fr) !important;
-    gap: 1.35rem !important;
-  }
-
-  body.swiss-theme-active.inspector-sidebar-open .dev-profile-sidebar {
-    padding: 1.2rem !important;
-  }
-
-  body.swiss-theme-active.inspector-sidebar-open .dev-products-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.95rem !important;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 1440px) {
-  body.swiss-theme-active.inspector-sidebar-open .dev-products-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.9rem !important;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 1180px) {
-  body.swiss-theme-active.inspector-sidebar-open .dev-storefront-layout {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 1.35rem !important;
-  }
-
-  body.swiss-theme-active.inspector-sidebar-open .dev-profile-sidebar {
-    position: static !important;
-    margin-top: -28px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-
-  body.swiss-theme-active.inspector-sidebar-open .dev-showcase-main {
-    width: 100% !important;
-    height: auto !important;
-  }
+@container (max-width: 540px) {
+  body .dev-ref-page-container .dev-showcase-main .dev-showcase-content .dev-products-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .dev-profile-sidebar { padding: 16px; gap: 16px 10px; }
+  .dev-profile-sidebar .stat-segment-lbl { font-size: 11px; }
+  .dev-sidebar-actions-row > button { flex: 1; }
 }

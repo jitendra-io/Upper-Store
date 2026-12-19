@@ -1,4 +1,3 @@
-import ProductShare from './ProductShare';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -599,10 +598,16 @@ const ProductDetailModal = ({ product, onClose }) => {
     </div>
   );
 
+  const closeButton = (
+    <button className="modal-close-icon sidebar-close-btn" onClick={onClose} aria-label="Close product details">
+      <CloseIcon size={16} />
+    </button>
+  );
+
   const modalContent = (
     <div className="modal-backdrop-overlay expanded-full-page" onClick={handleBackdropClick}>
       <div className="modal-card-container expanded-full-page" role="main" aria-label={product.title}>
-        <div className="sidebar-sticky-header">
+        {(permissionsModalOpen || termsModalOpen) && <div className="sidebar-sticky-header">
           {permissionsModalOpen || termsModalOpen ? (
             <button
               type="button"
@@ -627,15 +632,11 @@ const ProductDetailModal = ({ product, onClose }) => {
               <span>PRODUCT DETAILS</span>
             </div>
           )}
-          <div className="sidebar-header-actions">
-            <ProductShare product={product} />
-            <button className="modal-close-icon sidebar-close-btn" onClick={onClose} aria-label="Close product details">
-              <CloseIcon size={16} />
-            </button>
-          </div>
-        </div>
+          {(permissionsModalOpen || termsModalOpen) && closeButton}
+        </div>}
 
         <ExpandedProduct
+          closeButton={closeButton}
           key={product.id}
           hidden={termsModalOpen || permissionsModalOpen}
           product={product}

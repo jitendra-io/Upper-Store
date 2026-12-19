@@ -327,7 +327,10 @@
   background: rgba(255, 42, 42, 0.15);
   border-color: rgba(255, 42, 42, 0.35);
   box-shadow: 0 0 10px rgba(230, 25, 25, 0.25);
-  transform: rotate(30deg);
+}
+
+.dropdown-settings-gear-btn:active {
+  transform: scale(0.92);
 }
 
 .dropdown-user-header::before {

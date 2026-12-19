@@ -1482,6 +1482,9 @@ const updateFullProfile = async (req, res) => {
     }
 
     // 5. Validate & Update Cover / Background Image (Supports Google Drive Links & Direct URLs)
+    if (Number.isFinite(req.body.bannerBlur)) {
+      userUpdates.bannerBlur = Math.max(0, Math.min(20, Math.round(req.body.bannerBlur)));
+    }
     const rawCover = coverImage !== undefined ? coverImage : banner;
     if (rawCover !== undefined) {
       const trimmed = String(rawCover || '').trim();
@@ -1526,6 +1529,7 @@ const updateFullProfile = async (req, res) => {
         devUpdates.location = userUpdates.location;
         devUpdates.locationLocked = true;
       }
+      if (userUpdates.bannerBlur !== undefined) devUpdates.bannerBlur = userUpdates.bannerBlur;
       if (userUpdates.coverImage !== undefined) {
         devUpdates.coverImage = userUpdates.coverImage;
         devUpdates.banner = userUpdates.coverImage;
@@ -1621,6 +1625,7 @@ const updateFullProfile = async (req, res) => {
         bio: userUpdates.bio !== undefined ? userUpdates.bio : userData.bio || '',
         location: userUpdates.location !== undefined ? userUpdates.location : userData.location || 'None',
         locationLocked: Boolean(userUpdates.locationLocked || (userData.location && userData.location.trim().toLowerCase() !== 'none')),
+        bannerBlur: userUpdates.bannerBlur ?? userData.bannerBlur ?? 5,
         coverImage: userUpdates.coverImage !== undefined ? userUpdates.coverImage : userData.coverImage || userData.banner || '',
         banner: userUpdates.coverImage !== undefined ? userUpdates.coverImage : userData.coverImage || userData.banner || '',
         photoURL: userData.photoURL,

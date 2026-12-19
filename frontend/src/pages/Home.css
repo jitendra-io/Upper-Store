@@ -736,7 +736,10 @@ body.home-swiss-active .navbar {
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
+  justify-self: center;
   justify-items: center;
+  width: var(--logo-size);
+  max-width: 100%;
   text-align: center;
   overflow-wrap: anywhere;
   color: inherit;

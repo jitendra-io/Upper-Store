@@ -2150,3 +2150,124 @@ body.inspector-sidebar-open .mobile-filter-btn {
     animation: none !important;
   }
 }
+
+/* Square catalog tiles */
+body .products-swiss-edition .products-grid {
+  margin-inline: auto;
+  gap: 14.4px !important;
+}
+
+@media (min-width: 1001px) {
+  body .products-swiss-edition .products-grid:has(.bento-product-card) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  body .products-swiss-edition .products-grid {
+    max-width: 80% !important;
+  }
+}
+
+body .products-swiss-edition .products-grid .bento-product-card {
+  zoom: 0.8;
+  aspect-ratio: 1;
+  align-self: start;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 50% 0%, #252530, transparent 70%), #121216 !important;
+  border-radius: 20px !important;
+  box-shadow: inset 0 1px #ffffff08, 0 6px 16px #0002;
+}
+
+.products-grid .bento-card-header {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 24px;
+  gap: clamp(8px, 4cqi, 18px);
+}
+
+.products-grid .bento-app-logo-wrap {
+  width: 30cqi;
+  height: 30cqi;
+  border-radius: 23%;
+  overflow: hidden;
+  box-shadow: 0 6px 18px #0004;
+}
+
+.products-grid .bento-header-meta {
+  flex: none;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+}
+
+.products-grid .bento-title-row { max-width: 100%; }
+.products-grid .bento-product-title { font-size: clamp(17px, 6cqi, 23px); }
+.products-grid .bento-meta-dot { display: none; }
+
+.products-grid .bento-category-name,
+.products-grid .bento-version-text {
+  position: absolute;
+  top: 0;
+  font-size: 12px;
+  line-height: 22px;
+  color: #b4b4c1;
+}
+
+.products-grid .bento-category-name {
+  left: 0;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 9px;
+  border-radius: 7px;
+  background: #ffffff0c;
+}
+
+.products-grid .bento-version-text { right: 0; }
+.products-grid .bento-downloads-stat { color: #b4b4c1; }
+
+.products-grid .bento-card-footer .bento-action-btn {
+  background: #ffffff0d !important;
+  border-color: #ffffff16 !important;
+  border-radius: 10px !important;
+  padding: 9px 18px;
+  box-shadow: none;
+}
+
+.products-grid .bento-product-card:is(:hover, :focus-within) .bento-action-btn {
+  background: #ce2525 !important;
+  color: white !important;
+}
+
+@container (max-width: 270px) {
+  .bento-card-header .bento-app-logo-wrap { width: 23cqi; height: 23cqi; }
+  body .products-grid .bento-stats-row { margin-top: 8px; }
+  body .products-grid .bento-card-footer { margin-top: 8px; padding-top: 8px; }
+  .products-grid .bento-downloads-stat { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .products-grid .bento-product-card :is(.bento-dev-handle, .stars-flex-row) {
+    transition: translate 180ms ease-out, scale 220ms cubic-bezier(.2,.85,.35,1.3);
+  }
+}
+
+.products-grid .bento-product-card:hover,
+.products-grid .star-rating-badge:hover {
+  transform: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .products-grid .bento-dev-handle { transform-origin: left center; }
+  .products-grid .stars-flex-row { transform-origin: right center; }
+
+  .products-grid .bento-dev-chip:is(:hover, :focus-visible) .bento-dev-handle,
+  .products-grid .star-rating-badge:is(:hover, :focus-visible) .stars-flex-row {
+    translate: 0 -2px;
+    scale: 1.12;
+  }
+}
