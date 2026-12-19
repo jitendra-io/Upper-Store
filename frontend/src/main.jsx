@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -47,8 +47,29 @@ if (import.meta.env.PROD) {
   );
 }
 
+function StoreLaunch() {
+  useEffect(() => {
+    const screen = document.getElementById('store-launch')
+    if (!screen) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const started = performance.getEntriesByType('paint')[0]?.startTime ?? performance.now()
+    const delay = Math.max(0, started + 2000 - performance.now())
+    let removal
+    const timer = setTimeout(() => {
+      screen.classList.add('ready')
+      removal = setTimeout(() => screen.remove(), reducedMotion ? 0 : 250)
+    }, delay)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(removal)
+    }
+  }, [])
+  return null
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
+    <StoreLaunch />
   </StrictMode>,
 )

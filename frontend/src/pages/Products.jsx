@@ -279,6 +279,8 @@ const Products = () => {
     return {
       id: `custom-vid-${p._id || p.id}`,
       productId: p._id || p.id,
+      logo: p.logo,
+      name: p.title || 'Product',
       title: p.title ? `${p.title} - Video Demo` : 'Product Video Demo',
       category: p.category || 'Product Showcase',
       badge: p.version ? `v${p.version}` : 'Official Demo',
@@ -977,28 +979,26 @@ const Products = () => {
                     {videoList.map((vid) => {
                       const isActive = vid.id === (activeVideoId || videoList[0]?.id);
                       return (
-                        <div
+                        <button
+                          type="button"
                           key={vid.id}
-                          className={`video-deck-card ${isActive ? 'active' : ''}`}
+                          className="video-deck-logo"
+                          aria-label={vid.title}
+                          aria-pressed={isActive}
+                          title={vid.title}
                           onClick={() => setActiveVideoId(vid.id)}
                         >
-                          <div className="deck-thumb-frame">
-                            <img
-                              src={vid.poster || FALLBACK_POSTER}
-                              alt={vid.title}
-                              referrerPolicy="no-referrer"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                            <div className="deck-play-overlay">
-                              <span className="play-triangle">&#9658;</span>
-                            </div>
-                          </div>
-                          <div className="deck-card-info">
-                            <span className="deck-cat">{vid.category}</span>
-                            <h4>{vid.title}</h4>
-                          </div>
-                        </div>
+                          <img
+                            src={vid.logo || '/logo.png'}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            onError={event => {
+                              const image = event.currentTarget;
+                              if (image.getAttribute('src') !== '/logo.png') image.src = '/logo.png';
+                            }}
+                          />
+                          <span>{vid.name}</span>
+                        </button>
                       );
                     })}
                   </div>

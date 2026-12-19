@@ -1189,7 +1189,7 @@ export const DeveloperStudio = ({
               <VipFlairBadge plan={vipTier} compact={true} />
             </div>
             <p className="dev-modal-sub">
-              Publish and manage catalog products and broadcast community alerts
+              Manage your products, releases, and community updates.
             </p>
           </div>
         </div>
@@ -1401,7 +1401,7 @@ export const DeveloperStudio = ({
                       <label>Product Title <span className="req-star">*</span></label>
                       <input
                         type="text"
-                        placeholder="e.g. AI Prompt Engine"
+                        placeholder="e.g. Studio Notes"
                         value={productForm.title}
                         onChange={(e) => setProductForm({ ...productForm, title: e.target.value })}
                         maxLength={80}
@@ -1441,7 +1441,7 @@ export const DeveloperStudio = ({
                     <label>Short Description <span className="req-star">*</span></label>
                     <textarea
                       rows={2}
-                      placeholder="Briefly describe what your app or tool does (10 to 5000 characters)..."
+                      placeholder="What does your product do, and who is it for? (10–5,000 characters)"
                       value={productForm.description}
                       onChange={(e) => setProductForm({ ...productForm, description: e.target.value })}
                       maxLength={5000}
@@ -1454,7 +1454,7 @@ export const DeveloperStudio = ({
                       value={productForm.releaseNotes}
                       onChange={(newNotes) => setProductForm({ ...productForm, releaseNotes: newNotes })}
                       label="Release Notes / What's New"
-                      placeholder="Write in Markdown or upload a .md file (e.g. # What's New in v1.0.0...)"
+                      placeholder="Describe new features, improvements, and fixes in Markdown."
                       maxLength={25000}
                       id="dev-release-notes"
                     />
@@ -1502,8 +1502,8 @@ export const DeveloperStudio = ({
                         className={productForm.hideUniversalDownload ? 'dev-field-disabled' : ''}
                         placeholder={
                           productForm.hideUniversalDownload
-                            ? 'Universal link deactivated — using device builds below'
-                            : 'https://github.com/owner/repo/releases/download/v1.0.0/app.apk'
+                            ? 'Using device-specific builds'
+                            : 'Paste a GitHub release asset URL'
                         }
                         value={productForm.directApkUrl}
                         disabled={productForm.hideUniversalDownload}
@@ -1577,10 +1577,10 @@ export const DeveloperStudio = ({
                     </div>
                     <div className="form-fields-grid grid-2">
                       {[
-                        { labelPh: 'Android 13+', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-android13.apk' },
-                        { labelPh: 'Older Phones', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-legacy.apk' },
-                        { labelPh: 'ARM64 (64-bit)', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-arm64.apk' },
-                        { labelPh: 'x64 / Desktop', urlPh: 'https://github.com/owner/repo/releases/download/v1.0.0/app-x64.exe' },
+                        { labelPh: 'Android 13+', urlPh: 'Paste a GitHub release asset URL' },
+                        { labelPh: 'Older Phones', urlPh: 'Paste a GitHub release asset URL' },
+                        { labelPh: 'ARM64 (64-bit)', urlPh: 'Paste a GitHub release asset URL' },
+                        { labelPh: 'x64 / Desktop', urlPh: 'Paste a GitHub release asset URL' },
                       ].map((slot, idx) => {
                         const currentSlot = productForm.additionalDownloads?.[idx] || { label: '', url: '' };
                         const slotStatus = extraSlotStatus[idx];
@@ -1862,7 +1862,7 @@ export const DeveloperStudio = ({
                     </label>
                     <input
                       type="url"
-                      placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                      placeholder="Paste a YouTube video link"
                       value={productForm.videoUrl}
                       onChange={(e) => setProductForm({ ...productForm, videoUrl: e.target.value })}
                       maxLength={500}
@@ -1902,7 +1902,7 @@ export const DeveloperStudio = ({
                       <label>Primary Screenshot URL</label>
                       <input
                         type="url"
-                        placeholder="Image URL"
+                        placeholder="Paste a screenshot URL"
                         value={productForm.imageUrl1}
                         onChange={(e) => setProductForm({ ...productForm, imageUrl1: e.target.value })}
                       />
@@ -1912,7 +1912,7 @@ export const DeveloperStudio = ({
                       <label>Screenshot 2 URL</label>
                       <input
                         type="url"
-                        placeholder="Image URL"
+                        placeholder="Paste a screenshot URL"
                         value={productForm.imageUrl2}
                         onChange={(e) => setProductForm({ ...productForm, imageUrl2: e.target.value })}
                       />
@@ -1922,7 +1922,7 @@ export const DeveloperStudio = ({
                       <label>Screenshot 3 URL</label>
                       <input
                         type="url"
-                        placeholder="Image URL"
+                        placeholder="Paste a screenshot URL"
                         value={productForm.imageUrl3}
                         onChange={(e) => setProductForm({ ...productForm, imageUrl3: e.target.value })}
                       />
@@ -1934,7 +1934,7 @@ export const DeveloperStudio = ({
                       <label>App Logo / Icon URL</label>
                       <input
                         type="url"
-                        placeholder="Direct square image URL"
+                        placeholder="Paste a square logo URL"
                         value={productForm.logoUrl}
                         onChange={(e) => setProductForm({ ...productForm, logoUrl: e.target.value })}
                       />
@@ -2112,7 +2112,7 @@ export const DeveloperStudio = ({
                     <label>Broadcast Title <span className="req-star">*</span></label>
                     <input
                       type="text"
-                      placeholder="e.g. Major v2.0 Release Out Now!"
+                      placeholder="e.g. Version 2.0 is now available"
                       value={broadcastForm.title}
                       onChange={(e) => setBroadcastForm({ ...broadcastForm, title: e.target.value })}
                       maxLength={120}
@@ -2141,7 +2141,7 @@ export const DeveloperStudio = ({
                       <label>Action Link (Optional)</label>
                       <input
                         type="url"
-                        placeholder="https://..."
+                        placeholder="https://example.com/release"
                         value={broadcastForm.link}
                         onChange={(e) => setBroadcastForm({ ...broadcastForm, link: e.target.value })}
                         maxLength={500}
@@ -2153,7 +2153,7 @@ export const DeveloperStudio = ({
                     <label>Announcement Message <span className="req-star">*</span></label>
                     <textarea
                       rows={3}
-                      placeholder="Enter announcement details for the Upper Store community (5 to 1000 characters)..."
+                      placeholder="Share an update with your community (5–1,000 characters)"
                       value={broadcastForm.message}
                       onChange={(e) => setBroadcastForm({ ...broadcastForm, message: e.target.value })}
                       maxLength={1000}
@@ -2476,7 +2476,7 @@ export const DeveloperStudio = ({
                       </div>
                       <input
                         type="text"
-                        placeholder="e.g. Building lightweight tools and creative suites..."
+                        placeholder="Tell people about yourself and what you build."
                         value={kycForm.bio || ''}
                         onChange={(e) => {
                           setKycForm({ ...kycForm, bio: e.target.value });

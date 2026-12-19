@@ -26,8 +26,61 @@
         e.preventDefault();
       });
     </script>
+    <style>
+      #store-launch {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        background: radial-gradient(ellipse 360px 300px at center, #280e13, transparent), #09090b;
+        color: #fafafa;
+        font: 700 30px/1.1 system-ui, sans-serif;
+        letter-spacing: -1.3px;
+        transition: opacity 240ms ease;
+      }
+      #store-launch img {
+        width: 92px;
+        height: 92px;
+        border-radius: 23%;
+        box-shadow: 0 0 0 1px #ff393960, 0 8px 40px #ef20202b;
+        animation: store-logo-pop 700ms cubic-bezier(.22,.75,.3,1) both;
+      }
+      @keyframes store-logo-pop {
+        from { opacity: 0; transform: translateY(10px) scale(.78); }
+        65% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      #store-launch span { color: #ff3434; }
+      #store-launch::after {
+        content: "";
+        width: 148px;
+        height: 3px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, transparent, #ff3838, transparent) no-repeat #ffffff16;
+        background-size: 65% 100%;
+        animation: store-loading 1.15s ease-in-out infinite alternate;
+      }
+      @keyframes store-loading {
+        from { background-position: -80% center; }
+        to { background-position: 180% center; }
+      }
+      #store-launch.ready { opacity: 0; pointer-events: none; }
+      @media (prefers-reduced-motion: reduce) {
+        #store-launch { transition: none; }
+        #store-launch img { animation: none; }
+        #store-launch::after { animation: none; background-position: center; }
+      }
+    </style>
   </head>
   <body>
+    <div id="store-launch" role="status" aria-label="Loading Upper Store">
+      <img src="/logo.jpg" width="92" height="92" alt="" fetchpriority="high" />
+      <div><span>Upper</span> Store</div>
+    </div>
+    <noscript><style>#store-launch { display: none; }</style>Please enable JavaScript to open Upper Store.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
