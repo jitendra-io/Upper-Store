@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MarkdownViewer from './MarkdownViewer';
-import { productReviews } from './productReviews';
+import ProductReviewsModal from './ProductReviewsModal';
+import { VipAvatar } from './VipAvatar';
+import { productReviews, reviewPlan } from './productReviews';
 import ProductGallery from './ProductGallery';
 import './ExpandedProduct.css';
 
@@ -12,8 +14,15 @@ function Stars({ value }) {
 }
 
 export default function ExpandedProduct({ product, images, playing, setPlaying, downloads, actions, checksum,
-  enlarge, openReviews, openPermissions, openNotes, hidden }) {
+  enlarge, openPermissions, hidden }) {
   const [reviews, setReviews] = useState(null);
+  const [notesExpanded, setNotesExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => new URLSearchParams(window.location.search).get('reviews') === '1');
+  const reviewSection = useRef(null);
+  const openReviews = () => {
+    setExpanded(true);
+    reviewSection.current?.scrollIntoView({ block: 'start' });
+  };
   const security = product.securityDetails || {};
   const developer = product.developerUsername?.replace(/^@/, '') ||
     (product.isStoreOfficial || (!product.developerId && !product.isDeveloperProduct && !product.developerEmail) ? 'upperstore' : '');
@@ -91,9 +100,11 @@ export default function ExpandedProduct({ product, images, playing, setPlaying, 
       {product.description && <section className="ep-section">
         <h2>Overview</h2><p>{product.description}</p>
       </section>}
-      <section className="ep-section">
+      <section className="ep-section" ref={reviewSection}>
         <div className="ep-heading"><h2>Ratings &amp; reviews</h2>
-          <button type="button" onClick={openReviews}>{rated ? 'View reviews' : 'Write a review'} ↗</button>
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Show less ↑' : rated ? 'View reviews ↓' : 'Write a review ↓'}
+          </button>
         </div>
         {rated && reviews?.length > 0 && <div className="ep-summary">
           <div><b>{mean.toFixed(1)}</b><Stars value={mean} /></div>
@@ -104,19 +115,31 @@ export default function ExpandedProduct({ product, images, playing, setPlaying, 
             })}
           </div>
         </div>}
-        <div className="ep-comments">
+        {expanded ? (
+          <ProductReviewsModal product={product} inline isOpen onClose={() => setExpanded(false)} />
+        ) : <div className="ep-comments">
           {reviews?.filter(review => review.comment).slice(0,3).map((review,index) => (
             <button key={review.id || index} type="button" onClick={openReviews}>
-              <strong>{review.userName}</strong>
+              <div className="ep-author">
+                <VipAvatar src={review.userAvatar} alt={review.userName || 'User'} plan={reviewPlan(review)}
+                  size="sm" fallbackSeed={review.userEmail || review.userName || 'user'} />
+                <strong>{review.userName || review.userEmail?.split('@')[0] || 'User'}</strong>
+              </div>
               <Stars value={review.rating} />
               <span>{review.comment}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </section>
       {product.releaseNotes && <section className="ep-section">
-        <div className="ep-heading"><h2>Release notes</h2><button type="button" onClick={openNotes}>Expand ↗</button></div>
-        <div className="ep-notes"><MarkdownViewer content={product.releaseNotes} /></div>
+        <div className="ep-heading">
+          <h2>Release notes</h2>
+          <button type="button" aria-expanded={notesExpanded} aria-controls="product-release-notes"
+            onClick={() => setNotesExpanded(value => !value)}>
+            {notesExpanded ? 'Show less ↑' : 'Expand ↓'}
+          </button>
+        </div>
+        <div id="product-release-notes" className={notesExpanded ? 'ep-notes' : 'ep-notes collapsed'}><MarkdownViewer content={product.releaseNotes} /></div>
       </section>}
       {(specs.length > 0 || permissions > 0 || badges.length > 0 || checksum || security.summary) && (
         <section className="ep-section">

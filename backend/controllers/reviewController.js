@@ -39,6 +39,45 @@ const DEMO_REVIEWS = {
   ]
 };
 
+// Reviews retain the membership at submission. Resolve the current public tier
+// by the verified account email, never by display name or profile picture.
+const freeTier = { plan: 'free', badge: null, ring: null, validUntil: null };
+function publicTier(m) {
+  if (!m || !['pro', 'elite'].includes(m.plan) || m.isCancelled || m.cancelledAt) return freeTier;
+  const expiry = m.validUntil?.toDate?.() ?? new Date(m.validUntil);
+  if (!(expiry.getTime() > Date.now())) return freeTier;
+  const elite = m.plan === 'elite';
+  return {
+    plan: m.plan,
+    badge: m.badge || (elite ? 'crimson' : 'gold'),
+    ring: m.ring || (elite ? 'crimson_white' : 'yellow_white'),
+    validUntil: expiry.toISOString(),
+  };
+}
+
+async function withCurrentTiers(reviews) {
+  const normalize = email => String(email || '').trim().toLowerCase();
+  const emails = [...new Set(reviews.map(r => normalize(r.userEmail)).filter(Boolean))];
+  const tiers = new Map();
+  for (let i = 0; i < emails.length; i += 30) {
+    try {
+      const accounts = await db.collection('users').where('email', 'in', emails.slice(i, i + 30))
+        .select('email', 'membership').get();
+      for (const doc of accounts.docs) {
+        const { email, membership } = doc.data();
+        tiers.set(normalize(email), publicTier(membership));
+      }
+    } catch (error) {
+      // Keep reviews readable without awarding unverified badges.
+      console.warn('Review membership lookup failed', error.code);
+    }
+  }
+  return reviews.map(review => {
+    const tier = tiers.get(normalize(review.userEmail)) || freeTier;
+    return { ...review, userMembership: tier, membership: tier };
+  });
+}
+
 // @desc    Get all reviews for a product
 // @route   GET /api/reviews/product/:productId
 // @access  Public
@@ -58,30 +97,8 @@ const getProductReviews = async (req, res) => {
         reviews = DEMO_REVIEWS[productId];
       }
 
-      // Filter out badges and priority for expired VIP subscriptions
-      reviews = reviews.map((r) => {
-        const m = r.userMembership || r.membership;
-        if (m && m.validUntil && new Date(m.validUntil) < new Date()) {
-          const expiredDefault = { plan: 'free', badge: null, ring: null, validUntil: null };
-          return {
-            ...r,
-            userMembership: expiredDefault,
-            membership: expiredDefault,
-          };
-        }
-        return r;
-      });
-
-      // Sort VIP comments first: Elite (Purple) -> Pro (Gold) -> then newest date
-      const getVipRank = (r) => {
-        const m = r.userMembership || r.membership;
-        if (!m) return 0;
-        if (m.validUntil && new Date(m.validUntil) < new Date()) return 0;
-        const plan = m.plan || 'free';
-        if (plan === 'elite') return 2;
-        if (plan === 'pro') return 1;
-        return 0;
-      };
+      if (!snapshot.empty) reviews = await withCurrentTiers(reviews);
+      const getVipRank = review => ({ elite: 2, pro: 1 }[review.userMembership?.plan] || 0);
 
       reviews.sort((a, b) => {
         const rankDiff = getVipRank(b) - getVipRank(a);
@@ -164,21 +181,7 @@ const addOrUpdateReview = async (req, res) => {
       });
     }
 
-    let userMembership = { plan: 'free', badge: null, ring: null };
-    if (!userSnapshot.empty) {
-      const uData = userSnapshot.docs[0].data();
-      if (uData.membership && uData.membership.plan && uData.membership.plan !== 'free') {
-        const isExpired = uData.membership.validUntil && new Date(uData.membership.validUntil) < new Date();
-        if (!isExpired) {
-          userMembership = {
-            plan: uData.membership.plan,
-            badge: uData.membership.badge || (uData.membership.plan === 'elite' ? 'crimson' : 'gold'),
-            ring: uData.membership.ring || (uData.membership.plan === 'elite' ? 'crimson_white' : 'yellow_white'),
-            validUntil: uData.membership.validUntil || null,
-          };
-        }
-      }
-    }
+    const userMembership = publicTier(userSnapshot.docs[0]?.data().membership);
 
     const reviewId = `${productId}_${cleanEmail.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
     const docRef = db.collection('reviews').doc(reviewId);

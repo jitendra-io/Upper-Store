@@ -89,7 +89,8 @@ body .modal-card-container.expanded-full-page .sidebar-sticky-header {
 .ep-heading button {border:0;background:none;color:#ff797d;font:600 14px var(--font-body);padding:8px 0;}
 .ep-heading button:hover {text-decoration:underline;}
 .ep-section>p {margin:12px 0 0;color:#c7c7ce;white-space:pre-line;max-width:92ch;}
-.ep-notes {margin-top:16px;max-height:20rem;overflow:hidden;mask-image:linear-gradient(#000 calc(100% - 18px),transparent);}
+.ep-notes {margin-top:16px;}
+.ep-notes.collapsed {max-height:20rem;overflow:hidden;mask-image:linear-gradient(#000 calc(100% - 18px),transparent);}
 .ep-summary {display:flex;gap:36px;align-items:center;margin:12px 0 20px;}
 .ep-summary b {display:block;font-size:48px;line-height:1.05;letter-spacing:-.045em;}
 .ep-bars {width:min(70%,320px);}
@@ -100,7 +101,7 @@ body .modal-card-container.expanded-full-page .sidebar-sticky-header {
 .ep-comments,.ep-specs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px;}
 .ep-comments button {border:1px solid var(--ep-line);background:#17171b;border-radius:16px;text-align:left;color:#efeff2;font:inherit;padding:20px;display:flex;align-items:flex-start;flex-direction:column;gap:6px;}
 .ep-comments button:hover {border-color:#57575f;}
-.ep-comments span:last-child {color:#bebec7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;}
+.ep-comments button > span:last-child {color:#bebec7;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:14px;}
 .ep-specs {margin:20px 0;}
 .ep-specs dd {margin:5px 0;color:#eeeef3;}
 .ep .sec-checksum-row {margin-top:20px;}
@@ -198,4 +199,12 @@ body .expanded-full-page .sidebar-close-btn {
   .ep-bars meter {min-width:0}
   .ep .sec-checksum-row {flex-wrap:wrap;gap:8px}
   .demo-bar {padding:6px 10px;gap:9px}
+}
+
+.ep-author{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;margin-bottom:6px}
+.ep-comments button{min-width:0;overflow-wrap:anywhere}
+body .ep .inline-reviews .reviews-modal-body{padding:20px 0 0!important;max-width:none;overflow:visible!important;gap:18px}
+.ep .inline-reviews .reviews-cards-stack{max-height:none!important;overflow:visible!important}
+@media(max-width:760px){
+  .ep .inline-reviews .reviews-list-section{grid-row:1}
 }

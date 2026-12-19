@@ -1,5 +1,5 @@
 import ProductShare from './ProductShare';
-import { productReviews } from './productReviews';
+import { productReviews, reviewPlan } from './productReviews';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -21,15 +21,7 @@ const formatCount = (num) => {
 };
 
 const sortVipReviews = (reviewList) => {
-  const getRank = (r) => {
-    const m = r.userMembership || r.membership;
-    if (!m) return 0;
-    if (m.validUntil && new Date(m.validUntil) < new Date()) return 0;
-    const plan = m.plan || 'free';
-    if (plan === 'elite') return 2;
-    if (plan === 'pro') return 1;
-    return 0;
-  };
+  const getRank = review => ({ elite: 2, pro: 1 }[reviewPlan(review)] || 0);
   return [...reviewList].sort((a, b) => {
     const rankDiff = getRank(b) - getRank(a);
     if (rankDiff !== 0) return rankDiff;
@@ -43,6 +35,7 @@ const ProductReviewsModal = ({
   onClose,
   showBack = false,
   fullPage = false,
+  inline = false,
 
   onCloseAll,
 }) => {
@@ -159,7 +152,7 @@ const ProductReviewsModal = ({
 
   // Lock background scroll smoothly without layout thrashing
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !inline) {
       const prevBodyOverflow = document.body.style.overflow;
       const prevRootOverflow = document.documentElement.style.overflow;
       const prevTouch = document.body.style.touchAction;
@@ -172,11 +165,11 @@ const ProductReviewsModal = ({
         document.body.style.touchAction = prevTouch;
       };
     }
-  }, [isOpen]);
+  }, [isOpen, inline]);
 
   // Push history entry for standalone modal usage so phone/PC back button closes modal
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || inline) return;
     if (fullPage || window.history.state?.upperModal === 'product-submodal') return;
 
     pushedStandaloneRef.current = true;
@@ -205,17 +198,17 @@ const ProductReviewsModal = ({
         }, 150);
       }
     };
-  }, [isOpen, fullPage]);
+  }, [isOpen, fullPage, inline]);
 
   // Keyboard navigation support for ESC key
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || inline) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) onCloseRef.current?.();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, inline]);
 
   if (!isOpen || !product) return null;
 
@@ -420,88 +413,13 @@ const ProductReviewsModal = ({
     }
   };
 
-  return createPortal(
-    <div
-      className={`reviews-modal-backdrop feedback-page ${fullPage ? 'full-page-mode' : ''}`}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Reviews for ${product.title}`}
-    >
-      <div
-        className={`reviews-modal-card ${fullPage ? 'full-page-mode' : ''}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="reviews-modal-drag-bar" />
-
-        {/* MODAL HEADER */}
-        <div className="reviews-modal-header">
-          <div className="reviews-header-brand">
-            {showBack && (
-              <button
-                type="button"
-                className="reviews-sidebar-back-btn"
-                onClick={onClose}
-                title="Back to Product Details"
-                aria-label="Back to Product Details"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-            )}
-            {product.logo ? (
-              <img src={product.logo} alt="" className="reviews-product-logo" />
-            ) : (
-              <div className="reviews-logo-placeholder">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-              </div>
-            )}
-            <div className="reviews-header-info">
-              <h3 title={product.title}>{product.title}</h3>
-              <div className="reviews-header-meta">
-                <span className="reviews-count-badge">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                  </svg>
-                  <span>{formatCount(reviewsCount)} {reviewsCount === 1 ? 'Review' : 'Reviews'}</span>
-                </span>
-                {reviewsCount > 0 && averageRating > 0 && <span className="reviews-avg-rating">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1">
-                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                  </svg>
-                  <span>{averageRating.toFixed(1)} / 5.0</span>
-                </span>}
-              </div>
-            </div>
-          </div>
-          <div className="sidebar-header-actions">
-            <ProductShare product={product} />
-            <button
-              type="button"
-              className="reviews-close-btn"
-              onClick={onCloseAll || onClose}
-              title="Close"
-              aria-label="Close reviews modal"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* BODY CONTENT */}
+  const content = (
+    <>
         <div className="reviews-modal-body">
 
           {/* ELIGIBILITY & REVIEW SUBMISSION FORM */}
           <div className="reviews-submit-box">
-            {reviews.length > 0 && <div className="rating-breakdown">
+            {!inline && reviews.length > 0 && <div className="rating-breakdown">
               <strong>{averageRating.toFixed(1)} <small>/ 5</small></strong>
               {[5,4,3,2,1].map(score => {
                 const count = reviews.filter(r => Number(r.rating) === score).length;
@@ -672,10 +590,9 @@ const ProductReviewsModal = ({
               <div className="reviews-cards-stack">
                 {ordered.map((rev) => {
                   const isUserCard = cleanUserEmail && (rev.userEmail || '').trim().toLowerCase() === cleanUserEmail;
-                  const m = rev.userMembership || rev.membership;
-                  const isVipValid = m && (m.plan === 'elite' || m.plan === 'pro') && !m.isCancelled && !m.cancelledAt && m.validUntil && new Date(m.validUntil) > new Date();
-                  const isElite = isVipValid && (m.plan === 'elite' || m.badge === 'purple' || m.badge === 'crimson');
-                  const isPro = isVipValid && (m.plan === 'pro' || m.badge === 'gold' || m.badge === 'yellow');
+                  const plan = reviewPlan(rev);
+                  const isElite = plan === 'elite';
+                  const isPro = plan === 'pro';
                   const revTargetId = rev.id || rev._id;
 
                   return (
@@ -684,7 +601,7 @@ const ProductReviewsModal = ({
                         <VipAvatar
                           src={rev.userAvatar}
                           alt={rev.userName || 'User'}
-                          plan={isElite ? 'elite' : isPro ? 'pro' : 'free'}
+                          plan={plan}
                           size="sm"
                           fallbackSeed={rev.userEmail || 'user'}
                         />
@@ -759,9 +676,6 @@ const ProductReviewsModal = ({
             )}
           </div>
         </div>
-      </div>
-
-      {/* TERMS ACCEPTANCE MODAL FOR DOWNLOAD FROM POPUP */}
       {termsModalOpen && (
         <TermsAcceptanceModal
           isOpen={termsModalOpen}
@@ -771,6 +685,90 @@ const ProductReviewsModal = ({
           onClose={() => setTermsModalOpen(false)}
         />
       )}
+    </>
+  );
+
+  if (inline) return <div className="feedback-page inline-reviews">{content}</div>;
+
+  return createPortal(
+    <div
+      className={`reviews-modal-backdrop feedback-page ${fullPage ? 'full-page-mode' : ''}`}
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Reviews for ${product.title}`}
+    >
+      <div
+        className={`reviews-modal-card ${fullPage ? 'full-page-mode' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="reviews-modal-drag-bar" />
+
+        {/* MODAL HEADER */}
+        <div className="reviews-modal-header">
+          <div className="reviews-header-brand">
+            {showBack && (
+              <button
+                type="button"
+                className="reviews-sidebar-back-btn"
+                onClick={onClose}
+                title="Back to Product Details"
+                aria-label="Back to Product Details"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+            )}
+            {product.logo ? (
+              <img src={product.logo} alt="" className="reviews-product-logo" />
+            ) : (
+              <div className="reviews-logo-placeholder">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4a4a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+              </div>
+            )}
+            <div className="reviews-header-info">
+              <h3 title={product.title}>{product.title}</h3>
+              <div className="reviews-header-meta">
+                <span className="reviews-count-badge">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>{formatCount(reviewsCount)} {reviewsCount === 1 ? 'Review' : 'Reviews'}</span>
+                </span>
+                {reviewsCount > 0 && averageRating > 0 && <span className="reviews-avg-rating">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" strokeWidth="1">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                  <span>{averageRating.toFixed(1)} / 5.0</span>
+                </span>}
+              </div>
+            </div>
+          </div>
+          <div className="sidebar-header-actions">
+            <ProductShare product={product} />
+            <button
+              type="button"
+              className="reviews-close-btn"
+              onClick={onCloseAll || onClose}
+              title="Close"
+              aria-label="Close reviews modal"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* BODY CONTENT */}
+        {content}
+      </div>
     </div>,
     document.body
   );

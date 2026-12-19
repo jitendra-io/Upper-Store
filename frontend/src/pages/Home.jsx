@@ -1,14 +1,19 @@
-import ProductReviewsModal from '../components/ProductReviewsModal';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import StarRatingBadge from '../components/StarRatingBadge';
 import { getProductDownloadCount } from '../utils/downloadTracker';
-import { LayersIcon } from '../components/Icons';
 import './Home.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const MAX_GEODESIC_APPS = 20;
+
+const getDeveloperLabel = product => {
+  const handle = product.developerUsername?.trim().replace(/^@/, '');
+  if (handle) return `@${handle}`;
+  const legacyStoreProduct = product.isStoreOfficial == null &&
+    !product.developerId && !product.isDeveloperProduct;
+  return product.isStoreOfficial || legacyStoreProduct ? '@upperstore' : 'Username unavailable';
+};
 
 const getProductTimestamp = (p) => {
   const raw = p?.createdAt || p?.updatedAt || p?.publishedAt;
@@ -413,15 +418,6 @@ const Home = () => {
     };
   }, [hasProducts]);
 
-  // Card cursor sheen handler
-  const handleCardMouseMove = useCallback((e) => {
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  }, []);
-
-  const [review, setReview] = useState(null);
   const featuredProducts = [...products].sort((a,b) => (b.downloadCount || 0) - (a.downloadCount || 0)).slice(0, 3);
   const [selectedId, setSelectedId] = useState(null);
   const [paused, setPaused] = useState(false);
@@ -430,10 +426,10 @@ const Home = () => {
     || featuredProducts[0];
   const nextId = featuredProducts[(featuredProducts.indexOf(spotlight) + 1) % featuredProducts.length]?.id;
   useEffect(() => {
-    if (paused || review || !nextId || nextId === spotlight?.id) return;
+    if (paused || !nextId || nextId === spotlight?.id) return;
     const timer = window.setTimeout(() => setSelectedId(nextId), 2000);
     return () => window.clearTimeout(timer);
-  }, [paused, review, nextId, spotlight?.id]);
+  }, [paused, nextId, spotlight?.id]);
 
   const step = direction => {
     setPaused(true);
@@ -528,91 +524,34 @@ const Home = () => {
           </Link>
         </div>
 
-        <div className="swiss-featured-grid">
+        <div className="home-product-logos">
           {loadingProducts ? (
-            [0, 1, 2].map((i) => (
-              <div key={i} className="arch-card swiss-skeleton-card" />
-            ))
-          ) : (
-            featuredProducts.map((product) => {
-              const rawUsername = (product.developerUsername || (product.developerEmail ? product.developerEmail.split('@')[0] : '')).trim();
-              const isOfficial = !product.developerId && (!rawUsername || rawUsername.toLowerCase() === 'upperstore' || product.isStoreOfficial);
-              const devHandle = isOfficial ? 'upperstore' : rawUsername.replace(/^@/, '');
-              const downloadsCount = getProductDownloadCount(product.id, product.downloadCount);
-
-              return (
-                <article
-                  key={product.id}
-                  className="arch-card swiss-product-card"
-                  data-cursor="interactive"
-                  onMouseMove={handleCardMouseMove}
-                  onClick={() => openProduct(product)}
-                >
-                  <div>
-                    <div className="swiss-card-top">
-                      <div className="swiss-card-identity">
-                        <div className="swiss-card-icon-box">
-                          {product.logo ? (
-                            <img src={product.logo} alt="" className="swiss-card-logo" referrerPolicy="no-referrer" />
-                          ) : (
-                            <LayersIcon size={18} />
-                          )}
-                        </div>
-                        <div className="swiss-card-meta">
-                          <h3 className="swiss-card-title" title={product.title}>{product.title}</h3>
-                          <div className="swiss-card-sub">
-                            {product.category || 'Software Tool'} <span>·</span> <span className="mono">@{devHandle}</span>
-                          </div>
-                        </div>
-                      </div>
-                      {product.version && (
-                        <span className="swiss-card-version">v{product.version}</span>
-                      )}
-                    </div>
-
-
-                  </div>
-
-                  <div className="swiss-card-footer">
-                    <div className="swiss-card-stats">
-                      <StarRatingBadge
-                        productId={product.id} onClick={() => setReview(product)}
-                        initialRating={product.averageRating || 5.0}
-                        initialCount={product.reviewsCount || 0}
-                      />
-                      <div className="swiss-card-downloads">
-                        <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-                        </svg>
-                        <span>{downloadsCount}</span>
-                      </div>
-                    </div>
-
-                    <div className="swiss-card-bottom">
-                      <span className="swiss-price-pill">
-                        {product.price ? String(product.price).replace(/\$\s*₹/g, '₹').replace(/₹\s*\$/g, '₹') : 'Free'}
-                      </span>
-                      <button
-                        type="button"
-                        data-cursor="interactive"
-                        className="swiss-details-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openProduct(product);
-                        }}
-                      >
-                        Details →
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          )}
+            [0, 1, 2].map(i => <span key={i} aria-hidden="true" />)
+          ) : featuredProducts.map(product => (
+            <Link
+              key={product.id}
+              to={'/products/' + encodeURIComponent(product.id)}
+              state={{ fromStore: true }}
+              title={product.title}
+              data-cursor="interactive"
+            >
+              <span className="home-product-icon">
+                {product.logo && (
+                  <img
+                    src={product.logo}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={event => { event.currentTarget.hidden = true }}
+                  />
+                )}
+                <span aria-hidden="true">{product.title?.charAt(0)}</span>
+              </span>
+              <strong>{product.title}</strong>
+              <small>{getDeveloperLabel(product)}</small>
+            </Link>
+          ))}
         </div>
       </section>}
-
-      {review && <ProductReviewsModal product={review} isOpen onClose={() => setReview(null)} />}
     </div>
   );
 };

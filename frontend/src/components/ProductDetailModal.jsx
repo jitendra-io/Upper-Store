@@ -4,11 +4,9 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { recordUserDownload, getProductDownloadCount, getSecureDownloadUrl, isDirectDownloadFile, getProductDownloadFilename, isDownloadInCooldown } from '../utils/downloadTracker';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
-import ProductReviewsModal from './ProductReviewsModal';
 import CheckoutModal from './CheckoutModal';
 import VipClubModal from './VipClubModal';
 import { CrownIcon, DiamondIcon, SparkleIcon, LockIcon, CheckIcon, ArrowRightIcon, CloseIcon } from './Icons';
-import MarkdownViewer from './MarkdownViewer';
 import './ProductDetailModal.css';
 import ExpandedProduct from './ExpandedProduct';
 
@@ -22,12 +20,6 @@ const ProductDetailModal = ({ product, onClose }) => {
   const [termsModalOpen, setTermsModalOpen] = useState(() => {
     if (typeof window !== 'undefined') {
       return new URLSearchParams(window.location.search).get('terms') === '1';
-    }
-    return false;
-  });
-  const [reviewModalOpen, setReviewModalOpen] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return new URLSearchParams(window.location.search).get('reviews') === '1';
     }
     return false;
   });
@@ -53,7 +45,6 @@ const ProductDetailModal = ({ product, onClose }) => {
   });
   const [copiedSha, setCopiedSha] = useState(false);
   const [permissionsModalOpen, setPermissionsModalOpen] = useState(false);
-  const [releaseNotesModalOpen, setReleaseNotesModalOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [expandedImage, setExpandedImage] = useState(null);
   const lightboxImages = useRef([]);
@@ -70,8 +61,6 @@ const ProductDetailModal = ({ product, onClose }) => {
 
   // Reset sub-views and per-product state whenever the selected product changes
   useEffect(() => {
-    setReviewModalOpen(false);
-    setReleaseNotesModalOpen(false);
     setPermissionsModalOpen(false);
     setTermsModalOpen(false);
     setCopiedSha(false);
@@ -287,20 +276,18 @@ const ProductDetailModal = ({ product, onClose }) => {
     };
   }, []);
 
-  const isAnySubmodalOpen = Boolean(playing || expandedImage || permissionsModalOpen || reviewModalOpen || termsModalOpen || checkoutOpen || vipModalOpen || releaseNotesModalOpen);
+  const isAnySubmodalOpen = Boolean(playing || expandedImage || permissionsModalOpen || termsModalOpen || checkoutOpen || vipModalOpen);
 
   // Keep active submodal ref in sync for event listeners
   useEffect(() => {
     activeSubmodalRef.current = {
       playing, expandedImage,
       permissions: permissionsModalOpen,
-      reviews: reviewModalOpen,
       terms: termsModalOpen,
       checkout: checkoutOpen,
       vip: vipModalOpen,
-      releaseNotes: releaseNotesModalOpen,
     };
-  }, [playing, expandedImage, permissionsModalOpen, reviewModalOpen, termsModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
+  }, [playing, expandedImage, permissionsModalOpen, termsModalOpen, checkoutOpen, vipModalOpen]);
 
   // Manage nested sub-modal history entries so back button closes top-most sub-modal first
   useEffect(() => {
@@ -321,14 +308,12 @@ const ProductDetailModal = ({ product, onClose }) => {
   useEffect(() => {
     const handlePopState = () => {
       const activeSubs = activeSubmodalRef.current;
-      if (activeSubs && (activeSubs.playing || activeSubs.expandedImage || activeSubs.permissions || activeSubs.reviews || activeSubs.terms || activeSubs.checkout || activeSubs.vip || activeSubs.releaseNotes)) {
+      if (activeSubs && (activeSubs.playing || activeSubs.expandedImage || activeSubs.permissions || activeSubs.terms || activeSubs.checkout || activeSubs.vip)) {
         submodalPushedRef.current = false;
         if (activeSubs.playing) setPlaying(false);
         else if (activeSubs.expandedImage) setExpandedImage(null);
-        else if (activeSubs.releaseNotes) setReleaseNotesModalOpen(false);
         else if (activeSubs.terms) setTermsModalOpen(false);
         else if (activeSubs.permissions) setPermissionsModalOpen(false);
-        else if (activeSubs.reviews) setReviewModalOpen(false);
         else if (activeSubs.checkout) setCheckoutOpen(false);
         else if (activeSubs.vip) setVipModalOpen(false);
         return;
@@ -345,14 +330,10 @@ const ProductDetailModal = ({ product, onClose }) => {
       if (e.key === 'Escape' && !document.querySelector('dialog[open], .global-search-overlay, .auth-modal-backdrop')) {
         if (expandedImage) {
           setExpandedImage(null);
-        } else if (releaseNotesModalOpen) {
-          setReleaseNotesModalOpen(false);
         } else if (termsModalOpen) {
           setTermsModalOpen(false);
         } else if (permissionsModalOpen) {
           setPermissionsModalOpen(false);
-        } else if (reviewModalOpen) {
-          setReviewModalOpen(false);
         } else if (checkoutOpen) {
           setCheckoutOpen(false);
         } else if (vipModalOpen) {
@@ -366,7 +347,7 @@ const ProductDetailModal = ({ product, onClose }) => {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [expandedImage, termsModalOpen, permissionsModalOpen, reviewModalOpen, checkoutOpen, vipModalOpen, releaseNotesModalOpen]);
+  }, [expandedImage, termsModalOpen, permissionsModalOpen, checkoutOpen, vipModalOpen]);
 
   // Lock background scrolling while expanded image lightbox is open
   useEffect(() => {
@@ -622,12 +603,11 @@ const ProductDetailModal = ({ product, onClose }) => {
     <div className="modal-backdrop-overlay expanded-full-page" onClick={handleBackdropClick}>
       <div className="modal-card-container expanded-full-page" role="main" aria-label={product.title}>
         <div className="sidebar-sticky-header">
-          {releaseNotesModalOpen || permissionsModalOpen || termsModalOpen ? (
+          {permissionsModalOpen || termsModalOpen ? (
             <button
               type="button"
               className="sidebar-back-btn"
               onClick={() => {
-                setReleaseNotesModalOpen(false);
                 setPermissionsModalOpen(false);
                 setTermsModalOpen(false);
               }}
@@ -636,9 +616,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                 <polyline points="15 18 9 12 15 6"></polyline>
               </svg>
               <span>
-                {releaseNotesModalOpen
-                  ? 'RELEASE NOTES'
-                  : permissionsModalOpen
+                {permissionsModalOpen
                   ? 'DECLARED PERMISSIONS'
                   : 'TERMS & CONSENT'}
               </span>
@@ -659,7 +637,7 @@ const ProductDetailModal = ({ product, onClose }) => {
 
         <ExpandedProduct
           key={product.id}
-          hidden={termsModalOpen || releaseNotesModalOpen || permissionsModalOpen}
+          hidden={termsModalOpen || permissionsModalOpen}
           product={product}
           images={allImages}
           playing={playing}
@@ -671,9 +649,7 @@ const ProductDetailModal = ({ product, onClose }) => {
             lightboxImages.current = visible;
             setExpandedImage(url);
           }}
-          openReviews={() => setReviewModalOpen(true)}
           openPermissions={() => setPermissionsModalOpen(true)}
-          openNotes={() => setReleaseNotesModalOpen(true)}
         />
 
         {termsModalOpen ? (
@@ -685,13 +661,6 @@ const ProductDetailModal = ({ product, onClose }) => {
             onCancel={() => setTermsModalOpen(false)}
             onClose={() => setTermsModalOpen(false)}
           />
-        ) : releaseNotesModalOpen ? (
-          <div className="sidebar-inline-subview">
-            <h3 className="sidebar-subview-heading">{product.title} — Full Release Notes</h3>
-            <div className="sidebar-subview-body">
-              <MarkdownViewer content={product.releaseNotes || (Array.isArray(product.features) ? product.features.join('\n') : '') || 'No release notes provided.'} />
-            </div>
-          </div>
         ) : permissionsModalOpen ? (
           <div className="sidebar-inline-subview">
             <h3 className="sidebar-subview-heading">Declared Runtime Permissions ({product.securityDetails?.permissions?.length || 0})</h3>
@@ -706,17 +675,6 @@ const ProductDetailModal = ({ product, onClose }) => {
           </div>
         ) : null}
       </div>
-
-      {reviewModalOpen && (
-        <ProductReviewsModal
-          product={product}
-          isOpen={reviewModalOpen}
-          onClose={() => setReviewModalOpen(false)}
-          onCloseAll={onClose}
-          fullPage
-          showBack={true}
-        />
-      )}
 
       {/* CHECKOUT MODAL: BUY PRO LICENSE OR PAY PLATFORM FEE */}
       {checkoutOpen && (

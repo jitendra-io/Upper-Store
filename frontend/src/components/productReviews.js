@@ -6,3 +6,10 @@ export function productReviews(productId, reviews) {
   return reviews.filter(review => review && !examples.has(productId + '/' + review.id)
     && Number(review.rating) > 0 && Number(review.rating) <= 5);
 }
+
+export function reviewPlan(review) {
+  const membership = review.userMembership || review.membership;
+  if (!membership || membership.isCancelled || membership.cancelledAt ||
+      !(new Date(membership.validUntil) > new Date())) return 'free';
+  return ['elite', 'pro'].includes(membership.plan) ? membership.plan : 'free';
+}
