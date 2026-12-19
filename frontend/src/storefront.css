@@ -61,11 +61,37 @@ body .products-grid :is(.bento-app-logo,.bento-logo-fallback){width:100%!importa
 .front-intro{justify-content:space-between;margin:32px 0 44px}
 .front-intro h1,.front-name h2{font-size:clamp(30px,3.3vw,50px);line-height:1.14;letter-spacing:-.045em;font-weight:550}
 .front-intro h1 span{color:#ff434a}
-.front-intro small{display:block;font-size:.84em;color:#96969f;letter-spacing:-.04em;font-weight:400}
+.front-intro{flex-wrap:wrap}
+.front-description {
+  margin: 16px 0 0;
+  color: #b9b9c4;
+  font: 400 clamp(16px, 1.4vw, 20px)/1.65 var(--font-body);
+}
+.front-description strong { color: #ff5259; font-weight: 650; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .front-description strong {
+    display: inline-block;
+    transition: transform 180ms cubic-bezier(.2,.8,.3,1.3);
+  }
+  .front-description strong:hover { transform: translateY(-2px) scale(1.05); }
+}
+.front-description span { display: block; }
+.front-description span:first-child { color: #f3f3f6; font-weight: 550; }
+@media (prefers-reduced-motion: no-preference) {
+  .front-description span { animation: intro-rise 550ms ease-out both; }
+  .front-description span:nth-child(2) { animation-delay: 130ms; }
+  .front-description span:nth-child(3) { animation-delay: 260ms; }
+  .front-description span:nth-child(4) { animation-delay: 390ms; }
+  body:has(#store-launch) .front-description span { animation-play-state: paused; }
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .front-intro a,.front-stage button{color:#eee;text-decoration:none;font:500 14px var(--font-body);cursor:pointer;border:none;background:none}
 .front-intro a:last-child,.front-stage .front-open{background:#db1b23;border-radius:10px;padding:13px 19px;color:white}
 .front-intro a:hover,.front-stage button:hover{filter:brightness(1.22)}
-.front-stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:center;gap:6%;padding-bottom:54px;border-bottom:1px solid #ffffff1a;margin-bottom:36px}
+.front-stage{width:100%;display:grid;grid-template-columns:59.5% minmax(0,1fr);align-items:center;gap:5%;padding-bottom:clamp(32px,4vw,50px);border-bottom:1px solid #ffffff1a;margin-bottom:36px}
 .front-art{position:relative;aspect-ratio:1.85;overflow:hidden;background:radial-gradient(ellipse at 10% 0%,#912631,transparent 62%),radial-gradient(ellipse at 90% 95%,#7e121c,transparent 64%),#170e13;border-radius:16px}
 .front-art:before{content:'';position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 90% -60%,transparent 0 6px,#ffffff0c 7px 8px);pointer-events:none}
 .front-art>button{position:absolute;inset:0;width:100%;height:100%;margin:auto}
@@ -78,7 +104,11 @@ body .products-grid :is(.bento-app-logo,.bento-logo-fallback){width:100%!importa
 .front-info dl div{justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff12}
 .front-info dt{color:#9b9ba8}
 .front-info dd{margin:0;overflow-wrap:anywhere}
-.front-controls{margin-top:24px;gap:8px}
+.front-info{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;min-width:0}
+.front-caption{width:100%}
+.front-name img{flex:none}
+.front-info dl{margin-bottom:10px}
+.front-controls{gap:8px}
 .front-controls button{border:1px solid #ffffff24;border-radius:50%;width:40px;height:40px;font-size:20px}
 .front-controls button:last-child{width:auto;border:0;color:#aaaab4;font-size:14px;margin-left:8px}
 body .swiss-home-wrapper .swiss-featured-head{flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:20px;gap:8px}
@@ -93,13 +123,13 @@ body .swiss-featured-grid .swiss-card-top{margin:0}
 .front-info{position:relative}
 .front-name img{width:42px;height:42px}
 .front-info p{font-size:16px;margin-top:6px}
-.front-info dl{margin:12px 0 18px}
-.front-controls{display:inline-flex;margin:0 0 0 12px}
+.front-info dl{margin:12px 0 6px}
+.front-controls{gap:6px}
 .front-controls button:last-child{margin:0;font-size:12px}
 .front-intro a,.front-stage .front-open{font-size:13px}
 .front-stage .front-open,.front-intro a:last-child{padding:12px}
 .front-intro nav{flex-direction:row-reverse}
-.front-art{aspect-ratio:1.6}
+.front-art{aspect-ratio:1.7}
 
 body .swiss-home-wrapper .swiss-view-all-link{font-size:12px}
 }
@@ -112,12 +142,25 @@ body .swiss-home-wrapper .swiss-view-all-link{font-size:12px}
 @keyframes front-enter{from{opacity:.25;transform:translateY(6px)}}
 }
 
-.front-globe{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:0 7% 32px;border-bottom:1px solid #ffffff1a;margin-bottom:32px}
-.front-globe .swiss-canvas-wrap{width:min(100%,360px);margin:0 0 0 auto;background:radial-gradient(closest-side,#80142033,transparent)}
+.front-globe {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5%;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #ffffff1a;
+  margin-bottom: 32px;
+}
+.front-globe .swiss-canvas-wrap {
+  width: 100%;
+  max-width: 480px;
+  margin: auto;
+  background: radial-gradient(closest-side,#80142033,transparent);
+}
 .front-globe canvas{touch-action:pan-y}
-.front-info dl{min-height:114px}
+.front-info dl{min-height:0}
 
-.globe-copy{max-width:390px}
+.globe-copy{max-width:450px}
 .globe-copy h2{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.04em}
 .globe-copy h2 span,.globe-copy a{color:#ff575c}
 .globe-copy p{color:#ababba;line-height:1.65;margin:12px 0 18px}
@@ -125,6 +168,6 @@ body .swiss-home-wrapper .swiss-view-all-link{font-size:12px}
 .globe-copy a:hover{text-decoration:underline}
 @media(max-width:680px){
   .front-globe{grid-template-columns:1fr;gap:12px;text-align:center;padding-inline:3%}
-  .front-globe .swiss-canvas-wrap{width:min(100%,270px);margin:auto}
+  .front-globe .swiss-canvas-wrap{max-width:340px}
   .globe-copy{margin:auto}
 }

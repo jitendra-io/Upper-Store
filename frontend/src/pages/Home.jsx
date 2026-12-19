@@ -25,6 +25,73 @@ const getProductTimestamp = (p) => {
   return 0;
 };
 
+function CatalogHighlights({ products }) {
+  const demos = products.filter(p => p.videoUrl?.trim()).slice(0, 3);
+  const latest = [...products].sort((a, b) => getProductTimestamp(b) - getProductTimestamp(a)).slice(0, 6);
+  const creators = new Map();
+  for (const product of products) {
+    const label = getDeveloperLabel(product);
+    if (!label.startsWith('@')) continue;
+    const handle = label.slice(1).toLowerCase();
+    if (!creators.has(handle)) creators.set(handle, { handle, count: 0 });
+    const creator = creators.get(handle);
+    creator.count++;
+    creator.avatar ||= product.developerAvatar;
+  }
+
+  return (
+    <>
+      {demos.length > 0 && <section className="home-discover">
+        <div className="home-discover-heading">
+          <h2>Watch product demos</h2>
+          <Link to="/products?tab=videos">All demos →</Link>
+        </div>
+        <div className="home-demo-grid">
+          {demos.map(p => (
+            <Link key={p.id} to={'/products?tab=videos&demo=' + encodeURIComponent(p._id || p.id)}>
+              <div className="home-demo-preview">
+                <img loading="lazy" src={p.videoPoster || p.image || p.logo} alt="" referrerPolicy="no-referrer" />
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8z" /></svg>
+              </div>
+              <strong>{p.title}</strong>
+              <small>{p.category}</small>
+            </Link>
+          ))}
+        </div>
+      </section>}
+      <section className="home-discover">
+        <div className="home-discover-heading">
+          <h2>Latest releases</h2>
+          <Link to="/products">Full catalog →</Link>
+        </div>
+        <div className="home-release-grid">
+          {latest.map(p => (
+            <Link key={p.id} to={'/products/' + encodeURIComponent(p.id)} state={{ fromStore: true }}>
+              <img loading="lazy" src={p.logo || '/logo.jpg'} alt="" referrerPolicy="no-referrer" />
+              <div><strong>{p.title}</strong><small>{p.category}{p.version && ' · v' + p.version}</small></div>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      {creators.size > 0 && <section className="home-discover">
+        <div className="home-discover-heading"><h2>Meet the developers</h2></div>
+        <div className="home-creator-grid">
+          {Array.from(creators.values()).sort((a,b) => b.count - a.count).slice(0, 6).map(({ handle, count, avatar }) => (
+            <Link key={handle} to={'/developer/' + encodeURIComponent(handle)}>
+              {avatar || handle === 'upperstore'
+                ? <img loading="lazy" src={avatar || '/logo.jpg'} alt="" referrerPolicy="no-referrer" />
+                : <b aria-hidden="true">{handle[0].toUpperCase()}</b>}
+              <div><strong>@{handle}</strong><small>{count} {count === 1 ? 'product' : 'products'}</small></div>
+              <span aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>}
+    </>
+  );
+}
+
 const Home = () => {
   const [theme, setTheme] = useState(() => {
     try {
@@ -274,7 +341,8 @@ const Home = () => {
       if (!visible) return;
       const rect = canvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
-      const radius = Math.min(w, h) * 0.35;
+      const radius = Math.min(w, h) * 0.415;
+      const iconScale = Math.min(1.4, Math.max(1, radius / 150));
 
       ctx.clearRect(0, 0, w, h);
 
@@ -345,7 +413,7 @@ const Home = () => {
 
         // Draw only the product icon inside its moving front-facing triangle
         if (assignedProduct && isFront) {
-          const iconR = isIconHovered ? 14 : 10 + depth * 2.5;
+          const iconR = (isIconHovered ? 14 : 10 + depth * 2.5) * iconScale;
           const img = logoImagesRef.current.get(assignedProduct.id);
 
           ctx.save();
@@ -441,7 +509,15 @@ const Home = () => {
   return (
     <div className="swiss-home-wrapper">
       <header className="front-intro">
-        <h1>Upper Store<span>.</span><small>Apps and developer tools</small></h1>
+        <div>
+          <h1>Upper Store<span>.</span></h1>
+          <p className="front-description">
+            <span>Discover <strong>Android apps</strong>, <strong>Windows software</strong>, and games on Upper Store.</span>{' '}
+            <span>Explore <strong>AI tools</strong> and utilities built by independent developers.</span>{' '}
+            <span>Watch demos and read <strong>community reviews</strong> before you download.</span>{' '}
+            <span>Follow creators to keep up with <strong>new releases</strong> and updates.</span>
+          </p>
+        </div>
         <nav><Link to="/about">About us</Link><Link to="/products">Explore catalog →</Link></nav>
       </header>
       {spotlight && <section className="front-stage" aria-label="Product spotlight">
@@ -464,7 +540,7 @@ const Home = () => {
               </div>
               <p>{[spotlight.category, spotlight.version && 'v' + spotlight.version].filter(Boolean).join(' · ')}</p>
               <dl>
-                {spotlight.developerUsername && <div><dt>Developer</dt><dd>@{spotlight.developerUsername.replace(/^@/, '')}</dd></div>}
+                <div><dt>Developer</dt><dd>{getDeveloperLabel(spotlight)}</dd></div>
                 {spotlight.downloadCount != null && <div><dt>Downloads</dt><dd>{getProductDownloadCount(spotlight.id, spotlight.downloadCount)}</dd></div>}
                 {spotlight.price && <div><dt>Price</dt><dd>{spotlight.price}</dd></div>}
               </dl>
@@ -552,6 +628,7 @@ const Home = () => {
           ))}
         </div>
       </section>}
+      {products.length > 0 && <CatalogHighlights products={products} />}
     </div>
   );
 };

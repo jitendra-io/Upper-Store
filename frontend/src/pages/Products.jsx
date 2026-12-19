@@ -167,6 +167,8 @@ const Products = () => {
     if (saved) return;
     if (searchParams.get('tab') === 'videos' || location.hash === '#videos') {
       setActiveSection('videos');
+      const demo = searchParams.get('demo');
+      setActiveVideoId(demo ? 'custom-vid-' + demo : null);
     }
     const urlView = searchParams.get('view');
     if (urlView === 'list' || urlView === 'grid') {
@@ -977,7 +979,7 @@ const Products = () => {
 
                   <div className="video-deck-scroll-track" ref={deckTrackRef}>
                     {videoList.map((vid) => {
-                      const isActive = vid.id === (activeVideoId || videoList[0]?.id);
+                      const isActive = vid.id === currentVideo?.id;
                       return (
                         <button
                           type="button"
