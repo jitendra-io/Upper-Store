@@ -5,6 +5,21 @@ import { getProductDownloadCount } from '../utils/downloadTracker';
 import './Home.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const aboutSlides = [
+  {
+    title: 'Our vision',
+    text: 'At Upper Store, we believe software delivery should be effortless, secure, and visually extraordinary.',
+  },
+  {
+    title: 'Unified distribution',
+    text: 'Discover Android APKs, Windows applications, and digital tools in one place.',
+  },
+  {
+    title: 'Independent creators',
+    text: 'We welcome independent developers, software engineers, and digital creators to publish their work on Upper Store.',
+  },
+];
+
 const MAX_GEODESIC_APPS = 20;
 
 const getDeveloperLabel = product => {
@@ -521,17 +536,17 @@ const Home = () => {
         <nav><Link to="/about">About us</Link><Link to="/products">Explore catalog →</Link></nav>
       </header>
       {spotlight && <section className="front-stage" aria-label="Product spotlight">
-        <div className="front-art">
-          <button type="button" onClick={() => openProduct(spotlight)} aria-label={'Open ' + spotlight.title}>
-            {featuredProducts.map(item => (item.image || item.logo) && (
-              <img key={item.id} src={item.image || item.logo} alt="" referrerPolicy="no-referrer"
-                className={item.id === spotlight.id ? 'is-current' : ''}
-                onError={event => {
-                  if (item.logo && event.currentTarget.src !== item.logo) event.currentTarget.src = item.logo;
-                }}/>
+        <aside className="front-about" aria-label="About Upper Store">
+          <Link to="/about">About Upper Store ↗</Link>
+          <div className="front-phrases">
+            {aboutSlides.map(({ title, text }, index) => (
+              <div key={title} aria-hidden={index !== featuredProducts.indexOf(spotlight)}>
+                <h2>{title}</h2>
+                <p>{text}</p>
+              </div>
             ))}
-          </button>
-        </div>
+          </div>
+        </aside>
         <div className="front-info">
             <div key={spotlight.id} className="front-caption" aria-live={paused ? "polite" : "off"}>
               <div className="front-name">

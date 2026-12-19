@@ -40,6 +40,7 @@ function AppContent() {
   });
 
   const [isMaintenance, setIsMaintenance] = useState(false);
+  const resumeStore = useCallback(() => setIsMaintenance(false), []);
 
   // Listen for global maintenance events (Firestore Quota Exhaustion / 503)
   useEffect(() => {
@@ -239,10 +240,10 @@ function AppContent() {
     <div className="app-container">
       <OfflineBanner />
       <BackgroundAnimation />
-      <Navbar onOpenSearch={openSearch} disabled={isMaintenance} />
+      {!isMaintenance && <Navbar onOpenSearch={openSearch} />}
 
       {isMaintenance ? (
-        <MaintenanceBreak onRecover={() => setIsMaintenance(false)} />
+        <MaintenanceBreak onRecover={resumeStore} />
       ) : (
         <div key={location.pathname} className="route-page-container">
           <Routes>

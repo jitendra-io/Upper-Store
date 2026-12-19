@@ -91,12 +91,42 @@ body .products-grid :is(.bento-app-logo,.bento-logo-fallback){width:100%!importa
 .front-intro a,.front-stage button{color:#eee;text-decoration:none;font:500 14px var(--font-body);cursor:pointer;border:none;background:none}
 .front-intro a:last-child,.front-stage .front-open{background:#db1b23;border-radius:10px;padding:13px 19px;color:white}
 .front-intro a:hover,.front-stage button:hover{filter:brightness(1.22)}
-.front-stage{width:100%;display:grid;grid-template-columns:59.5% minmax(0,1fr);align-items:center;gap:5%;padding-bottom:clamp(32px,4vw,50px);border-bottom:1px solid #ffffff1a;margin-bottom:36px}
-.front-art{position:relative;aspect-ratio:1.85;overflow:hidden;background:radial-gradient(ellipse at 10% 0%,#912631,transparent 62%),radial-gradient(ellipse at 90% 95%,#7e121c,transparent 64%),#170e13;border-radius:16px}
-.front-art:before{content:'';position:absolute;inset:0;background:repeating-radial-gradient(ellipse at 90% -60%,transparent 0 6px,#ffffff0c 7px 8px);pointer-events:none}
-.front-art>button{position:absolute;inset:0;width:100%;height:100%;margin:auto}
-.front-art>button{padding:4%;display:grid;grid-template:100% / 100%;place-items:center}
-.front-art>button img{grid-area:1/1;opacity:0;max-height:100%;max-width:100%;object-fit:contain;border-radius:9px;box-shadow:0 18px 36px #0009}
+.front-stage{width:100%;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:5%;padding-bottom:clamp(32px,4vw,50px);border-bottom:1px solid #ffffff1a;margin-bottom:36px}
+.front-about {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(24px, 3.2vw, 48px);
+  border: 1px solid #ffffff16;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top left, #751d27, transparent 72%), #191216;
+}
+.front-about a {
+  align-self: flex-start;
+  color: #ffc0bd;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.front-about a:hover { text-decoration: underline; }
+.front-phrases { display: grid; }
+.front-phrases > div { grid-area: 1 / 1; }
+.front-phrases [aria-hidden="true"] { visibility: hidden; }
+.front-phrases h2 {
+  font-size: clamp(26px, 2.7vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+  margin: 0 0 14px;
+}
+.front-phrases p {
+  color: #e2cfd2;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.55;
+  margin: 0;
+  max-width: 46ch;
+}
 .front-name h2,.front-info>h2{font-size:clamp(26px,2.5vw,38px);overflow-wrap:anywhere}
 .front-name img{width:54px;height:54px;object-fit:cover;border-radius:13px}
 .front-info p{color:#ababba;font-size:19px;margin-top:12px}
@@ -129,16 +159,12 @@ body .swiss-featured-grid .swiss-card-top{margin:0}
 .front-intro a,.front-stage .front-open{font-size:13px}
 .front-stage .front-open,.front-intro a:last-child{padding:12px}
 .front-intro nav{flex-direction:row-reverse}
-.front-art{aspect-ratio:1.7}
 
 body .swiss-home-wrapper .swiss-view-all-link{font-size:12px}
 }
 @media(max-width:360px){.front-controls{display:flex;margin:12px 0 0}}
-.front-art>button img.is-current{opacity:1}
 @media(prefers-reduced-motion:no-preference){
-.front-art>button img{transition:opacity .45s ease,transform .55s ease;transform:scale(.98)}
-.front-art>button img.is-current{transform:scale(1)}
-.front-caption{animation:front-enter .38s ease-out}
+.front-phrases [aria-hidden="false"],.front-caption{animation:front-enter .38s ease-out}
 @keyframes front-enter{from{opacity:.25;transform:translateY(6px)}}
 }
 
