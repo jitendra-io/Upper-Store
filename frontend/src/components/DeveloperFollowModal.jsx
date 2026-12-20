@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -473,17 +474,7 @@ const DeveloperFollowModal = ({
         {/* MODAL BODY / USER LIST */}
         <div className="dev-follow-list-container">
           {loading && currentList.length === 0 ? (
-            <div className="dev-follow-loading-state">
-              {[1, 2, 3, 4].map((n) => (
-                <div key={n} className="dev-follow-skeleton-row">
-                  <div className="dev-follow-skeleton-avatar"></div>
-                  <div className="dev-follow-skeleton-text-wrap">
-                    <div className="dev-follow-skeleton-line short"></div>
-                    <div className="dev-follow-skeleton-line tiny"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <StoreLoader label="Loading profiles" />
           ) : error && currentList.length === 0 ? (
             <div className="dev-follow-error-state">
               <p>{error}</p>

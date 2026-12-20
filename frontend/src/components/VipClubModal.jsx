@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -994,7 +995,7 @@ const VipClubModal = ({ isOpen, onClose, defaultPlan = 'elite' }) => {
               >
                 {loading ? (
                   <span className="vip-spinner-wrap">
-                    <span className="vip-spinner"></span>
+                    <StoreLoader variant="icon" />
                     {gateway === 'vip_request'
                       ? 'Sending VIP Request...'
                       : 'Submitting Payment for Verification...'}

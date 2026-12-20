@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -290,7 +291,7 @@ export const VipUsernameModal = ({ isOpen, onClose, onOpenVipClub }) => {
                   spellCheck="false"
                 />
                 {checkingAvailability && (
-                  <span className="handle-spinner" title="Checking availability..." />
+                  <StoreLoader variant="icon" />
                 )}
               </div>
 

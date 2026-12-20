@@ -1,3 +1,4 @@
+import { PageLoading } from '../components/StoreLoader';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -523,6 +524,7 @@ const Home = () => {
 
   return (
     <div className="swiss-home-wrapper">
+      {loadingProducts && <PageLoading />}
       <header className="front-intro">
         <div>
           <h1>Upper Store<span>.</span></h1>
@@ -603,7 +605,7 @@ const Home = () => {
           <Link to="/products">Browse all products →</Link>
         </div>
       </section>}
-      {(loadingProducts || spotlight) && <section className="swiss-featured-section">
+      {spotlight && <section className="swiss-featured-section">
         <div className="swiss-featured-head">
           <div>
 
@@ -616,9 +618,7 @@ const Home = () => {
         </div>
 
         <div className="home-product-logos">
-          {loadingProducts ? (
-            [0, 1, 2].map(i => <span key={i} aria-hidden="true" />)
-          ) : featuredProducts.map(product => (
+          {featuredProducts.map(product => (
             <Link
               key={product.id}
               to={'/products/' + encodeURIComponent(product.id)}

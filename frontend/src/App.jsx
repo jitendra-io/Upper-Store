@@ -1,3 +1,4 @@
+import { RouteLoading } from './components/StoreLoader';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import BackgroundAnimation from './BackgroundAnimation';
@@ -245,7 +246,7 @@ function AppContent() {
       {isMaintenance ? (
         <MaintenanceBreak onRecover={resumeStore} />
       ) : (
-        <div key={location.pathname} className="route-page-container">
+        <RouteLoading pathname={location.pathname}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
@@ -273,7 +274,7 @@ function AppContent() {
             <Route path="/offline" element={<Offline />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </div>
+        </RouteLoading>
       )}
 
       {showFullFooter && <Footer />}

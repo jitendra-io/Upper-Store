@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -773,7 +774,7 @@ export const EditProfileModal = ({
                         </div>
                         {uploadingCover && (
                           <div className="edit-cover-uploading-live-badge">
-                            <span className="edit-spinner-ring sm"></span>
+                            <StoreLoader variant="icon" />
                             <span>Uploading...</span>
                           </div>
                         )}

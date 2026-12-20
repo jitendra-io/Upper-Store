@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -610,7 +611,7 @@ const CheckoutModal = ({ isOpen, onClose, product, plan = 'pro', onLicenseIssued
               >
                 {loading ? (
                   <span className="btn-spinner-wrap">
-                    <span className="mini-spinner"></span>
+                    <StoreLoader variant="icon" />
                     {gateway === 'vip_request' ? 'Sending VIP Request...' : 'Submitting Payment for Verification...'}
                   </span>
                 ) : (

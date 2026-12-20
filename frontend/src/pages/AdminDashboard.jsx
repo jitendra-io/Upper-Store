@@ -1,3 +1,4 @@
+import StoreLoader from '../components/StoreLoader';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB } from '../utils/downloadTracker';
@@ -1932,7 +1933,7 @@ const AdminDashboard = () => {
             <h3>Catalog Products ({products.length})</h3>
             
             {loadingProducts ? (
-              <div className="admin-loading">Loading catalog...</div>
+              <StoreLoader label="Loading catalog" />
             ) : products.length === 0 ? (
               <div className="admin-empty">No products found. Add your first release above!</div>
             ) : (
@@ -2067,7 +2068,7 @@ const AdminDashboard = () => {
           </div>
 
           {loadingDevelopers ? (
-            <div className="admin-loading">Loading developer directory...</div>
+            <StoreLoader label="Loading developer directory" />
           ) : developers.length === 0 ? (
             <div className="admin-empty">No VIP developers have registered for publishing yet.</div>
           ) : (
@@ -2206,7 +2207,7 @@ const AdminDashboard = () => {
           <h3>Registered User Accounts & Moderation ({users.length})</h3>
           
           {loadingUsers ? (
-            <div className="admin-loading">Loading users list...</div>
+            <StoreLoader label="Loading users list" />
           ) : users.length === 0 ? (
             <div className="admin-empty">No registered users found.</div>
           ) : (
@@ -2449,7 +2450,7 @@ const AdminDashboard = () => {
           <h3>Appeals ({appeals.length})</h3>
 
           {loadingAppeals ? (
-            <div className="admin-loading">Loading appeals...</div>
+            <StoreLoader label="Loading appeals" />
           ) : appeals.length === 0 ? (
             <div className="admin-empty">No appeals submitted yet.</div>
           ) : (
@@ -2522,7 +2523,7 @@ const AdminDashboard = () => {
           <h3>Inbox Messages ({messages.length})</h3>
 
           {loadingMessages ? (
-            <div className="admin-loading">Loading messages...</div>
+            <StoreLoader label="Loading messages" />
           ) : messages.length === 0 ? (
             <div className="admin-empty">No contact messages received.</div>
           ) : (
@@ -2659,7 +2660,7 @@ const AdminDashboard = () => {
             </div>
 
             {loadingNotifications ? (
-              <div className="admin-loading">Loading broadcasts...</div>
+              <StoreLoader label="Loading broadcasts" />
             ) : broadcastNotifications.length === 0 ? (
               <div className="admin-empty">No broadcast notifications sent yet.</div>
             ) : (
@@ -3257,7 +3258,7 @@ const AdminDashboard = () => {
 
             {loadingVipRequests ? (
               <div className="empty-state">
-                <p>Loading VIP membership requests...</p>
+                <StoreLoader label="Loading VIP membership requests" />
               </div>
             ) : (() => {
               const filteredReqs = vipRequests.filter(
@@ -3438,7 +3439,7 @@ const AdminDashboard = () => {
             </div>
 
             {loadingUpiPayments ? (
-              <p className="loading-text">Fetching payment submissions...</p>
+              <StoreLoader label="Fetching payment submissions" />
             ) : upiPayments.filter(p => {
                 if (selectedPaymentFilter === 'pending') return p.status === 'pending_verification';
                 if (selectedPaymentFilter === 'approved') return p.status === 'approved';
@@ -3888,7 +3889,7 @@ const AdminDashboard = () => {
               {/* Upload Controls */}
               {uploadingOfficialCover ? (
                 <div className="official-uploading-bar">
-                  <div className="official-spinner"></div>
+                  <StoreLoader variant="icon" label="Uploading" />
                   <span>Uploading to ImageKit CDN... Optimizing resolution...</span>
                 </div>
               ) : (
@@ -4028,7 +4029,7 @@ const AdminDashboard = () => {
 
           <div className="admin-card">
             {loadingDownloads ? (
-              <p className="loading-text">Fetching database download history...</p>
+              <StoreLoader label="Fetching database download history" />
             ) : allDownloads.length === 0 ? (
               <div className="no-data-placeholder">
                 <p>No software download activity recorded in the database yet.</p>
@@ -4136,7 +4137,7 @@ const AdminDashboard = () => {
 
             {loadingVisitors ? (
               <div className="empty-state">
-                <p>Loading visitor IP records...</p>
+                <StoreLoader label="Loading visitor IP records" />
               </div>
             ) : (() => {
               const searchTerm = visitorIpSearch.trim().toLowerCase();

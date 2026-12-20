@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -91,10 +92,7 @@ const UserLicensesModal = ({ isOpen, onClose }) => {
         {/* MODAL BODY */}
         <div className="license-modal-body">
           {loading ? (
-            <div className="license-loading-state">
-              <div className="license-spinner"></div>
-              <p>Verifying cryptographic licenses...</p>
-            </div>
+            <StoreLoader label="Loading licenses" />
           ) : licenses.length === 0 ? (
             <div className="license-empty-state">
               <div className="license-empty-icon">

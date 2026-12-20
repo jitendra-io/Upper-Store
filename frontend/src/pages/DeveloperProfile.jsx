@@ -1,3 +1,4 @@
+import { PageLoading } from '../components/StoreLoader';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -491,20 +492,7 @@ const DeveloperProfile = () => {
     return { posY, zoom, fit };
   }, [coverBannerUrl, cleanUsername, developer?.bannerPosY, developer?.bannerZoom, developer?.bannerFit]);
 
-  // Loading State
-  if (loading) {
-    return (
-      <div className="dev-ref-page-container">
-        <div className="dev-ref-skeleton-banner"></div>
-        <div className="dev-ref-skeleton-body">
-          <div className="skeleton-circle"></div>
-          <div className="skeleton-line lg"></div>
-          <div className="skeleton-line md"></div>
-          <div className="skeleton-line sm"></div>
-        </div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoading />;
 
   // Error / 404 Not Found State
   if (error || !developer) {

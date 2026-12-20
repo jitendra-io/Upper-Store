@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import ProductShare from './ProductShare';
 import { productReviews, reviewPlan } from './productReviews';
 import { useState, useEffect, useRef } from 'react';
@@ -581,7 +582,7 @@ const ProductReviewsModal = ({
             </div>
 
             {loading ? (
-              <div className="reviews-loading">Loading reviews...</div>
+              <StoreLoader label="Loading reviews" />
             ) : reviews.length === 0 ? (
               <div className="reviews-empty">
                 <p>No reviews yet. Be the first verified downloader to leave feedback.</p>

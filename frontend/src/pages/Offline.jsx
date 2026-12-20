@@ -1,3 +1,4 @@
+import StoreLoader from '../components/StoreLoader';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CrystalCore3D from '../components/CrystalCore3D';
@@ -130,7 +131,7 @@ const Offline = () => {
         >
           {checking ? (
             <>
-              <span className="offline-spinner" />
+              <StoreLoader variant="icon" />
               <span>Checking Connection...</span>
             </>
           ) : isOnline ? (

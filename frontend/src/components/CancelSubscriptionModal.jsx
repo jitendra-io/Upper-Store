@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
@@ -241,7 +242,7 @@ const CancelSubscriptionModal = ({ isOpen, onClose, onCancelled }) => {
             >
               {loading ? (
                 <span className="cancel-btn-loading">
-                  <span className="cancel-spinner"></span>
+                  <StoreLoader variant="icon" />
                   Invalidating Facilities...
                 </span>
               ) : (

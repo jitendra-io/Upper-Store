@@ -27,7 +27,7 @@
       });
     </script>
     <style>
-      #store-launch {
+      .store-loader {
         position: fixed;
         inset: 0;
         z-index: 2147483647;
@@ -41,7 +41,7 @@
         letter-spacing: -1.3px;
         transition: opacity 240ms ease;
       }
-      #store-launch img {
+      .store-loader img {
         width: 92px;
         height: 92px;
         border-radius: 23%;
@@ -53,8 +53,8 @@
         65% { opacity: 1; transform: translateY(-2px) scale(1.06); }
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
-      #store-launch span { color: #ff3434; }
-      #store-launch::after {
+      .store-loader span { color: #ff3434; }
+      .store-loader::after {
         content: "";
         width: 148px;
         height: 3px;
@@ -69,14 +69,14 @@
       }
       #store-launch.ready { opacity: 0; pointer-events: none; }
       @media (prefers-reduced-motion: reduce) {
-        #store-launch { transition: none; }
-        #store-launch img { animation: none; }
-        #store-launch::after { animation: none; background-position: center; }
+        .store-loader { transition: none; }
+        .store-loader img { animation: none; }
+        .store-loader::after { animation: none; background-position: center; }
       }
     </style>
   </head>
   <body>
-    <div id="store-launch" role="status" aria-label="Loading Upper Store">
+    <div id="store-launch" class="store-loader" role="status" aria-label="Loading Upper Store">
       <img src="/logo.jpg" width="92" height="92" alt="" fetchpriority="high" />
       <div><span>Upper</span> Store</div>
     </div>

@@ -1,3 +1,4 @@
+import StoreLoader, { PageLoading } from '../components/StoreLoader';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
@@ -1314,10 +1315,7 @@ export const DeveloperStudio = ({
         {/* MODAL SCROLLABLE BODY */}
         <div className="dev-modal-body">
           {loading ? (
-            <div className="dev-loading-state">
-              <div className="dev-spinner" />
-              <p>Authenticating VIP Publisher Workspace...</p>
-            </div>
+            isModal ? <StoreLoader label="Loading Developer Studio" /> : <PageLoading />
           ) : activeTab === 'upload' ? (
             /* ===============================================================
                TAB 1: PUBLISH / UPDATE PRODUCT

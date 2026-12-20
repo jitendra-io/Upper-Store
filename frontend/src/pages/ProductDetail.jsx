@@ -1,3 +1,4 @@
+import { PageLoading } from '../components/StoreLoader';
 import { useEffect, useState } from 'react';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import ProductDetailModal from '../components/ProductDetailModal';
@@ -52,8 +53,9 @@ export default function ProductDetail() {
     };
   }, [product]);
 
+  if (!product && !failed) return <PageLoading />;
   if (!product) return <div role="status" className="product-loading">
-    {failed ? <button onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Retry loading product</button> : 'Loading product…'}
+    <button onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Retry loading product</button>
   </div>;
   return <ProductDetailModal product={product} onClose={() => state?.fromStore ? navigate(window.history.state?.upperModal === 'product-submodal' ? -2 : -1) : navigate('/products', { replace: true })} />;
 }

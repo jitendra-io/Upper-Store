@@ -1,3 +1,4 @@
+import StoreLoader from './StoreLoader';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -334,7 +335,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
           />
 
           {loading ? (
-            <div className="search-spinner" aria-label="Loading search results"></div>
+            <StoreLoader variant="icon" />
           ) : query ? (
             <button
               type="button"

@@ -1,3 +1,4 @@
+import { PageLoading } from '../components/StoreLoader';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 
@@ -345,6 +346,7 @@ const Products = () => {
 
   return (
     <div className="products-container products-swiss-edition">
+      {loading && <PageLoading />}
       <header className="products-header">
         <div className="catalog-intro">
           <div className="catalog-art" aria-hidden="true">
@@ -577,12 +579,7 @@ const Products = () => {
             )}
           </div>
 
-          {loading ? (
-            <div className="catalog-loading-state">
-              <div className="crimson-spinner" />
-              <span>Loading verified products...</span>
-            </div>
-          ) : filteredProducts.length === 0 ? (
+          {loading ? null : filteredProducts.length === 0 ? (
             <div className="catalog-empty-state">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ff2a2a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
@@ -838,7 +835,7 @@ const Products = () => {
           )}
 
           {/* Pagination */}
-          {!loading && totalPages > 1 && (
+          {totalPages > 1 && (
             <div className="catalog-pagination-wrap">
               <div className="pagination-info">
                 Showing <strong>{startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, totalItems)}</strong> of <strong>{totalItems}</strong> products
@@ -901,7 +898,7 @@ const Products = () => {
             <p>Watch hands-on video walkthroughs, live feature demonstrations, and UI animations of our software and digital assets.</p>
           </div>
 
-          {videoList.length === 0 ? (
+          {loading ? null : videoList.length === 0 ? (
             <div className="catalog-empty-state">
               <h3>No Product Video Demos Uploaded Yet</h3>
               <p>Add YouTube video URLs for your products in the Admin Dashboard to feature interactive walkthroughs here.</p>
