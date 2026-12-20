@@ -120,6 +120,10 @@ const AdminDashboard = () => {
   const [appeals, setAppeals] = useState([]);
   const [loadingAppeals, setLoadingAppeals] = useState(false);
   const [actionId, setActionId] = useState(null);
+  const banDialog = useRef(null);
+  const [banTarget, setBanTarget] = useState(null);
+  const [banReason, setBanReason] = useState('');
+  const [banError, setBanError] = useState('');
 
   // Inbox Messages State
   const [messages, setMessages] = useState([]);
@@ -990,21 +994,33 @@ const AdminDashboard = () => {
   };
 
   // BAN / UNBAN USER HANDLER
-  const handleToggleBan = async (userObj) => {
+  const handleToggleBan = async (userObj, reason) => {
     const isCurrentlyBanned = userObj.isBanned;
+    if (!isCurrentlyBanned && !reason) {
+      setBanTarget(userObj);
+      setBanReason('');
+      setBanError('');
+      banDialog.current.showModal();
+      return;
+    }
     const endpoint = isCurrentlyBanned
       ? `${API_BASE}/api/auth/users/${userObj.uid}/unban`
       : `${API_BASE}/api/auth/users/${userObj.uid}/ban`;
 
-    if (!window.confirm(`Are you sure you want to ${isCurrentlyBanned ? 'UNBAN' : 'BAN'} ${userObj.email}?`)) return;
+    if (isCurrentlyBanned && !window.confirm(`Unban ${userObj.email} and email them that access has been restored?`)) return;
 
     setActionId(userObj.uid);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token || localStorage.getItem('adminToken')}` },
+        headers: {
+          Authorization: `Bearer ${token || localStorage.getItem('adminToken')}`,
+          'Content-Type': 'application/json',
+        },
+        body: isCurrentlyBanned ? undefined : JSON.stringify({ reason }),
       });
       if (res.ok) {
+        if (!isCurrentlyBanned) banDialog.current.close();
         setMessage({
           type: 'success',
           text: `User ${userObj.email} has been ${isCurrentlyBanned ? 'unbanned' : 'banned'} successfully.`,
@@ -1015,7 +1031,8 @@ const AdminDashboard = () => {
         throw new Error(data.message || 'Action failed.');
       }
     } catch (err) {
-      setMessage({ type: 'error', text: err.message });
+      if (isCurrentlyBanned) setMessage({ type: 'error', text: err.message });
+      else setBanError(err.message);
     } finally {
       setActionId(null);
     }
@@ -1276,6 +1293,30 @@ const AdminDashboard = () => {
 
   return (
     <div className="admin-container">
+      <dialog ref={banDialog} className="admin-ban-dialog" aria-labelledby="ban-title"
+        onCancel={event => { if (actionId) event.preventDefault(); }}>
+        <form onSubmit={event => {
+          event.preventDefault();
+          if (banTarget && banReason.trim() && !actionId) handleToggleBan(banTarget, banReason.trim());
+        }}>
+          <h2 id="ban-title">Ban user</h2>
+          <p>The reason you enter will be emailed to <strong>{banTarget?.email}</strong>.</p>
+          <label htmlFor="ban-reason">Reason for the ban</label>
+          <textarea id="ban-reason" required maxLength={1000} rows={5}
+            placeholder="Explain why this account is being banned."
+            value={banReason} disabled={Boolean(actionId)}
+            onChange={event => { setBanReason(event.target.value); setBanError(''); }} />
+          <small>{banReason.length} / 1,000</small>
+          {banError && <p role="alert">{banError}</p>}
+          <div>
+            <button type="button" className="admin-btn" disabled={Boolean(actionId)}
+              onClick={() => banDialog.current.close()}>Cancel</button>
+            <button type="submit" className="admin-btn" disabled={!banReason.trim() || Boolean(actionId)}>
+              {actionId ? 'Banning…' : 'Confirm ban'}
+            </button>
+          </div>
+        </form>
+      </dialog>
       
       {/* HEADER NAVBAR */}
       <header className="admin-header">

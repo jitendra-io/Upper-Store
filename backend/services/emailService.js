@@ -434,46 +434,62 @@ const sendPaymentRejectionEmail = async ({
   });
 };
 
-const sendAccountTerminationEmail = async ({ userEmail, displayName, action, occurredAt }) => {
+const accountNotices = {
+  banned: {
+    title: 'Your account has been banned',
+    status: 'Banned',
+    description: 'Upper Store Administrator has banned your account. You can find the reason below.',
+    heading: 'How to appeal',
+    guidance: 'Open the Contact page, select Appeals, and explain why you believe the decision should be reviewed. Use the email address shown above.',
+  },
+  unbanned: {
+    title: 'Your account access has been restored',
+    status: 'Unbanned',
+    description: 'Upper Store Administrator has lifted the ban on your account. You can sign in again with your registered email address.',
+    heading: 'Ready to return?',
+    guidance: 'Open Upper Store and sign in as usual. If you still have trouble accessing your account, contact support.',
+  },
+  removed: {
+    title: 'Your account has been terminated',
+    status: 'Removed',
+    description: 'Upper Store Administrator has removed your account. You can no longer use this account to access the store.',
+    heading: 'Think this was a mistake?',
+    guidance: 'Contact Upper Store support with the registered email address and the date above so we can review the removal.',
+  },
+};
+
+const sendAccountActionEmail = async ({ userEmail, displayName, action, occurredAt, reason }) => {
   const to = userEmail?.trim();
   if (!to || !/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(to)) {
     return { success: false, skipped: true };
   }
-  const banned = action === 'banned';
-  if (!banned && action !== 'removed') throw new Error('Unsupported account action');
-
-  const title = banned ? 'Your account has been banned' : 'Your account has been terminated';
+  const notice = accountNotices[action];
+  if (!notice) throw new Error('Unsupported account action');
   const html = renderEmail({
     category: 'Account access',
-    title,
-    preview: banned
-      ? 'Review the account details and how to submit a ban appeal.'
-      : 'An administrator has removed your Upper Store account.',
+    title: notice.title,
+    preview: notice.description,
     greeting: greeting(displayName, to),
-    description: banned
-      ? 'An Upper Store administrator has banned your account. The details below identify the affected account.'
-      : 'An administrator has removed your Upper Store account. You can no longer use this account to access the store.',
+    description: notice.description,
+    highlight: action === 'banned' ? { label: 'Reason for the ban', value: reason } : null,
     rows: [
       ['Registered email', to],
-      ['Account status', banned ? 'Banned' : 'Removed'],
+      ['Account status', notice.status],
       ['Effective date', formatDate(occurredAt, true)],
     ],
-    note: {
-      heading: banned ? 'How to appeal' : 'Think this was a mistake?',
-      lines: [banned
-        ? 'Open the Contact page, select Appeals, and explain why you believe the decision should be reviewed. Use the email address shown above.'
-        : 'Contact Upper Store support with the registered email address and the date above so we can review the removal.'],
-    },
-    action: { label: 'Contact support', path: '/contact' },
+    note: { heading: notice.heading, lines: [notice.guidance] },
+    action: action === 'unbanned'
+      ? { label: 'Open Upper Store', path: '/' }
+      : { label: 'Contact support', path: '/contact' },
   });
   return sendDispatchEmail({
-    to, html, subject: `Upper Store: ${title}`,
-    emailType: banned ? 'Account Ban' : 'Account Termination',
+    to, html, subject: `Upper Store: ${notice.title}`,
+    emailType: 'Account ' + notice.status,
   });
 };
 
 module.exports = {
-  sendAccountTerminationEmail,
+  sendAccountActionEmail,
   sendWelcomeEmail,
   sendLoginAlertEmail,
   sendLicenseDeliveryEmail,

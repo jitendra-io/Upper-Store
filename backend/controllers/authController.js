@@ -5,14 +5,15 @@ const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 const { uploadFileToCloudOrLocal } = require('../services/imagekitService');
-const { sendWelcomeEmail, sendLoginAlertEmail, sendAccountTerminationEmail } = require('../services/emailService');
+const { sendWelcomeEmail, sendLoginAlertEmail, sendAccountActionEmail } = require('../services/emailService');
 
-function notifyAccountAction(user, action, occurredAt) {
-  sendAccountTerminationEmail({
+function notifyAccountAction(user, action, occurredAt, reason) {
+  sendAccountActionEmail({
     userEmail: user.email,
     displayName: user.displayName || user.username,
     action,
     occurredAt,
+    reason,
   }).then(result => {
     if (!result?.success) console.warn(`Account ${action} notice was not sent.`);
   }).catch(err => console.warn(`Account ${action} email failed:`, err.message));
@@ -738,57 +739,42 @@ const getAllUsers = async (req, res) => {
 // @desc    Ban a user account
 // @route   POST /api/auth/users/:userId/ban
 // @access  Private (Admin)
-const banUser = async (req, res) => {
-  const { userId } = req.params;
+const updateBanStatus = async (req, res, banned) => {
+  const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+  if (banned && (!reason || reason.length > 1000)) {
+    return res.status(400).json({ message: 'Enter a ban reason of up to 1,000 characters.' });
+  }
+
+  const action = banned ? 'banned' : 'unbanned';
   try {
-    const docRef = db.collection('users').doc(userId);
-    const bannedAt = new Date().toISOString();
+    const docRef = db.collection('users').doc(req.params.userId);
+    const occurredAt = new Date().toISOString();
     const user = await db.runTransaction(async transaction => {
       const doc = await transaction.get(docRef);
       if (!doc.exists) return null;
       const before = doc.data();
-      if (!before.isBanned) transaction.update(docRef, { isBanned: true, bannedAt });
+      if (Boolean(before.isBanned) !== banned) {
+        transaction.update(docRef, banned
+          ? { isBanned: true, bannedAt: occurredAt, banReason: reason }
+          : { isBanned: false, unbannedAt: occurredAt, banReason: null });
+      }
       return before;
     });
 
-    if (!user) {
-      return res.status(404).json({ message: 'User account not found.' });
+    if (!user) return res.status(404).json({ message: 'User account not found.' });
+    // Notify once, outside the transaction, only after a committed status change.
+    if (Boolean(user.isBanned) !== banned) {
+      notifyAccountAction(user, action, occurredAt, banned ? reason : undefined);
     }
-
-    // Firestore can retry the transaction. Notify only after it commits.
-    if (!user.isBanned) notifyAccountAction(user, 'banned', bannedAt);
-
-    res.json({ message: 'User account has been banned successfully.' });
+    res.json({ message: `User account has been ${action} successfully.` });
   } catch (error) {
-    console.error('Error banning user:', error);
-    res.status(500).json({ message: 'Failed to ban user account.' });
+    console.error('Error updating user ban status:', error);
+    res.status(500).json({ message: 'Failed to update user ban status.' });
   }
 };
 
-// @desc    Unban a user account
-// @route   POST /api/auth/users/:userId/unban
-// @access  Private (Admin)
-const unbanUser = async (req, res) => {
-  const { userId } = req.params;
-  try {
-    const docRef = db.collection('users').doc(userId);
-    const doc = await docRef.get();
-
-    if (!doc.exists) {
-      return res.status(404).json({ message: 'User account not found.' });
-    }
-
-    await docRef.update({
-      isBanned: false,
-      unbannedAt: new Date().toISOString(),
-    });
-
-    res.json({ message: 'User account has been unbanned successfully.' });
-  } catch (error) {
-    console.error('Error unbanning user:', error);
-    res.status(500).json({ message: 'Failed to unban user account.' });
-  }
-};
+const banUser = (req, res) => updateBanStatus(req, res, true);
+const unbanUser = (req, res) => updateBanStatus(req, res, false);
 
 /**
  * Cascade deletion of all follow relationships and notifications for a user being removed
