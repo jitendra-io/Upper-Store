@@ -434,7 +434,46 @@ const sendPaymentRejectionEmail = async ({
   });
 };
 
+const sendAccountTerminationEmail = async ({ userEmail, displayName, action, occurredAt }) => {
+  const to = userEmail?.trim();
+  if (!to || !/^[^\s@,;<>]+@[^\s@,;<>]+$/.test(to)) {
+    return { success: false, skipped: true };
+  }
+  const banned = action === 'banned';
+  if (!banned && action !== 'removed') throw new Error('Unsupported account action');
+
+  const title = banned ? 'Your account has been banned' : 'Your account has been terminated';
+  const html = renderEmail({
+    category: 'Account access',
+    title,
+    preview: banned
+      ? 'Review the account details and how to submit a ban appeal.'
+      : 'An administrator has removed your Upper Store account.',
+    greeting: greeting(displayName, to),
+    description: banned
+      ? 'An Upper Store administrator has banned your account. The details below identify the affected account.'
+      : 'An administrator has removed your Upper Store account. You can no longer use this account to access the store.',
+    rows: [
+      ['Registered email', to],
+      ['Account status', banned ? 'Banned' : 'Removed'],
+      ['Effective date', formatDate(occurredAt, true)],
+    ],
+    note: {
+      heading: banned ? 'How to appeal' : 'Think this was a mistake?',
+      lines: [banned
+        ? 'Open the Contact page, select Appeals, and explain why you believe the decision should be reviewed. Use the email address shown above.'
+        : 'Contact Upper Store support with the registered email address and the date above so we can review the removal.'],
+    },
+    action: { label: 'Contact support', path: '/contact' },
+  });
+  return sendDispatchEmail({
+    to, html, subject: `Upper Store: ${title}`,
+    emailType: banned ? 'Account Ban' : 'Account Termination',
+  });
+};
+
 module.exports = {
+  sendAccountTerminationEmail,
   sendWelcomeEmail,
   sendLoginAlertEmail,
   sendLicenseDeliveryEmail,

@@ -23,7 +23,10 @@ function detailsTable(rows) {
 }
 
 function renderEmail({ category, title, preview, greeting, description, rows, highlight, note, action }) {
-  const base = escapeHtml((process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, ''));
+  // Email clients cannot load a logo or support links from the sender's localhost.
+  const frontend = (process.env.FRONTEND_URL || '').trim().replace(/\/+$/, '');
+  const base = escapeHtml(!frontend || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(frontend)
+    ? 'https://upperstore.pages.dev' : frontend);
   const text = 'font:16px/25px ' + font + ';color:#c8c8d2;overflow-wrap:anywhere';
   return `<!doctype html>
 <html lang="en">
@@ -52,7 +55,7 @@ function renderEmail({ category, title, preview, greeting, description, rows, hi
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;table-layout:fixed;background-color:#121215;border:1px solid #292930;border-radius:20px" bgcolor="#121215">
   <tr><td class="inside" style="padding:24px 34px;border-bottom:1px solid #30272c;background-color:#1c1418;border-radius:20px 20px 0 0">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-      <td width="54"><img width="42" height="42" src="${base}/logo.jpg" alt="" style="display:block;border:0;border-radius:11px"></td>
+      <td width="58"><img width="46" height="40" src="${base}/email-logo.png" alt="" style="display:block;border:0;border-radius:10px"></td>
       <td style="font:bold 24px/30px ${font};letter-spacing:-1px;color:#ffffff"><span style="color:#ff454c">Upper</span> Store</td>
     </tr></table>
   </td></tr>

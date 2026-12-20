@@ -5,7 +5,18 @@ const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 const { uploadFileToCloudOrLocal } = require('../services/imagekitService');
-const { sendWelcomeEmail, sendLoginAlertEmail } = require('../services/emailService');
+const { sendWelcomeEmail, sendLoginAlertEmail, sendAccountTerminationEmail } = require('../services/emailService');
+
+function notifyAccountAction(user, action, occurredAt) {
+  sendAccountTerminationEmail({
+    userEmail: user.email,
+    displayName: user.displayName || user.username,
+    action,
+    occurredAt,
+  }).then(result => {
+    if (!result?.success) console.warn(`Account ${action} notice was not sent.`);
+  }).catch(err => console.warn(`Account ${action} email failed:`, err.message));
+}
 
 const generateToken = (uid, role = 'user', email = null) => {
   const payload = { uid, role };
@@ -731,16 +742,21 @@ const banUser = async (req, res) => {
   const { userId } = req.params;
   try {
     const docRef = db.collection('users').doc(userId);
-    const doc = await docRef.get();
+    const bannedAt = new Date().toISOString();
+    const user = await db.runTransaction(async transaction => {
+      const doc = await transaction.get(docRef);
+      if (!doc.exists) return null;
+      const before = doc.data();
+      if (!before.isBanned) transaction.update(docRef, { isBanned: true, bannedAt });
+      return before;
+    });
 
-    if (!doc.exists) {
+    if (!user) {
       return res.status(404).json({ message: 'User account not found.' });
     }
 
-    await docRef.update({
-      isBanned: true,
-      bannedAt: new Date().toISOString(),
-    });
+    // Firestore can retry the transaction. Notify only after it commits.
+    if (!user.isBanned) notifyAccountAction(user, 'banned', bannedAt);
 
     res.json({ message: 'User account has been banned successfully.' });
   } catch (error) {
@@ -922,7 +938,8 @@ const deleteUserByAdmin = async (req, res) => {
 
     // 1. Delete user from Firestore 'users' collection
     if (userDoc.exists) {
-      await userDoc.ref.delete();
+      await userDoc.ref.delete({ lastUpdateTime: userDoc.updateTime });
+      notifyAccountAction(userData, 'removed', nowIso);
     }
 
     // 2. Delete developer profile if registered
