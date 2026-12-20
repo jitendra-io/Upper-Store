@@ -5,6 +5,7 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const [sessionReady, setSessionReady] = useState(false);
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(null);
   const [authModalOpen, setAuthModalOpen] = useState(() => {
@@ -28,11 +29,12 @@ export const AuthProvider = ({ children }) => {
       if (res.ok) {
         const statusData = await res.json();
         setUser((prevUser) => {
-          if (!prevUser) return prevUser;
+          if (!prevUser || prevUser.email?.toLowerCase() !== targetEmail.trim().toLowerCase()) return prevUser;
           const updated = {
             ...prevUser,
             username: statusData.username || prevUser.username,
             isBanned: Boolean(statusData.isBanned),
+            isRestricted: Boolean(statusData.isRestricted),
             bannedAt: statusData.bannedAt || null,
             lastAppealedAt: statusData.lastAppealedAt || null,
             membership: statusData.membership || prevUser.membership || { plan: 'free', badge: null, validUntil: null },
@@ -94,6 +96,8 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (err) {
       console.warn('Failed to restore auth session:', err);
+    } finally {
+      setSessionReady(true);
     }
   }, []);
 
@@ -327,6 +331,7 @@ export const AuthProvider = ({ children }) => {
       value={{
         user,
         token,
+        sessionReady,
         isLoggedIn: !!user,
         authModalOpen,
         authModalPrompt,

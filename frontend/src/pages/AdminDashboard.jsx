@@ -824,7 +824,7 @@ const AdminDashboard = () => {
   const fetchProducts = async () => {
     setLoadingProducts(true);
     try {
-      const res = await fetch(`${API_BASE}/api/products`);
+      const res = await fetch(`${API_BASE}/api/products/manage/list`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.ok) {
         const data = await res.json();
         setProducts(data);

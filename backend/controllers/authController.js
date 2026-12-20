@@ -1104,9 +1104,16 @@ const getUserStatus = async (req, res) => {
     const userData = userDoc.data();
     const membership = await resolveUserMembership(userData, userDoc.ref);
 
+    let isRestricted = Boolean(userData.isRestricted || userData.isSuspended);
+    if (userData.isDeveloper && !userData.isBanned && !isRestricted) {
+      const profiles = await db.collection('developers').where('userId', '==', userDoc.id).limit(1).get();
+      isRestricted = Boolean(profiles.docs[0]?.data().isSuspended);
+    }
+
     res.json({
       uid: userDoc.id,
       email: userData.email,
+      isRestricted,
       username: userData.username || userData.email.split('@')[0],
       usernameChangeHistory: userData.usernameChangeHistory || [],
       isBanned: Boolean(userData.isBanned),

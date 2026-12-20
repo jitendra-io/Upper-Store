@@ -173,15 +173,7 @@ const addOrUpdateReview = async (req, res) => {
   }
 
   try {
-    // Check if user account is banned in Firestore
-    const userSnapshot = await db.collection('users').where('email', '==', cleanEmail).get();
-    if (!userSnapshot.empty && userSnapshot.docs[0].data().isBanned) {
-      return res.status(403).json({
-        message: 'Your account has been banned. You cannot submit product reviews while banned.',
-      });
-    }
-
-    const userMembership = publicTier(userSnapshot.docs[0]?.data().membership);
+    const userMembership = publicTier(req.account?.membership);
 
     const reviewId = `${productId}_${cleanEmail.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
     const docRef = db.collection('reviews').doc(reviewId);

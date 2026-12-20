@@ -87,53 +87,15 @@ export async function onRequest(context) {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  const productId = url.searchParams.get('id');
-  const encodedFile = url.searchParams.get('file');
-  let customName = url.searchParams.get('name') || '';
-
-  let targetUrl = '';
-
-  // 1. Resolve Target URL via product ID if provided
-  if (productId) {
-    try {
-      const backendUrl = 'https://upper-store.onrender.com';
-      const prodRes = await fetch(`${backendUrl}/api/products/${encodeURIComponent(productId)}`, {
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'UpperStore-Cloudflare-Worker/1.0'
-        }
-      });
-
-      if (prodRes.ok) {
-        const product = await prodRes.json();
-        targetUrl = product.apkFile;
-        const exactDevFn = product.originalFilename || product.securityDetails?.fileName || '';
-        if (exactDevFn && detectExtension(exactDevFn)) {
-          customName = exactDevFn;
-        } else if (!customName && product.title) {
-          const ext = detectExtension(targetUrl) || '.bin';
-          customName = `${product.title.replace(/[^a-zA-Z0-9._-]/g, '_')}${ext}`;
-        }
-      }
-    } catch (err) {
-      console.error('Error fetching product from backend:', err);
-    }
-  }
-
-  // 2. Fallback to obfuscated file parameter
-  if (!targetUrl && encodedFile) {
-    try {
-      let b64 = encodedFile.replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      targetUrl = atob(b64);
-    } catch (e) {
-      targetUrl = decodeURIComponent(encodedFile);
-    }
-  }
-
-  if (targetUrl && targetUrl.startsWith('/')) {
-    targetUrl = `https://upper-store.onrender.com${targetUrl}`;
-  }
+  const ticket = url.searchParams.get('ticket');
+  if (!ticket) return new Response('Sign in to download.', { status: 401 });
+  const endpoint = new URL('https://upper-store.onrender.com/api/download');
+  endpoint.searchParams.set('ticket', ticket);
+  endpoint.searchParams.set('resolve', 'edge');
+  const result = await fetch(endpoint, { redirect: 'manual', cache: 'no-store' });
+  if (!result.ok || result.headers.has('Content-Disposition')) return result;
+  const { apkFile: targetUrl, originalFilename } = await result.json();
+  let customName = originalFilename || '';
 
   if (!targetUrl || targetUrl === '#' || !targetUrl.startsWith('http')) {
     return new Response(
@@ -233,7 +195,7 @@ export async function onRequest(context) {
     }
 
     // Edge CDN caching: Cache release packages at the Cloudflare edge for 24 hours
-    responseHeaders.set('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+    responseHeaders.set('Cache-Control', 'private, no-store');
     responseHeaders.set('Access-Control-Allow-Origin', '*');
 
     // 7. Stream the response directly to the user

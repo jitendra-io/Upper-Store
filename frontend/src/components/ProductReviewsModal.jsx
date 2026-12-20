@@ -4,7 +4,7 @@ import { productReviews, reviewPlan } from './productReviews';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
-import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, recordUserDownload } from '../utils/downloadTracker';
+import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, startProductDownload } from '../utils/downloadTracker';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
 import { StarIcon } from './Icons';
 import { VipAvatar } from './VipAvatar';
@@ -55,7 +55,7 @@ const ProductReviewsModal = ({
   const [deletingId, setDeletingId] = useState(null);
   const [formMsg, setFormMsg] = useState({ type: '', text: '' });
   const [termsModalOpen, setTermsModalOpen] = useState(false);
-  const [isBanned, setIsBanned] = useState(Boolean(user?.isBanned));
+  const isBanned = Boolean(user?.isBanned);
   const [order, setOrder] = useState('featured');
   const ordered = order === 'featured' ? reviews : [...reviews].sort((a,b) =>
     order === 'latest' ? new Date(b.createdAt) - new Date(a.createdAt) :
@@ -71,34 +71,10 @@ const ProductReviewsModal = ({
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // Sync ban status safely on modal open
-  useEffect(() => {
-    if (!isOpen || !user?.email) {
-      setIsBanned(false);
-      return;
-    }
-    let isMounted = true;
-    setIsBanned(Boolean(user.isBanned));
-    const checkBanStatus = async () => {
-      try {
-        const activeToken = token || localStorage.getItem('upper_user_token');
-        const res = await fetch(`${API_BASE}/api/auth/user/status/${encodeURIComponent(user.email)}`, {
-          headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
-        });
-        if (res.ok && isMounted) {
-          const data = await res.json();
-          setIsBanned(Boolean(data.isBanned));
-        }
-      } catch (err) {}
-    };
-    checkBanStatus();
-    return () => { isMounted = false; };
-  }, [isOpen, user?.email]);
-
   // Sync user download history from DB when modal opens (purely local sync, never re-fetches reviews)
   useEffect(() => {
     let isMounted = true;
-    if (isOpen && user?.email) {
+    if (isOpen && user?.email && !isBanned) {
       fetchUserDownloadHistoryFromDB(user.email)
         .then(() => {
           if (isMounted) {
@@ -110,7 +86,7 @@ const ProductReviewsModal = ({
         });
     }
     return () => { isMounted = false; };
-  }, [isOpen, user?.email]);
+  }, [isOpen, user?.email, isBanned]);
 
   // Fetch reviews on load - background safe, never blinks or destroys rendered reviews
   const loadReviews = async (showSpinner = false) => {
@@ -228,7 +204,7 @@ const ProductReviewsModal = ({
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
-    if (isBanned || user?.isBanned) {
+    if (isBanned) {
       setFormMsg({ type: 'error', text: 'Account Restricted: You cannot submit product reviews while your account is banned.' });
       return;
     }
@@ -362,7 +338,7 @@ const ProductReviewsModal = ({
       return;
     }
 
-    if (isBanned || user?.isBanned) {
+    if (isBanned) {
       alert("Account Restricted: You cannot download software products while your account is banned. Please submit an appeal on the Contact page.");
       return;
     }
@@ -375,14 +351,8 @@ const ProductReviewsModal = ({
     executeDownload();
   };
 
-  const executeDownload = () => {
-    if (user && user.email) {
-      recordUserDownload(user.email, product);
-    }
-    const targetUrl = getSecureDownloadUrl(product);
-    if (targetUrl && targetUrl !== '#') {
-      window.location.href = targetUrl;
-    }
+  const executeDownload = async () => {
+    if (isBanned || !(await startProductDownload(user, product))) return;
     setDownloadHistorySync((prev) => prev + 1);
   };
 
@@ -451,7 +421,7 @@ const ProductReviewsModal = ({
                   Sign In
                 </button>
               </div>
-            ) : (isBanned || user?.isBanned) ? (
+            ) : (isBanned) ? (
               <div className="reviews-banner-notice banned-notice">
                 <p>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

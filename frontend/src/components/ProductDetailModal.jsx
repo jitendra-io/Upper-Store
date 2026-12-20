@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
-import { recordUserDownload, getProductDownloadCount, getSecureDownloadUrl, isDirectDownloadFile, getProductDownloadFilename, isDownloadInCooldown } from '../utils/downloadTracker';
+import { startProductDownload, getProductDownloadCount, isDownloadInCooldown } from '../utils/downloadTracker';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
 import CheckoutModal from './CheckoutModal';
 import VipClubModal from './VipClubModal';
@@ -12,7 +12,7 @@ import ExpandedProduct from './ExpandedProduct';
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const ProductDetailModal = ({ product, onClose }) => {
-  const { user, token, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
+  const { user, isLoggedIn, openAuthModal, regrantConsent } = useAuth();
   const [downloadCount, setDownloadCount] = useState(() => getProductDownloadCount(product?.id, product?.downloadCount));
   const [downloadCooldown, setDownloadCooldown] = useState(false);
   const downloadCooldownTimerRef = useRef(null);
@@ -155,29 +155,6 @@ const ProductDetailModal = ({ product, onClose }) => {
     };
   }, [API_BASE]);
 
-  const [isBanned, setIsBanned] = useState(Boolean(user?.isBanned));
-
-  useEffect(() => {
-    if (!user || !user.email) {
-      setIsBanned(false);
-      return;
-    }
-    setIsBanned(Boolean(user.isBanned));
-    const checkBanStatus = async () => {
-      try {
-        const activeToken = token || localStorage.getItem('upper_user_token');
-        const res = await fetch(`${API_BASE}/api/auth/user/status/${encodeURIComponent(user.email)}`, {
-          headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setIsBanned(Boolean(data.isBanned));
-        }
-      } catch (err) {}
-    };
-    checkBanStatus();
-  }, [user]);
-
   const isConsentWithdrawn = Boolean(user && user.consentStatus === 'withdrawn');
 
   const hasUserAcceptedTerms = () => {
@@ -211,34 +188,32 @@ const ProductDetailModal = ({ product, onClose }) => {
     }, 2500);
   };
 
-  const handleDownloadClick = (e) => {
+  const pendingVariant = useRef(null);
+  const handleDownloadClick = (e, variant = null) => {
+    e.preventDefault();
+    pendingVariant.current = variant;
     if (!isLoggedIn) {
-      if (e) e.preventDefault();
       openAuthModal("Authentication Required: Please sign in to download this application or digital package.");
       return;
     }
 
-    if (isBanned || user?.isBanned) {
-      if (e) e.preventDefault();
+    if (user?.isBanned) {
       alert("Account Banned: Downloads and product reviews are restricted. Please submit an appeal on the Contact page.");
       return;
     }
 
     if (!hasUserAcceptedTerms() || isConsentWithdrawn) {
-      if (e) e.preventDefault();
       setTermsModalOpen(true);
       return;
     }
 
     // Prevent burst clicks from starting duplicate file downloads or counting multiple times
     if (downloadCooldown || isDownloadInCooldown(user?.email || '', product?.id)) {
-      if (e) e.preventDefault();
       return;
     }
 
     startDownloadCooldown();
-    // Terms already accepted and consent active! Track download in database
-    recordUserDownload(user?.email || '', product);
+    startProductDownload(user, product, variant);
   };
 
   const handleAcceptTerms = async () => {
@@ -254,13 +229,7 @@ const ProductDetailModal = ({ product, onClose }) => {
       localStorage.setItem(`upper_terms_accepted_${cleanEmail}`, 'true');
     }
     setTermsModalOpen(false);
-    recordUserDownload(user?.email || '', product);
-
-    // Trigger download programmatically via Cloudflare Edge Proxy
-    const targetUrl = getSecureDownloadUrl(product);
-    if (targetUrl && targetUrl !== '#') {
-      window.location.href = targetUrl;
-    }
+    startProductDownload(user, product, pendingVariant.current);
   };
 
   const allImages = [...new Set([
@@ -381,27 +350,6 @@ const ProductDetailModal = ({ product, onClose }) => {
 
   const actions = (
     <>
-      {/* Account Banned Restriction Banner */}
-      {(isBanned || user?.isBanned) && (
-        <div style={{
-          background: 'rgba(239, 68, 68, 0.12)',
-          border: '1px solid rgba(239, 68, 68, 0.35)',
-          borderRadius: '10px',
-          padding: '0.85rem 1rem',
-          color: '#fca5a5',
-          fontSize: '0.88rem',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.65rem'
-        }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
-          </svg>
-          <span><strong>Account Restricted (Banned):</strong> You cannot download software or submit product reviews while your account is banned. Please submit an appeal on the Contact page.</span>
-        </div>
-      )}
-
       {/* Action Buttons: Free Download Gate + VIP Upsell + Buy Pro License */}
       {(() => {
         const isVip = Boolean(
@@ -415,16 +363,14 @@ const ProductDetailModal = ({ product, onClose }) => {
 
         return (
           <div className="modal-actions modal-actions-group">
-            {product.apkFile || (Array.isArray(product.additionalDownloads) && product.additionalDownloads.some((v) => v && v.url)) ? (
+            {product.hasDownload || (Array.isArray(product.additionalDownloads) && product.additionalDownloads.some((v) => v && v.available)) ? (
               isFeeCleared ? (
                 /* VIP OR FEE-PAID OR FEE REMOVED: UNRESTRICTED FREE DOWNLOAD */
                 <>
-                {!product.hideUniversalDownload && product.apkFile && (
+                {!product.hideUniversalDownload && product.hasDownload && (
                 <a
-                  href={isLoggedIn && hasUserAcceptedTerms() && !isConsentWithdrawn ? getSecureDownloadUrl(product) : '#'}
-                  target={isDirectDownloadFile(product?.apkFile) ? '_self' : '_blank'}
+                  href="#"
                   rel="noopener noreferrer"
-                  download={isDirectDownloadFile(product?.apkFile) ? getProductDownloadFilename(product) : undefined}
                   className="modal-download-link"
                   onClick={handleDownloadClick}
                 >
@@ -443,7 +389,7 @@ const ProductDetailModal = ({ product, onClose }) => {
                     <span className="btn-text">
                       {downloadCooldown
                         ? 'Starting Download...'
-                        : (!isDirectDownloadFile(product?.apkFile) ? 'View GitHub Releases' : (isVip ? 'Free Download (₹0 Platform Fee)' : (isFeeEnforced ? 'Free Download (₹0 Platform Fee)' : 'Free Download (₹0 Fee)')))}
+                        : (product.isWebLink ? 'View GitHub Releases' : (isVip ? 'Free Download (₹0 Platform Fee)' : (isFeeEnforced ? 'Free Download (₹0 Platform Fee)' : 'Free Download (₹0 Fee)')))}
                     </span>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginLeft: '0.4rem', verticalAlign: 'middle' }}>
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -457,23 +403,21 @@ const ProductDetailModal = ({ product, onClose }) => {
 
                 {/* ADDITIONAL DEVICE / ARCHITECTURE BUILDS */}
                 {Array.isArray(product.additionalDownloads) &&
-                  product.additionalDownloads.filter((v) => v && v.url).length > 0 && (
+                  product.additionalDownloads.filter((v) => v && v.available).length > 0 && (
                     <div className="modal-variant-downloads-box">
                       <div className="modal-variant-downloads-title">
                         Device &amp; Architecture Build Based Downloads
                       </div>
                       <div className="modal-variant-downloads-grid">
                         {product.additionalDownloads.map((variant, idx) => {
-                          if (!variant || !variant.url) return null;
-                          const canDownloadNow = isLoggedIn && hasUserAcceptedTerms() && !isConsentWithdrawn;
+                          if (!variant || !variant.available) return null;
                           return (
                             <a
                               key={idx}
-                              href={canDownloadNow ? getSecureDownloadUrl(product, idx) : '#'}
-                              target={isDirectDownloadFile(variant.url) ? '_self' : '_blank'}
+                              href="#"
                               rel="noopener noreferrer"
                               className="modal-variant-download-chip"
-                              onClick={handleDownloadClick}
+                              onClick={e => handleDownloadClick(e, idx)}
                               title={variant.label || `Build ${idx + 1}`}
                             >
                               <span className="modal-variant-label">{variant.label || `Build ${idx + 1}`}</span>

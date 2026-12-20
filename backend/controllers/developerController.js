@@ -1235,6 +1235,7 @@ const getPublicDeveloperProfile = async (req, res) => {
       isVipActive: isVipActive,
       subscriptionEnded: subscriptionEnded,
       isVerified: isDeveloper && !devData?.isSuspended,
+      isBanned: Boolean(userData?.isBanned),
       isSuspended: Boolean(devData?.isSuspended || userData?.isBanned),
       bannerBlur: devData?.bannerBlur ?? userData?.bannerBlur ?? 5,
       coverImage: devData?.coverImage || devData?.banner || userData?.coverImage || userData?.banner || '',
@@ -1280,8 +1281,8 @@ const getPublicDeveloperProfile = async (req, res) => {
       } catch (_) {}
     }
 
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
-    res.setHeader('Cloudflare-CDN-Cache-Control', 'max-age=60, stale-while-revalidate=120');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Cloudflare-CDN-Cache-Control', 'no-store');
     res.json({
       developer: publicProfile,
       stats: {

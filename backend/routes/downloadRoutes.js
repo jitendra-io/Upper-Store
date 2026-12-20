@@ -1,3 +1,4 @@
+const { activeAccount, allowDownload, issueTicket, verifyTicket } = require('../middleware/storeAccess');
 const express = require('express');
 const router = express.Router();
 const { protect, protectAdmin } = require('../middleware/authMiddleware');
@@ -11,8 +12,9 @@ const {
 } = require('../controllers/downloadController');
 
 // Record a download (Rate-limited to prevent counter spoofing)
-router.get('/proxy', proxyDownload);
-router.post('/record', downloadLimiter, recordDownload);
+router.post('/ticket', protect, activeAccount, allowDownload, issueTicket);
+router.get('/proxy', verifyTicket, proxyDownload);
+router.post('/record', downloadLimiter, protect, activeAccount, allowDownload, recordDownload);
 
 // Fetch user's download history from DB (Requires authenticated user or admin)
 router.get('/history/:userEmail', protect, getUserDownloadHistory);

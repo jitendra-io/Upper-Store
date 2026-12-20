@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, clearUserDownloadHistory, recordUserDownload, getSecureDownloadUrl, getProductDownloadFilename } from '../utils/downloadTracker';
+import { getUserDownloadHistory, fetchUserDownloadHistoryFromDB, clearUserDownloadHistory, startProductDownload } from '../utils/downloadTracker';
 import { VipAvatar, VipFlairBadge } from './VipAvatar';
 import { getUserVipTier } from '../utils/vipValidator';
 import TermsAcceptanceModal from './TermsAcceptanceModal';
@@ -77,26 +77,16 @@ const DownloadHistoryModal = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleRedownload = (item) => {
-    recordUserDownload(user.email, {
-      id: item.productId,
-      title: item.title,
-      category: item.category,
-      version: item.version,
-      image: item.image,
-      apkFile: item.apkFile,
-      price: item.price,
-    });
-  };
-
   const handleRedownloadClick = (e, item) => {
+    e.preventDefault();
+    if (user.isBanned) return;
     if (isConsentWithdrawn || !hasUserAcceptedTerms()) {
       if (e) e.preventDefault();
       setPendingItem(item);
       setTermsModalOpen(true);
       return;
     }
-    handleRedownload(item);
+    startProductDownload(user, item);
   };
 
   const handleAcceptTerms = async () => {
@@ -113,11 +103,7 @@ const DownloadHistoryModal = ({ isOpen, onClose }) => {
     }
     setTermsModalOpen(false);
     if (pendingItem) {
-      handleRedownload(pendingItem);
-      const targetUrl = getSecureDownloadUrl(pendingItem);
-      if (targetUrl && targetUrl !== '#') {
-        window.location.href = targetUrl;
-      }
+      startProductDownload(user, pendingItem);
       setPendingItem(null);
     }
   };
@@ -228,10 +214,9 @@ const DownloadHistoryModal = ({ isOpen, onClose }) => {
                   </div>
                   <div className="history-item-action">
                     <a
-                      href={!isConsentWithdrawn && hasUserAcceptedTerms() ? getSecureDownloadUrl(item) : '#'}
+                      href={user.isBanned ? undefined : "#"} aria-disabled={user.isBanned}
                       target="_self"
                       rel="noopener noreferrer"
-                      download={getProductDownloadFilename(item)}
                       className="history-redownload-btn"
                       onClick={(e) => handleRedownloadClick(e, item)}
                     >
@@ -240,7 +225,7 @@ const DownloadHistoryModal = ({ isOpen, onClose }) => {
                         <polyline points="7 10 12 15 17 10"></polyline>
                         <line x1="12" y1="15" x2="12" y2="3"></line>
                       </svg>
-                      Re-Download
+                      {user.isBanned ? "Restricted" : "Re-Download"}
                     </a>
                   </div>
                 </div>

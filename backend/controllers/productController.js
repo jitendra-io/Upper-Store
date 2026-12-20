@@ -189,13 +189,26 @@ const resolveDirectImageUrl = async (url) => {
   return cleanUrl;
 };
 
+// Public responses contain display metadata only. Resolve package URLs at download time.
+function publicProduct(product) {
+  const { developerEmail, apkFile, apkUrl, directApkUrl, downloadUrl, additionalDownloads, ...info } = product;
+  const path = String(apkFile || '').split('?')[0];
+  info.hasDownload = Boolean(apkFile);
+  info.fileExtension = path.match(/\.[a-z0-9]{1,15}$/i)?.[0] || '';
+  info.isWebLink = Boolean(apkFile && !info.fileExtension && !path.includes('/releases/download/'));
+  info.additionalDownloads = Array.isArray(additionalDownloads)
+    ? additionalDownloads.map(build => build?.url ? { label: build.label, available: true } : null)
+    : [];
+  return info;
+}
+
 // @desc    Get all products (Ultra-fast with 0-latency caching & pagination support)
 // @route   GET /api/products
 // @access  Public
 const getProducts = async (req, res) => {
   try {
     const isHit = cacheService.get('products_list') !== null;
-    const products = await cacheService.getOrSet('products_list', async () => {
+    const catalog = await cacheService.getOrSet('products_list', async () => {
       const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
       return snapshot.docs.map((doc) => {
         const p = { id: doc.id, ...doc.data() };
@@ -215,12 +228,18 @@ const getProducts = async (req, res) => {
         // Ensure developer tier is strictly 'elite' or 'pro' if active, otherwise 'free' (no rings or tags)
         const tier = String(p.developerTier || '').toLowerCase().trim();
         p.developerTier = (tier === 'elite' || tier === 'pro') ? tier : 'free';
-        // Zero-Leak Projection: Omit private developer email from public catalog responses
-        delete p.developerEmail;
         return p;
       });
     }, 60);
 
+    if (req.user) {
+      const owned = req.user.role === 'admin' ? catalog : catalog.filter(p =>
+        p.developerId === req.user.uid ||
+        (!p.developerId && p.developerEmail && p.developerEmail.toLowerCase() === req.user.email?.toLowerCase())
+      );
+      return res.json(owned);
+    }
+    const products = catalog.map(publicProduct);
     res.setHeader('X-Cache-Status', isHit ? 'HIT' : 'MISS');
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
     res.setHeader('Cloudflare-CDN-Cache-Control', 'max-age=60, stale-while-revalidate=120');
@@ -273,11 +292,8 @@ const getProductById = async (req, res) => {
     const safeProduct = { id: doc.id, ...data };
     const idTier = String(safeProduct.developerTier || '').toLowerCase().trim();
     safeProduct.developerTier = (idTier === 'elite' || idTier === 'pro') ? idTier : 'free';
-    // Zero-Leak Projection: Omit private developer email from public product response
-    delete safeProduct.developerEmail;
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
-    res.setHeader('Cloudflare-CDN-Cache-Control', 'max-age=60, stale-while-revalidate=120');
-    res.json(safeProduct);
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.json(publicProduct(safeProduct));
   } catch (error) {
     res.status(500).json({ message: 'Error fetching product.' });
   }
@@ -909,11 +925,11 @@ const deleteProduct = async (req, res) => {
 
 // @desc    Increment product download count
 // @route   POST /api/products/:id/download
-// @access  Public
+// @access  Active account
 const trackProductDownload = async (req, res) => {
   let slotKey = null;
   try {
-    const { userEmail } = req.body;
+    const { email: userEmail } = req.user;
     const cleanEmail = userEmail ? userEmail.trim().toLowerCase() : '';
     const slot = acquireDownloadSlot(req, cleanEmail, req.params.id);
     slotKey = slot.key;
@@ -931,26 +947,6 @@ const trackProductDownload = async (req, res) => {
       const existingDoc = await db.collection('products').doc(req.params.id).get();
       currentCount = existingDoc.exists ? Number(existingDoc.data().downloadCount) || 0 : 0;
       return res.json({ id: req.params.id, downloadCount: currentCount, deduplicated: true });
-    }
-
-    if (cleanEmail && cleanEmail !== 'anonymous') {
-      const userSnapshot = await db.collection('users').where('email', '==', cleanEmail).get();
-      if (!userSnapshot.empty) {
-        const uData = userSnapshot.docs[0].data();
-        if (uData.isBanned) {
-          releaseDownloadSlot(slotKey);
-          return res.status(403).json({
-            message: 'Your account has been banned. Product downloads are restricted.',
-          });
-        }
-        if (uData.consentStatus === 'withdrawn') {
-          releaseDownloadSlot(slotKey);
-          return res.status(403).json({
-            message: 'Consent Withdrawn: You must accept data processing consent before downloading software.',
-            consentWithdrawn: true,
-          });
-        }
-      }
     }
 
     const docRef = db.collection('products').doc(req.params.id);

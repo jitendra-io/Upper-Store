@@ -211,7 +211,7 @@ export const DeveloperStudio = ({
       }
 
       // 2. Fetch all products to filter current developer's products
-      const prodRes = await fetch(`${API_BASE}/api/products`);
+      const prodRes = await fetch(`${API_BASE}/api/products/manage/list`, { headers: { Authorization: `Bearer ${token}` } });
       if (prodRes.ok) {
         const allProds = await prodRes.json();
         const safeProds = Array.isArray(allProds) ? allProds : [];

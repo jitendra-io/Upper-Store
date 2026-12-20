@@ -299,7 +299,7 @@ const Products = () => {
     const catLower = (p.category || '').toLowerCase();
     const titleLower = (p.title || '').toLowerCase();
     const descLower = (p.description || '').toLowerCase();
-    const apkLower = (p.apkFile || '').toLowerCase();
+    const apkLower = (p.fileExtension || '').toLowerCase();
 
     const matchesCategory =
       selectedCategory === 'All' ||

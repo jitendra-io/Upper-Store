@@ -248,7 +248,21 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
   }, []);
 
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-  const [isBanned, setIsBanned] = useState(Boolean(user?.isBanned));
+  const status = user?.isBanned ? 'banned' : user?.isRestricted ? 'restricted' : 'active';
+  const statusBadge = status === 'active' ? (
+    <span className="dropdown-active-pill"><span className="dropdown-active-dot" />ACTIVE</span>
+  ) : (
+    <span className={`account-status account-status--${status}`}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" aria-hidden="true">
+        {status === 'banned' ? (
+          <><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6 18.4 18.4" /></>
+        ) : (
+          <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>
+        )}
+      </svg>
+      {status.toUpperCase()}
+    </span>
+  );
   const [notifications, setNotifications] = useState([]);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [readNotifIds, setReadNotifIds] = useState(() => {
@@ -375,25 +389,6 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (!user || !user.email) return;
-    setIsBanned(Boolean(user.isBanned));
-    const checkBanStatus = async () => {
-      try {
-        const activeToken = token || localStorage.getItem('upper_user_token') || localStorage.getItem('adminToken');
-        const res = await fetch(`${API_BASE}/api/auth/user/status/${encodeURIComponent(user.email)}`, {
-          headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setIsBanned(Boolean(data.isBanned));
-        }
-      } catch (err) {
-        // Keep current state
-      }
-    };
-    checkBanStatus();
-  }, [user]);
 
   // Navbar is hidden on admin pages (placed after all hooks to strictly adhere to React Rules of Hooks)
   if (location.pathname.startsWith('/admin')) {
@@ -716,7 +711,7 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
             <div className="nav-user-wrapper" ref={dropdownRef}>
               <button
                 type="button"
-                className={`nav-user-pill ${isBanned ? 'banned' : ''}`}
+                className={`nav-user-pill ${status === 'banned' ? 'banned' : ''}`}
                 onClick={() => {
                   setUserDropdownOpen(!userDropdownOpen);
                   setNotifDropdownOpen(false);
@@ -730,7 +725,7 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                   fallbackSeed={user?.email || 'user'}
                 />
                 <span className="nav-user-name">{user?.displayName || user?.email?.split('@')[0]}</span>
-                {isBanned && <span className="nav-banned-tag">BANNED</span>}
+                {status !== 'active' && statusBadge}
                 <svg className="dropdown-caret" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7 10l5 5 5-5z"></path>
                 </svg>
@@ -762,10 +757,7 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                       >
                         <GearIcon size={15} />
                       </button>
-                      <span className="dropdown-active-pill">
-                        <span className="dropdown-active-dot" />
-                        ACTIVE
-                      </span>
+                      {statusBadge}
                       <div className="dropdown-avatar-wrapper">
                         <VipAvatar
                           src={userAvatar}
@@ -777,7 +769,6 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
                       </div>
                       <p className="dropdown-user-title">
                         <span>{user?.displayName || 'User'}</span>
-                        {isBanned && <span className="nav-banned-tag sm">BANNED</span>}
                       </p>
                     </div>
 

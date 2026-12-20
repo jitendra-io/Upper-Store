@@ -186,22 +186,36 @@
   background: rgba(239, 68, 68, 0.1);
 }
 
-.nav-banned-tag {
-  background: #ef4444;
-  color: #ffffff;
-  font-size: 0.62rem;
-  font-weight: 800;
-  padding: 0.1rem 0.4rem;
-  border-radius: 6px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid #db4349;
+  background: #991c25;
+  color: white;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 14px;
+  letter-spacing: .07em;
 }
 
-.nav-banned-tag.sm {
-  font-size: 0.58rem;
-  padding: 0.08rem 0.35rem;
-  margin-left: 0.35rem;
-  vertical-align: middle;
+.account-status--restricted {
+  background: #39270f;
+  color: #ffd18a;
+  border-color: #966424;
+}
+
+.dropdown-user-header .account-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.dropdown-user-header.compact:has(.account-status) {
+  padding-top: 42px !important;
 }
 
 .nav-banned-notice {
@@ -1095,7 +1109,7 @@
   .nav-user-name,
   .nav-user-pill .vip-flair-badge,
   .nav-user-pill .dropdown-caret,
-  .nav-banned-tag {
+  .nav-user-pill .account-status {
     display: none !important;
   }
 
@@ -1445,7 +1459,7 @@
   .nav-user-name,
   .nav-user-pill .vip-flair-badge,
   .nav-user-pill .dropdown-caret,
-  .nav-banned-tag {
+  .nav-user-pill .account-status {
     display: none !important;
   }
 

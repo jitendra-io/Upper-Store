@@ -112,7 +112,7 @@ export const incrementProductDownloadCount = async (productId, userEmail = '', c
     // Send async backend counter increment to Firestore
     fetch(`${API_BASE}/api/products/${productId}/download`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('upper_user_token')}` },
       body: JSON.stringify({ userEmail }),
     }).catch((err) => {
       console.warn('Failed to sync download count to server:', err);
@@ -122,8 +122,8 @@ export const incrementProductDownloadCount = async (productId, userEmail = '', c
   }
 };
 
-// Record download in database & local storage cache (supports signed-in and anonymous users)
-export const recordUserDownload = async (userEmail, product) => {
+// Record download in database & local storage cache (signed-in accounts)
+const recordUserDownload = async (userEmail, product) => {
   if (!product) return { deduplicated: false };
   const cleanEmail = userEmail ? userEmail.trim().toLowerCase() : '';
   if (!tryAcquireClientDownloadLock(cleanEmail, product.id)) {
@@ -138,7 +138,6 @@ export const recordUserDownload = async (userEmail, product) => {
     category: product.category || 'Digital Asset',
     version: product.version || '1.0.0',
     image: product.image || product.logo || '',
-    apkFile: product.apkFile || '#',
     price: product.price || 'Free',
     downloadedAt: new Date().toISOString(),
   };
@@ -169,7 +168,7 @@ export const recordUserDownload = async (userEmail, product) => {
     // 3. Persist download record & increment product count in backend database (Firestore)
     fetch(`${API_BASE}/api/downloads/record`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('upper_user_token')}` },
       body: JSON.stringify({
         userEmail: cleanEmail || 'anonymous',
         productId: product.id,
@@ -177,7 +176,6 @@ export const recordUserDownload = async (userEmail, product) => {
         category: product.category,
         version: product.version,
         image: product.image || product.logo,
-        apkFile: product.apkFile,
         price: product.price,
       }),
     })
@@ -275,171 +273,27 @@ export const clearUserDownloadHistory = async (userEmail) => {
 };
 
 
-// =========================================================
-// CLOUDFLARE EDGE SECURE DOWNLOAD PROXY
-// Hides original GitHub URL completely - Chrome shows "upperstore.pages.dev"
-// =========================================================
-
-// Extract filename from URL (stripping query string and hash)
-export const getFilenameFromUrl = (url) => {
-  if (!url || typeof url !== 'string') return '';
+export async function startProductDownload(user, product, variant = null) {
+  if (!user || user.isBanned) return false;
+  const token = localStorage.getItem('upper_user_token');
+  const id = product.productId || product.id;
   try {
-    const cleanUrl = url.split('?')[0].split('#')[0];
-    const p = cleanUrl.includes('://') ? new URL(cleanUrl).pathname : cleanUrl;
-    const last = p.substring(p.lastIndexOf('/') + 1);
-    return decodeURIComponent(last).trim();
-  } catch (_) {
-    const cleanUrl = url.split('?')[0].split('#')[0];
-    const last = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
-    return last.trim();
-  }
-};
-
-// Check if an extension is a known non-package web page format
-const isWebPageExtension = (ext) => {
-  const cleanExt = (ext || '').toLowerCase().replace(/^\./, '');
-  return ['html', 'htm', 'php', 'asp', 'aspx', 'jsp', 'cgi'].includes(cleanExt);
-};
-
-// Extracts exact authentic file extension from a URL, filename, or path
-export const getFileExtensionFromUrl = (url) => {
-  if (!url || typeof url !== 'string') return '';
-  const fn = getFilenameFromUrl(url) || url.split('?')[0].split('#')[0];
-  const clean = fn.trim().toLowerCase();
-
-  // Compound extensions check (e.g. .tar.gz, .tar.bz2, .tar.xz)
-  const compoundMatch = clean.match(/\.tar\.(gz|bz2|xz|zst|br)$/i);
-  if (compoundMatch) {
-    return compoundMatch[0].toLowerCase();
-  }
-
-  // General extension check: 1 to 15 alphanumeric characters with dash/underscore
-  const match = clean.match(/\.([a-zA-Z0-9_-]{1,15})$/i);
-  if (match) {
-    const ext = match[0].toLowerCase();
-    if (!isWebPageExtension(ext)) {
-      return ext;
+    const response = await fetch(API_BASE + '/api/downloads/ticket', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, variant }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ticket) {
+      alert(result.message || 'Download unavailable. Please try again.');
+      return false;
     }
-  }
-  return '';
-};
-
-// Detect if a URL is a direct downloadable binary vs a GitHub release/web page
-export const isDirectDownloadFile = (url) => {
-  if (!url || url === '#') return false;
-  if (url.startsWith('/uploads/') || url.startsWith('/')) return true;
-  if (!url.startsWith('http')) return false;
-  const clean = url.split('?')[0].toLowerCase();
-  if (clean.includes('/releases/tag/') || clean.endsWith('/releases') || clean.includes('/tree/') || clean.includes('/blob/')) {
+    if (token !== localStorage.getItem('upper_user_token')) return false;
+    recordUserDownload(user.email, { ...product, id });
+    window.location.assign('/api/download?ticket=' + encodeURIComponent(result.ticket));
+    return true;
+  } catch {
+    alert('Unable to verify download access. Please try again.');
     return false;
   }
-  const ext = getFileExtensionFromUrl(clean);
-  if (ext && !isWebPageExtension(ext)) {
-    return true;
-  }
-  return clean.includes('/releases/download/');
-};
-
-// Generates the proper clean file name with authentic extension (.vsix, .apk, .exe, .zip, etc.)
-export const getProductDownloadFilename = (product) => {
-  if (!product) return 'download.bin';
-  const rawUrl = product.apkFile || '';
-  const metaFileName = (
-    product.originalFilename ||
-    product.securityDetails?.fileName ||
-    product.downloadName ||
-    product.fileName ||
-    ''
-  ).trim();
-
-  // 1. If product metadata has the exact uploaded filename from developer, preserve it exactly!
-  if (metaFileName && getFileExtensionFromUrl(metaFileName)) {
-    const sanitizedMeta = metaFileName.replace(/["\r\n\\]/g, '_').trim();
-    if (sanitizedMeta.length > 2) {
-      return sanitizedMeta;
-    }
-  }
-
-  // 2. If the URL has an authentic package filename from developer's release, preserve it exactly!
-  const urlFilename = getFilenameFromUrl(rawUrl);
-  if (urlFilename && getFileExtensionFromUrl(urlFilename)) {
-    const sanitizedUrlFn = urlFilename.replace(/["\r\n\\]/g, '_').trim();
-    if (sanitizedUrlFn.length > 2) {
-      return sanitizedUrlFn;
-    }
-  }
-
-  // 3. Extract authentic extension from URL, metadata, or title
-  const extFromUrl = getFileExtensionFromUrl(rawUrl);
-  const extFromMeta = getFileExtensionFromUrl(metaFileName);
-  const extFromTitle = getFileExtensionFromUrl(product.title || '');
-
-  const category = String(product.category || '').toLowerCase();
-  const ext =
-    extFromUrl ||
-    extFromMeta ||
-    extFromTitle ||
-    (category.includes('android') || category.includes('mobile') ? '.apk' : '') ||
-    (category.includes('windows') || category.includes('desktop') ? '.exe' : '') ||
-    (category.includes('mac') || category.includes('apple') ? '.dmg' : '') ||
-    (category.includes('linux') ? '.tar.gz' : '') ||
-    (category.includes('extension') || category.includes('plugin') ? '.vsix' : '') ||
-    '';
-
-  // 4. Construct from product title with authentic extension
-  let safeTitle = (product.title || 'package').replace(/[^a-zA-Z0-9._-]/g, '_');
-  if (ext) {
-    if (!safeTitle.toLowerCase().endsWith(ext.toLowerCase())) {
-      safeTitle = safeTitle.replace(/\.[a-zA-Z0-9_-]{1,10}$/i, '');
-      return `${safeTitle}${ext}`;
-    }
-    return safeTitle;
-  }
-
-  // 5. Absolute fallback only if no extension can be detected anywhere
-  return safeTitle.includes('.') ? safeTitle : `${safeTitle}.bin`;
-};
-
-export const getSecureDownloadUrl = (product, variantIndex = null) => {
-  if (!product) return '#';
-  const hasVariant =
-    variantIndex !== null &&
-    variantIndex !== undefined &&
-    Array.isArray(product.additionalDownloads) &&
-    product.additionalDownloads[variantIndex]?.url;
-  const rawUrl = hasVariant
-    ? product.additionalDownloads[variantIndex].url
-    : (product.apkFile || '');
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-  const filename = hasVariant
-    ? getProductDownloadFilename({ ...product, apkFile: rawUrl, originalFilename: '' })
-    : getProductDownloadFilename(product);
-  
-  const targetId = (product.productId && product.productId !== 'custom')
-    ? product.productId
-    : (product.id && product.id !== 'custom' ? product.id : '');
-
-  // If the product is stored in the database, always route through the secure download endpoint.
-  // This guarantees the original upstream storage or release link is 100% hidden from the user.
-  if (targetId) {
-    const variantQuery = hasVariant ? `&variant=${encodeURIComponent(variantIndex)}` : '';
-    return `${baseUrl}/api/download?id=${encodeURIComponent(targetId)}&name=${encodeURIComponent(filename)}${variantQuery}`;
-  }
-
-  // If the link is simply a GitHub release page or web tool (not a direct file),
-  // return direct link so browser navigates directly without forcing an asset download.
-  if (rawUrl && !isDirectDownloadFile(rawUrl)) {
-    return rawUrl;
-  }
-  
-  if (rawUrl && rawUrl !== '#' && rawUrl.startsWith('http')) {
-    try {
-      const b64 = btoa(rawUrl).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      return `${baseUrl}/api/download?file=${b64}&name=${encodeURIComponent(filename)}`;
-    } catch (e) {
-      return rawUrl;
-    }
-  }
-
-  return rawUrl || '#';
-};
+}

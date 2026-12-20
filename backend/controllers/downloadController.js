@@ -19,11 +19,12 @@ const getCurrentProductDownloadCount = async (productId) => {
 
 // @desc    Record a new download (saves to download_history & increments product downloadCount in DB)
 // @route   POST /api/downloads/record
-// @access  Public
+// @access  Active account
 const recordDownload = async (req, res) => {
   let slotKey = null;
   try {
-    const { userEmail, productId, title, category, version, image, apkFile, price } = req.body;
+    const { email: userEmail } = req.user;
+    const { productId, title, category, version, image, price } = req.body;
     const cleanEmail = userEmail ? userEmail.trim().toLowerCase() : '';
 
     // Acquire atomic deduplication slot synchronously before any await
@@ -39,27 +40,6 @@ const recordDownload = async (req, res) => {
       });
     }
 
-    if (cleanEmail && cleanEmail !== 'anonymous') {
-      // Check ban and consent status if email provided
-      const userSnapshot = await db.collection('users').where('email', '==', cleanEmail).get();
-      if (!userSnapshot.empty) {
-        const uData = userSnapshot.docs[0].data();
-        if (uData.isBanned) {
-          releaseDownloadSlot(slotKey);
-          return res.status(403).json({
-            message: 'Your account has been banned. Software downloads are restricted.',
-          });
-        }
-        if (uData.consentStatus === 'withdrawn') {
-          releaseDownloadSlot(slotKey);
-          return res.status(403).json({
-            message: 'Consent Withdrawn: You must accept data processing consent before downloading software.',
-            consentWithdrawn: true,
-          });
-        }
-      }
-    }
-
     const downloadRecord = {
       downloadId: `dl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       userEmail: cleanEmail || 'anonymous',
@@ -68,7 +48,6 @@ const recordDownload = async (req, res) => {
       category: category || 'Digital Asset',
       version: version || '1.0.0',
       image: image || '',
-      apkFile: apkFile || '#',
       price: price || 'Free',
       downloadedAt: new Date().toISOString(),
     };
@@ -157,7 +136,7 @@ const getUserDownloadHistory = async (req, res) => {
 
     const history = [];
     snapshot.forEach((doc) => {
-      history.push({ id: doc.id, ...doc.data() });
+      history.push({ id: doc.id, ...doc.data(), apkFile: null });
     });
 
     // Sort descending by downloadedAt
@@ -316,10 +295,11 @@ const getMimeTypeForExtension = (ext) => {
 
 // @desc    Secure proxy stream for binary downloads (hides raw GitHub releases from user)
 // @route   GET /api/downloads/proxy or GET /api/download
-// @access  Public
+// @access  Active account
 const proxyDownload = async (req, res) => {
   try {
-    const { id, file, name, variant } = req.query;
+    const { id, variant } = req.user;
+    const { name } = req.query;
     let targetUrl = '';
     let customName = name || '';
     let productTitle = '';
@@ -331,7 +311,7 @@ const proxyDownload = async (req, res) => {
         const prodDoc = await db.collection('products').doc(String(id)).get();
         if (prodDoc.exists) {
           const pData = prodDoc.data();
-          const variantIdx = variant !== undefined && variant !== '' ? Number(variant) : -1;
+          const variantIdx = variant != null ? Number(variant) : -1;
           const variantObj =
             Number.isInteger(variantIdx) &&
             variantIdx >= 0 &&
@@ -339,7 +319,8 @@ const proxyDownload = async (req, res) => {
             pData.additionalDownloads[variantIdx]
               ? pData.additionalDownloads[variantIdx]
               : null;
-          targetUrl = (variantObj && variantObj.url) || pData.apkFile || '';
+          if (variant != null && !variantObj?.url) return res.sendStatus(404);
+          targetUrl = variantObj?.url || pData.apkFile || '';
           productTitle = pData.title || '';
           if (variantObj && variantObj.url) {
             try {
@@ -354,17 +335,6 @@ const proxyDownload = async (req, res) => {
         }
       } catch (dbErr) {
         console.error('Error fetching product for download proxy:', dbErr);
-      }
-    }
-
-    // 2. Fallback to base64 obfuscated file parameter
-    if (!targetUrl && file) {
-      try {
-        let b64 = file.replace(/-/g, '+').replace(/_/g, '/');
-        while (b64.length % 4) b64 += '=';
-        targetUrl = Buffer.from(b64, 'base64').toString('utf8');
-      } catch (e) {
-        targetUrl = decodeURIComponent(file);
       }
     }
 
@@ -476,6 +446,9 @@ const proxyDownload = async (req, res) => {
       return res.status(400).json({ message: 'Invalid target URL structure.' });
     }
 
+    if (req.query.resolve === 'edge') {
+      return res.json({ apkFile: targetUrl, originalFilename: customName });
+    }
     const cleanTarget = targetUrl.split('?')[0].toLowerCase();
     const hasReleaseDownload = cleanTarget.includes('/releases/download/');
     const hasDetectedExt = Boolean(detectedExt);

@@ -557,6 +557,16 @@ const DeveloperProfile = () => {
         </button>
       </div>
 
+      {developer.isBanned && (
+        <div className="dev-ban-banner" role="status">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M5.6 5.6 18.4 18.4" />
+          </svg>
+          <strong>This account has been banned by Upper Store.</strong>
+        </div>
+      )}
+
       <div className="dev-storefront-layout">
         <aside className="dev-profile-sidebar">
           {profileBackground && (

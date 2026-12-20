@@ -1608,6 +1608,25 @@ body.swiss-theme-active .dev-ref-action-pill-btn.edit-btn:hover {
 }
 .dev-ref-top-nav-bar { margin-bottom: 18px; }
 
+.dev-ban-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 15px 18px;
+  border: 1px solid #ff555552;
+  border-radius: 14px;
+  background: linear-gradient(105deg, #381318, #1d1014);
+  color: #ffdddd;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.dev-ban-banner svg {
+  flex: none;
+  color: #ff6066;
+}
+
 .dev-storefront-layout {
   display: flex;
   flex-direction: column;
