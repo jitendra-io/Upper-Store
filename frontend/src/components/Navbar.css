@@ -1,3 +1,61 @@
+.store-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.store-snow::before, .store-snow::after {
+  content: "";
+  position: absolute;
+  inset: -300px -60px 0;
+  background: url('../assets/snow.svg') repeat 0 0 / 400px 300px;
+  opacity: .66;
+  animation: store-snowfall 12s linear infinite;
+}
+
+.store-snow::after {
+  background-size: 240px 180px;
+  background-position: 97px 49px;
+  opacity: .42;
+  animation: store-snowfall-far 15s linear infinite;
+}
+
+@keyframes store-snowfall {
+  50% { transform: translate(34px, 150px); }
+  100% { transform: translateY(300px); }
+}
+
+@keyframes store-snowfall-far {
+  50% { transform: translate(-22px, 90px); }
+  100% { transform: translateY(180px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store-snow::before, .store-snow::after { animation: none; }
+}
+
+.navbar .nav-logo {
+  overflow: clip !important;
+  overflow-clip-margin: 16px;
+}
+
+.christmas-logo {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.christmas-logo svg {
+  position: absolute;
+  width: 100%;
+  top: -37%;
+  left: -24%;
+  transform: rotate(-21deg);
+  pointer-events: none;
+}
+
 .navbar {
   display: flex;
   justify-content: space-between;

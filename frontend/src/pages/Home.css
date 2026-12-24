@@ -66,6 +66,80 @@ body.home-swiss-active .navbar {
 }
 
 /* Wrapper */
+.swiss-home-wrapper > .store-snow {
+  position: fixed;
+  mask-image: linear-gradient(to right, #000, #0006 32%, #0006 68%, #000);
+}
+
+.christmas-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.christmas-trees {
+  width: 164px;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.christmas-trees img { display: block; width: 100%; }
+.christmas-trees:focus-visible { outline: 2px solid #ffd376; outline-offset: 4px; }
+
+.christmas-celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 1000011;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #08050aee, #10080c88);
+  animation: christmas-fade 4s both;
+}
+
+.christmas-celebration canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.christmas-celebration strong {
+  position: relative;
+  font: italic bold clamp(30px, 9vw, 110px)/1.2 Georgia, serif;
+  letter-spacing: -.04em;
+  color: #fff1ca;
+  text-shadow: 0 3px 12px #140508, 0 0 32px #ffb34777;
+}
+
+@keyframes christmas-fade {
+  0%, 100% { opacity: 0; }
+  10%, 83% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-celebration { animation: none; }
+}
+
+@media (max-width: 1100px) {
+  .christmas-actions {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+    flex-wrap: wrap-reverse;
+    gap: 6px;
+  }
+  .christmas-trees { width: clamp(56px, 23vw, 116px); }
+}
+
+.christmas-holly {
+  width: 1em;
+  margin-left: .22em;
+  vertical-align: .04em;
+}
+
 .swiss-home-wrapper {
   max-width: 1280px;
   width: 100%;

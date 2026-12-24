@@ -400,9 +400,20 @@ const Navbar = ({ onOpenSearch, disabled = false }) => {
   return (
     <>
       <nav className={`navbar ${disabled ? 'navbar-disabled' : ''}`}>
+        <div className="store-snow" aria-hidden="true" />
         <div className="nav-logo">
           <Link to="/" onClick={closeMenu}>
-            <img src={logoImg} alt="Upper Store Logo" className="brand-logo-img" />
+            <span className="christmas-logo">
+              <img src={logoImg} alt="Upper Store Logo" className="brand-logo-img" />
+              <svg viewBox="0 0 44 30" aria-hidden="true">
+                <path fill="#c81725" d="M11 23Q15 1 23 2Q32 2 40 16L34 18L27 12L34 24Z"/>
+                <path fill="#fc3840" d="M11 23Q16 2 23 2Q27 2 30 5Q22 4 22 22Z"/>
+                <g fill="#fffaf5" stroke="#dddfe7">
+                  <rect x="7" y="19" width="30" height="8" rx="4"/>
+                  <circle cx="38" cy="17" r="5"/>
+                </g>
+              </svg>
+            </span>
             <span className="brand-name-wrap">
               <span className="logo-first-half">Upper</span> <span className="logo-second-half">Store</span>
             </span>

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { getProductDownloadCount } from '../utils/downloadTracker';
 import './Home.css';
+import ChristmasTrees from '../components/ChristmasTrees';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const aboutSlides = [
@@ -524,10 +525,21 @@ const Home = () => {
 
   return (
     <div className="swiss-home-wrapper">
+      <div className="store-snow" aria-hidden="true" />
       {loadingProducts && <PageLoading />}
       <header className="front-intro">
         <div>
-          <h1>Upper Store<span>.</span></h1>
+          <h1>Upper Store<span>.</span>
+            <svg className="christmas-holly" viewBox="0 0 64 48" aria-hidden="true">
+              <path fill="#439b74" d="M24 33Q25 22 14 23Q15 14 5 11Q15 10 16 2Q21 10 30 8Q26 15 34 19Z"/>
+              <path fill="#267455" d="M27 35Q35 27 33 18Q45 22 47 11Q51 18 62 16Q53 22 56 31Q46 28 43 39Q37 32 27 35"/>
+              <path fill="none" stroke="#89c7a3" strokeWidth="1.5" d="M16 13L28 33L49 22"/>
+              <circle cx="20" cy="31" r="7" fill="#ff4952"/>
+              <circle cx="32" cy="32" r="7" fill="#d61c2c"/>
+              <circle cx="25" cy="40" r="7" fill="#ad1424"/>
+              <circle cx="18" cy="29" r="2" fill="#ffb4ab"/>
+            </svg>
+          </h1>
           <p className="front-description">
             <span>Discover <strong>Android apps</strong>, <strong>Windows software</strong>, and games on Upper Store.</span>{' '}
             <span>Explore <strong>AI tools</strong> and utilities built by independent developers.</span>{' '}
@@ -535,7 +547,10 @@ const Home = () => {
             <span>Follow creators to keep up with <strong>new releases</strong> and updates.</span>
           </p>
         </div>
-        <nav><Link to="/about">About us</Link><Link to="/products">Explore catalog →</Link></nav>
+        <div className="christmas-actions">
+          <ChristmasTrees />
+          <nav><Link to="/about">About us</Link><Link to="/products">Explore catalog →</Link></nav>
+        </div>
       </header>
       {spotlight && <section className="front-stage" aria-label="Product spotlight">
         <aside className="front-about" aria-label="About Upper Store">
