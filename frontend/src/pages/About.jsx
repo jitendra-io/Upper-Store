@@ -145,8 +145,8 @@ const About = () => {
             <h4>Standard Developer Review (Manual Email Queue):</h4>
             <p>
               Creators without a VIP membership can submit software packages for manual administrative auditing by emailing{' '}
-              <a href="mailto:upper.official.in@gmail.com" className="about-email-link">
-                upper.official.in@gmail.com
+              <a href="mailto:support@upperstore.dev" className="about-email-link">
+                support@upperstore.dev
               </a>{' '}
               with the following mandatory specifications:
             </p>
