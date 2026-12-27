@@ -26,7 +26,7 @@ function renderEmail({ category, title, preview, greeting, description, rows, hi
   // Email clients cannot load support links from the sender's localhost.
   const frontend = (process.env.FRONTEND_URL || '').trim().replace(/\/+$/, '');
   const base = escapeHtml(!frontend || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(frontend)
-    ? 'https://upperstore.pages.dev' : frontend);
+    ? 'https://upperstore.dev' : frontend);
   const text = 'font:16px/25px ' + font + ';color:#c8c8d2;overflow-wrap:anywhere';
   return `<!doctype html>
 <html lang="en">
