@@ -1,4 +1,7 @@
 import ProductShare from './ProductShare';
+import { useAuth } from '../context/AuthContext';
+import { FlagIcon } from './Icons';
+import ReportProductModal from './ReportProductModal';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MarkdownViewer from './MarkdownViewer';
@@ -16,7 +19,20 @@ function Stars({ value }) {
 
 export default function ExpandedProduct({ product, images, playing, setPlaying, downloads, actions, checksum,
   enlarge, openPermissions, hidden, closeButton }) {
+  const { user, isLoggedIn, openAuthModal } = useAuth();
   const [reviews, setReviews] = useState(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const handleReportClick = () => {
+    if (!isLoggedIn) {
+      openAuthModal('Please sign in to report a product.');
+      return;
+    }
+    if (user?.isBanned) {
+      alert('Account restricted: Reporting is unavailable while your account is banned.');
+      return;
+    }
+    setReportOpen(true);
+  };
   const [notesExpanded, setNotesExpanded] = useState(false);
   const [expanded, setExpanded] = useState(() => new URLSearchParams(window.location.search).get('reviews') === '1');
   const reviewSection = useRef(null);
@@ -157,6 +173,14 @@ export default function ExpandedProduct({ product, images, playing, setPlaying, 
           {checksum}
         </section>
       )}
+      <div className="ep-report-bar">
+        <span>Notice a security issue, broken download, or policy violation?</span>
+        <button type="button" className="ep-report-btn" onClick={handleReportClick}>
+          <FlagIcon size={14} />
+          <span>Report product</span>
+        </button>
+      </div>
+      <ReportProductModal isOpen={reportOpen} onClose={() => setReportOpen(false)} product={product} />
     <RelatedProducts id={product.id} />
     </article>
   );

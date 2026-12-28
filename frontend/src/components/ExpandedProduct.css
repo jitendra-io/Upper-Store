@@ -107,6 +107,35 @@ body .modal-card-container.expanded-full-page .sidebar-sticky-header {
 .ep-specs {margin:20px 0;}
 .ep-specs dd {margin:5px 0;color:#eeeef3;}
 .ep .sec-checksum-row {margin-top:20px;}
+.ep-report-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--ep-line);
+  padding: 18px 0;
+  color: #9e9eaa;
+  font-size: 13.5px;
+}
+.ep-report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #303038;
+  background: transparent;
+  color: #e4e4ec;
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.ep-report-btn:hover {
+  transform: scale(1.03);
+  border-color: #ff575c;
+  color: #ff797d;
+}
 @media(max-width:1023px){
   .ep-hero {flex-wrap:wrap;}
   .ep-actions {width:100%;}

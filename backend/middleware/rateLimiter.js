@@ -105,6 +105,21 @@ const followLimiter = rateLimit({
   },
 });
 
+/**
+ * Product Report Protection Limiter:
+ * Prevents spam flooding of admin moderation queue.
+ */
+const reportLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Limit each IP to 10 product reports per 15 minutes
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { trustProxy: false },
+  message: {
+    message: 'Too many product reports submitted from this IP. Please wait 15 minutes before trying again.',
+  },
+});
+
 module.exports = {
   apiLimiter,
   authLimiter,
@@ -112,4 +127,5 @@ module.exports = {
   downloadLimiter,
   paymentLimiter,
   followLimiter,
+  reportLimiter,
 };

@@ -16,6 +16,7 @@ import {
   QrCodeIcon,
   CreditCardIcon,
   CloseIcon,
+  FlagIcon,
 } from '../components/Icons';
 import { VipAvatar, VipFlairBadge } from '../components/VipAvatar';
 import { MAJOR_50_COUNTRIES } from '../utils/countries';
@@ -179,6 +180,14 @@ const AdminDashboard = () => {
   const [rejectPromptVipId, setRejectPromptVipId] = useState(null);
   const [vipRejectReasonInput, setVipRejectReasonInput] = useState('');
 
+  // Product Reports State (Admin only)
+  const [productReports, setProductReports] = useState([]);
+  const [reportStats, setReportStats] = useState({ total: 0, pending: 0, reviewed: 0, resolved: 0, dismissed: 0 });
+  const [loadingReports, setLoadingReports] = useState(false);
+  const [reportFilter, setReportFilter] = useState('all');
+  const [reportActionId, setReportActionId] = useState(null);
+  const [reportNoteDrafts, setReportNoteDrafts] = useState({});
+
   // UI Feedback
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
@@ -204,8 +213,84 @@ const AdminDashboard = () => {
       fetchUpiPayments(savedToken);
       fetchPaymentSettings();
       fetchVipRequests(savedToken);
+      fetchProductReports(savedToken);
     }
   }, [navigate]);
+
+  const fetchProductReports = async (currentToken) => {
+    const activeTok = currentToken || token;
+    if (!activeTok) return;
+    setLoadingReports(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/reports/admin`, {
+        headers: { Authorization: `Bearer ${activeTok}` },
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setProductReports(Array.isArray(data.reports) ? data.reports : []);
+        if (data.stats) setReportStats(data.stats);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch product reports:', err);
+    } finally {
+      setLoadingReports(false);
+    }
+  };
+
+  const handleUpdateReportStatus = async (reportId, nextStatus) => {
+    if (!token) return;
+    setReportActionId(reportId);
+    try {
+      const draftNote = Object.prototype.hasOwnProperty.call(reportNoteDrafts, reportId)
+        ? reportNoteDrafts[reportId]
+        : undefined;
+      const payload = { status: nextStatus };
+      if (draftNote !== undefined) payload.adminNote = draftNote;
+
+      const res = await fetch(`${API_BASE}/api/reports/admin/${encodeURIComponent(reportId)}/status`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage({ type: 'error', text: data.message || 'Failed to update report status.' });
+        return;
+      }
+      setMessage({ type: 'success', text: data.message || `Report marked as ${nextStatus}.` });
+      fetchProductReports();
+    } catch {
+      setMessage({ type: 'error', text: 'Network error updating report status.' });
+    } finally {
+      setReportActionId(null);
+    }
+  };
+
+  const handleDeleteReport = async (reportId) => {
+    if (!token) return;
+    if (!window.confirm('Delete this product report permanently?')) return;
+    setReportActionId(reportId);
+    try {
+      const res = await fetch(`${API_BASE}/api/reports/admin/${encodeURIComponent(reportId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage({ type: 'error', text: data.message || 'Failed to delete report.' });
+        return;
+      }
+      setMessage({ type: 'success', text: 'Product report deleted.' });
+      fetchProductReports();
+    } catch {
+      setMessage({ type: 'error', text: 'Network error deleting report.' });
+    } finally {
+      setReportActionId(null);
+    }
+  };
 
   const fetchUpiPayments = async (currentToken) => {
     const activeTok = currentToken || token;
@@ -1417,6 +1502,18 @@ const AdminDashboard = () => {
         </button>
 
         <button
+          className={`admin-tab-btn ${activeTab === 'reports' ? 'active' : ''}`}
+          onClick={() => {
+            setActiveTab('reports');
+            fetchProductReports();
+          }}
+        >
+          <FlagIcon size={16} />
+          <span>Reports</span>
+          {reportStats.pending > 0 && <span className="tab-badge warning">{reportStats.pending}</span>}
+        </button>
+
+        <button
           className={`admin-tab-btn ${activeTab === 'inbox' ? 'active' : ''}`}
           onClick={() => setActiveTab('inbox')}
         >
@@ -2557,6 +2654,185 @@ const AdminDashboard = () => {
           )}
         </div>
       )}
+
+      {/* TAB: PRODUCT REPORTS (ADMIN ONLY) */}
+      {activeTab === 'reports' && (() => {
+        const filteredReports = reportFilter === 'all'
+          ? productReports
+          : productReports.filter((r) => r.status === reportFilter);
+        return (
+          <div className="admin-section-block admin-reports-section">
+            <div className="admin-reports-header">
+              <div>
+                <h3>Product Reports ({reportStats.total})</h3>
+                <p className="admin-reports-subtitle">
+                  User-submitted reports visible strictly to administrators.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="admin-btn outline-sm"
+                onClick={() => fetchProductReports()}
+                disabled={loadingReports}
+              >
+                {loadingReports ? 'Refreshing...' : 'Refresh Reports'}
+              </button>
+            </div>
+
+            <div className="admin-reports-stats">
+              {[
+                ['total', 'Total'],
+                ['pending', 'Pending'],
+                ['reviewed', 'Reviewed'],
+                ['resolved', 'Resolved'],
+                ['dismissed', 'Dismissed'],
+              ].map(([key, label]) => (
+                <div key={key} className={`admin-report-stat stat-${key}`}>
+                  <small>{label}</small>
+                  <strong>{reportStats[key] ?? 0}</strong>
+                </div>
+              ))}
+            </div>
+
+            <div className="admin-reports-filters" role="tablist" aria-label="Filter reports by status">
+              {['all', 'pending', 'reviewed', 'resolved', 'dismissed'].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  role="tab"
+                  aria-selected={reportFilter === status}
+                  className={`admin-report-filter-btn ${reportFilter === status ? 'active' : ''}`}
+                  onClick={() => setReportFilter(status)}
+                >
+                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                </button>
+              ))}
+            </div>
+
+            {loadingReports ? (
+              <StoreLoader label="Loading product reports" />
+            ) : filteredReports.length === 0 ? (
+              <div className="admin-empty">
+                {reportFilter === 'all'
+                  ? 'No product reports submitted yet.'
+                  : `No ${reportFilter} reports found.`}
+              </div>
+            ) : (
+              <div className="admin-reports-list">
+                {filteredReports.map((rep) => {
+                  const busy = reportActionId === rep.id;
+                  const noteValue = Object.prototype.hasOwnProperty.call(reportNoteDrafts, rep.id)
+                    ? reportNoteDrafts[rep.id]
+                    : (rep.adminNote || '');
+                  return (
+                    <article key={rep.id} className={`admin-report-card status-${rep.status}`}>
+                      <div className="admin-report-card-top">
+                        <div className="admin-report-product">
+                          {rep.productLogo && (
+                            <img
+                              src={rep.productLogo}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              onError={(e) => {
+                                e.currentTarget.hidden = true;
+                              }}
+                            />
+                          )}
+                          <div>
+                            <h4>
+                              <a
+                                href={`/products/${encodeURIComponent(rep.productId)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {rep.productTitle}
+                              </a>
+                            </h4>
+                            <span className="admin-report-meta">
+                              Reported by <strong>{rep.reporterName || 'User'}</strong>
+                              {rep.reporterEmail ? ` (${rep.reporterEmail})` : ''} &bull;{' '}
+                              {rep.createdAt ? new Date(rep.createdAt).toLocaleString() : 'Unknown time'}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="admin-report-badges">
+                          <span className={`admin-report-category cat-${rep.category}`}>
+                            {rep.categoryLabel || rep.category}
+                          </span>
+                          <span className={`admin-report-status st-${rep.status}`}>
+                            {String(rep.status || 'pending').toUpperCase()}
+                          </span>
+                        </div>
+                      </div>
+
+                      <p className="admin-report-message">{rep.message}</p>
+
+                      <div className="admin-report-note-row">
+                        <label htmlFor={`rep-note-${rep.id}`}>Admin note (internal)</label>
+                        <input
+                          id={`rep-note-${rep.id}`}
+                          type="text"
+                          maxLength={1000}
+                          placeholder="Add internal review note..."
+                          value={noteValue}
+                          disabled={busy}
+                          onChange={(e) =>
+                            setReportNoteDrafts((prev) => ({
+                              ...prev,
+                              [rep.id]: e.target.value,
+                            }))
+                          }
+                        />
+                      </div>
+
+                      <div className="admin-report-actions">
+                        {rep.status !== 'reviewed' && (
+                          <button
+                            type="button"
+                            className="admin-btn outline-sm"
+                            disabled={busy}
+                            onClick={() => handleUpdateReportStatus(rep.id, 'reviewed')}
+                          >
+                            Mark Reviewed
+                          </button>
+                        )}
+                        {rep.status !== 'resolved' && (
+                          <button
+                            type="button"
+                            className="admin-btn primary-sm"
+                            disabled={busy}
+                            onClick={() => handleUpdateReportStatus(rep.id, 'resolved')}
+                          >
+                            Resolve
+                          </button>
+                        )}
+                        {rep.status !== 'dismissed' && (
+                          <button
+                            type="button"
+                            className="admin-btn outline-sm"
+                            disabled={busy}
+                            onClick={() => handleUpdateReportStatus(rep.id, 'dismissed')}
+                          >
+                            Dismiss
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="admin-btn delete-sm"
+                          disabled={busy}
+                          onClick={() => handleDeleteReport(rep.id)}
+                        >
+                          {busy ? 'Working...' : 'Delete'}
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* TAB 4: INBOX MESSAGES */}
       {activeTab === 'inbox' && (
