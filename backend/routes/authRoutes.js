@@ -3,7 +3,7 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { protect, protectAdmin } = require('../middleware/authMiddleware');
+const { authenticate, protect, protectAdmin } = require('../middleware/authMiddleware');
 const { authLimiter } = require('../middleware/rateLimiter');
 const {
   loginAdmin,
@@ -97,7 +97,7 @@ router.delete('/users/:userId', protectAdmin, deleteUserByAdmin);
 router.post('/user/register', authLimiter, registerUser);
 router.post('/user/login', authLimiter, loginUser);
 router.post('/user/google', authLimiter, googleOAuthLogin);
-router.get('/user/status/:email', protect, getUserStatus);
+router.get('/user/status/:email', authenticate, getUserStatus);
 router.get('/username/check/:username', checkUsernameAvailability);
 router.get('/user/username/status', protect, getUsernameStatus);
 router.put('/user/username', protect, updateUsername);

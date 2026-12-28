@@ -1,4 +1,4 @@
-const { activeAccount, checkViewer, allowDownload } = require('../middleware/storeAccess');
+const { checkViewer, allowDownload } = require('../middleware/storeAccess');
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
@@ -97,9 +97,9 @@ const uploadFields = (req, res, next) => {
 
 // Public routes
 router.get('/', getProducts);
-router.get('/manage/list', protect, activeAccount, getProducts);
+router.get('/manage/list', protect, getProducts);
 router.get('/:id', checkViewer, getProductById);
-router.post('/:id/download', downloadLimiter, protect, activeAccount, allowDownload, trackProductDownload);
+router.post('/:id/download', downloadLimiter, protect, allowDownload, trackProductDownload);
 router.post('/inspect-remote', inspectRemoteAsset);
 
 // Protected routes

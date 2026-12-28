@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const { protect, protectAdmin } = require('../middleware/authMiddleware');
-const { activeAccount } = require('../middleware/storeAccess');
 const { reportLimiter } = require('../middleware/rateLimiter');
 const {
   submitProductReport,
@@ -11,7 +10,7 @@ const {
 } = require('../controllers/reportController');
 
 // Logged-in, non-banned user route
-router.post('/', reportLimiter, protect, activeAccount, submitProductReport);
+router.post('/', reportLimiter, protect, submitProductReport);
 
 // Admin-only routes
 router.get('/admin', protectAdmin, getProductReports);

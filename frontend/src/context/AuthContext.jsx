@@ -24,10 +24,12 @@ export const AuthProvider = ({ children }) => {
     try {
       const activeToken = token || localStorage.getItem('upper_user_token');
       const res = await fetch(`${API_BASE}/api/auth/user/status/${encodeURIComponent(targetEmail.trim())}`, {
+        cache: 'no-store',
         headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
       });
       if (res.ok) {
         const statusData = await res.json();
+        if (localStorage.getItem('upper_user_token') !== activeToken) return null;
         setUser((prevUser) => {
           if (!prevUser || prevUser.email?.toLowerCase() !== targetEmail.trim().toLowerCase()) return prevUser;
           const updated = {
@@ -51,7 +53,7 @@ export const AuthProvider = ({ children }) => {
           return updated;
         });
         return statusData;
-      } else if (res.status === 401) {
+      } else if (res.status === 401 && localStorage.getItem('upper_user_token') === activeToken) {
         // Token expired or invalid: reset session cleanly to eliminate ghost logged-in state
         setUser(null);
         setToken(null);
@@ -81,24 +83,26 @@ export const AuthProvider = ({ children }) => {
     window.dispatchEvent(new CustomEvent('membershipUpdated', { detail: { membership: newMembership } }));
   };
 
-  // Load saved session on mount and sync live status from server
+  // Verify the saved session before rendering store routes.
   useEffect(() => {
-    try {
-      const savedToken = localStorage.getItem('upper_user_token');
-      const savedUser = localStorage.getItem('upper_user_data');
-      if (savedToken && savedUser) {
-        const parsed = JSON.parse(savedUser);
-        setToken(savedToken);
-        setUser(parsed);
-        if (parsed?.email) {
-          refreshUserStatus(parsed.email);
+    const restoreSession = async () => {
+      try {
+        const savedToken = localStorage.getItem('upper_user_token');
+        const savedUser = localStorage.getItem('upper_user_data');
+        if (savedToken && savedUser) {
+          const parsed = JSON.parse(savedUser);
+          setToken(savedToken);
+          setUser(parsed);
+          if (parsed?.email) await refreshUserStatus(parsed.email);
         }
+      } catch (err) {
+        console.warn('Failed to restore auth session:', err);
+      } finally {
+        setSessionReady(true);
       }
-    } catch (err) {
-      console.warn('Failed to restore auth session:', err);
-    } finally {
-      setSessionReady(true);
-    }
+    };
+
+    restoreSession();
   }, []);
 
   // Sync user status on window focus or periodically every 15s

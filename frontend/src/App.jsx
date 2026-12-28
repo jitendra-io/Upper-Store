@@ -1,6 +1,6 @@
-import { RouteLoading } from './components/StoreLoader';
+import StoreLoader, { RouteLoading } from './components/StoreLoader';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import BackgroundAnimation from './BackgroundAnimation';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -23,11 +23,12 @@ import Offline from './pages/Offline';
 import MaintenanceBreak from './components/MaintenanceBreak';
 import OfflineBanner from './components/OfflineBanner';
 import Footer from './components/Footer';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import AuthModal from './components/AuthModal';
 import GlobalSearchModal from './components/GlobalSearchModal';
 import './storefront.css';
 import './App.css';
+import './pages/ErrorPage.css';
 
 function AppContent() {
   const location = useLocation();
@@ -293,11 +294,30 @@ function AppContent() {
   );
 }
 
+function StoreAccess() {
+  const { user, sessionReady, logout } = useAuth();
+  const { pathname } = useLocation();
+
+  if (!sessionReady) return <StoreLoader label="Checking session" />;
+  if (user?.isBanned) {
+    if (pathname === '/contact') return <Contact appealOnly />;
+    return (
+      <main className="error-page-container">
+        <h1 className="error-heading">Account banned</h1>
+        <p>Your account cannot access Upper Store.</p>
+        <Link to="/contact" className="error-back-btn">Appeal ban</Link>
+        <button type="button" className="error-back-btn" onClick={logout}>Sign out</button>
+      </main>
+    );
+  }
+  return <AppContent />;
+}
+
 function App() {
   return (
     <Router basename={import.meta.env.BASE_URL}>
       <AuthProvider>
-        <AppContent />
+        <StoreAccess />
       </AuthProvider>
     </Router>
   );

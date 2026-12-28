@@ -697,6 +697,8 @@ const loginUser = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
+    if (userData.isBanned) return res.status(403).json({ code: 'ACCOUNT_BANNED', message: 'Your account is restricted. Contact Upper Store to appeal.' });
+
     const photoURL = userData.photoURL || `https://unavatar.io/${encodeURIComponent(cleanEmail)}?fallback=https%3A%2F%2Fapi.dicebear.com%2F7.x%2Finitials%2Fsvg%3Fseed%3D${encodeURIComponent(cleanEmail)}`;
 
     let userUsername = userData.username;
@@ -893,6 +895,7 @@ const googleOAuthLogin = async (req, res) => {
       const userDoc = snapshot.docs[0];
       uid = userDoc.id;
       const existingData = userDoc.data();
+      if (existingData.isBanned) return res.status(403).json({ code: 'ACCOUNT_BANNED', message: 'Your account is restricted. Contact Upper Store to appeal.' });
 
       const activePhoto = verifiedPhoto || existingData.photoURL || computedPhoto;
 
@@ -1342,6 +1345,7 @@ const deleteUserByAdmin = async (req, res) => {
 // @route   GET /api/auth/user/status/:email
 // @access  Public
 const getUserStatus = async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
   const { email } = req.params;
   try {
     const cleanEmail = email.trim().toLowerCase();
@@ -1351,9 +1355,16 @@ const getUserStatus = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: Access denied to user profile status.' });
     }
 
-    const snapshot = await db.collection('users').where('email', '==', cleanEmail).get();
+    const users = db.collection('users');
+    const userDoc = req.user.role === 'admin'
+      ? (await users.where('email', '==', cleanEmail).get()).docs[0]
+      : await users.doc(req.user.uid).get();
 
-    if (snapshot.empty) {
+    if (!userDoc?.exists && req.user.role !== 'admin') {
+      return res.status(401).json({ message: 'Account unavailable.' });
+    }
+
+    if (!userDoc?.exists) {
       return res.json({
         isBanned: false,
         membership: { plan: 'free', badge: null, validUntil: null },
@@ -1364,7 +1375,6 @@ const getUserStatus = async (req, res) => {
       });
     }
 
-    const userDoc = snapshot.docs[0];
     const userData = userDoc.data();
     const membership = await resolveUserMembership(userData, userDoc.ref);
 

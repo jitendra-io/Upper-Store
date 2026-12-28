@@ -4,9 +4,9 @@ import './Contact.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-const Contact = () => {
+const Contact = ({ appealOnly = false }) => {
   const { user } = useAuth();
-  const [formType, setFormType] = useState('message'); // 'message' | 'appeal'
+  const [formType, setFormType] = useState(appealOnly ? 'appeal' : 'message'); // 'message' | 'appeal'
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -143,6 +143,7 @@ const Contact = () => {
             <button
               type="button"
               className={`contact-type-tab ${formType === 'message' ? 'active' : ''}`}
+              disabled={appealOnly}
               onClick={() => { setFormType('message'); setSent(false); setErrorMsg(''); }}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

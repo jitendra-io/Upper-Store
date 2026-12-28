@@ -22,6 +22,8 @@ test('store restrictions follow the signed account, including previously issued 
   require.cache[require.resolve('./config/jwtConfig')] = { loaded: true, exports: { getJwtSecret: () => secret } };
   const app = express();
   app.use(express.json());
+  const { protect } = require('./middleware/authMiddleware');
+  app.get('/account', protect, (_req, res) => res.sendStatus(204));
   app.use('/products', require('./routes/productRoutes'));
   app.use('/reviews', require('./routes/reviewRoutes'));
   app.use('/downloads', require('./routes/downloadRoutes'));
@@ -45,7 +47,9 @@ test('store restrictions follow the signed account, including previously issued 
   const link = '/downloads/proxy?resolve=edge&ticket=' + ticket;
   assert.equal((await (await request(link)).json()).apkFile, product.additionalDownloads[0].url);
   assert.equal((await request('/products/p', undefined, ticket)).status, 401);
+  assert.equal((await request('/account')).status, 204);
   account.isBanned = true;
+  assert.equal((await (await request('/account')).json()).code, 'ACCOUNT_BANNED');
   for (const path of ['/products/p', '/products/manage/list', link]) {
     assert.equal((await request(path)).status, 403, path);
   }
@@ -55,5 +59,6 @@ test('store restrictions follow the signed account, including previously issued 
     assert.equal((await result.json()).code, 'ACCOUNT_BANNED');
   }
   account.isBanned = false;
+  assert.equal((await request('/account')).status, 204);
   assert.equal((await request('/products/p')).status, 200);
 });
