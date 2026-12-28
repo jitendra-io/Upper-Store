@@ -463,8 +463,8 @@ const createProduct = async (req, res) => {
       }
     }
 
-    // Enforce mandatory developer asset verification before publishing to store
-    if (!req.body?.securityDetails || !req.body?.sha256Checksum) {
+    // Enforce mandatory developer asset verification before publishing to store (Admin Panel does not expose Pre-Flight UI)
+    if (!req.isAdmin && (!req.body?.securityDetails || !req.body?.sha256Checksum)) {
       return res.status(400).json({
         message: 'Mandatory Asset Verification: You must verify your release asset via Pre-Flight Security Audit before uploading to the store.',
       });
@@ -762,7 +762,7 @@ const updateProduct = async (req, res) => {
         }
       }
       const docData = doc.data() || {};
-      if (docData.apkFile !== apkUrl && !req.body?.securityDetails) {
+      if (!req.isAdmin && docData.apkFile !== apkUrl && !req.body?.securityDetails) {
         return res.status(400).json({
           message: 'Mandatory Asset Verification: You must verify the updated release asset via Pre-Flight Security Audit before saving changes.',
         });
