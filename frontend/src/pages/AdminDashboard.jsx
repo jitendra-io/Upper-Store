@@ -23,6 +23,7 @@ import { VipAvatar, VipFlairBadge } from '../components/VipAvatar';
 import { MAJOR_50_COUNTRIES } from '../utils/countries';
 import MarkdownReleaseNotesField from '../components/MarkdownReleaseNotesField';
 import AdminTwoFactorPanel from '../components/AdminTwoFactorPanel';
+import AdminSecurityMonitorPanel from '../components/AdminSecurityMonitorPanel';
 import './AdminDashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -2844,9 +2845,12 @@ const AdminDashboard = () => {
         );
       })()}
 
-      {/* TAB: SECURITY / AUTHENTICATOR 2FA */}
+      {/* TAB: SECURITY / AUTHENTICATOR 2FA & THREAT MONITOR */}
       {activeTab === 'security' && (
-        <AdminTwoFactorPanel token={token} onNotify={setMessage} />
+        <>
+          <AdminTwoFactorPanel token={token} onNotify={setMessage} />
+          <AdminSecurityMonitorPanel token={token} onNotify={setMessage} />
+        </>
       )}
 
       {/* TAB 4: INBOX MESSAGES */}

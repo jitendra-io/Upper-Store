@@ -142,8 +142,10 @@ for (const folder of ['images', 'logos', 'videos', 'banners']) {
 // Background jobs & services
 const { startNotificationCleanupJob, stopNotificationCleanupJob } = require('./services/notificationCleanupService');
 
-// Rate Limiting (Protects against scraping and DoS)
+// Rate Limiting & Security Threat Monitor (Protects against scraping, probing, and DoS)
 const { apiLimiter } = require('./middleware/rateLimiter');
+const { securityMonitor } = require('./middleware/securityMonitor');
+app.use(securityMonitor);
 app.use('/api', apiLimiter);
 
 // Firestore Quota Exhaustion & Platform Maintenance Guard Middleware
@@ -201,6 +203,7 @@ app.use('/api/developers', require('./routes/developerRoutes'));
 app.use('/api/search', require('./routes/searchRoutes'));
 app.use('/api/visitors', require('./routes/visitorRoutes'));
 app.use('/api/reports', require('./routes/reportRoutes'));
+app.use('/api/security', require('./routes/securityRoutes'));
 
 // High-Performance Telemetry & Health Endpoint
 const cacheService = require('./services/cacheService');

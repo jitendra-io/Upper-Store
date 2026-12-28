@@ -488,6 +488,39 @@ const sendAccountActionEmail = async ({ userEmail, displayName, action, occurred
   });
 };
 
+const sendSecurityWarningEmail = async ({ to, displayName, threatType, path, occurredAt }) => {
+  const html = renderEmail({
+    badge: 'Security Warning',
+    badgeTone: 'danger',
+    title: 'Suspicious Activity Detected on Your Account',
+    preview: 'Final warning before automatic account suspension.',
+    greeting: greeting(displayName, to),
+    description:
+      'Our automated security monitor detected suspicious activity originating from your session or IP address that appears to probe or tamper with Upper Store security controls.',
+    highlight: { label: 'Detected Activity', value: threatType || 'Suspicious Request' },
+    rows: [
+      ['Account email', to],
+      ['Target path', path || 'Protected endpoint'],
+      ['Warning status', '1 of 1 (Final Warning)'],
+      ['Detected at', formatDate(occurredAt || new Date().toISOString(), true)],
+    ],
+    note: {
+      heading: 'Immediate Action Required',
+      lines: [
+        'If this was accidental, please stop using automated scripts, scanners, or unauthorized tools on Upper Store.',
+        'Any second detected security violation will result in an immediate automatic account ban and temporary IP block.',
+      ],
+    },
+    action: { label: 'Contact support', path: '/contact' },
+  });
+  return sendDispatchEmail({
+    to,
+    html,
+    subject: 'Upper Store Security Warning — Final Notice',
+    emailType: 'Security Warning',
+  });
+};
+
 module.exports = {
   sendAccountActionEmail,
   sendWelcomeEmail,
@@ -496,6 +529,7 @@ module.exports = {
   sendVipSubscriptionEmail,
   sendSubscriptionCancellationEmail,
   sendPaymentRejectionEmail,
+  sendSecurityWarningEmail,
 };
 
 
