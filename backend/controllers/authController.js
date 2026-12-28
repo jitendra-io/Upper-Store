@@ -22,7 +22,9 @@ function notifyAccountAction(user, action, occurredAt, reason) {
 const generateToken = (uid, role = 'user', email = null) => {
   const payload = { uid, role };
   if (email) payload.email = email.trim().toLowerCase();
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: '7d' });
+  // Shorter session window for administrators to limit blast radius of a leaked token
+  const expiresIn = role === 'admin' ? '12h' : '7d';
+  return jwt.sign(payload, getJwtSecret(), { expiresIn });
 };
 
 const resolveUserMembership = async (userData, userDocRef = null) => {
@@ -101,9 +103,16 @@ const resolveUserMembership = async (userData, userDocRef = null) => {
 // @route   POST /api/auth/login
 // @access  Public
 const loginAdmin = async (req, res) => {
-  const { username, password } = req.body;
+  const { username, password } = req.body || {};
+  if (typeof username !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ message: 'Valid username and password are required.' });
+  }
+  const cleanUsername = username.trim();
+  if (!cleanUsername || cleanUsername.length > 100 || !password || password.length > 200) {
+    return res.status(400).json({ message: 'Valid username and password are required.' });
+  }
   try {
-    const adminRef = db.collection('admins').where('username', '==', username);
+    const adminRef = db.collection('admins').where('username', '==', cleanUsername);
     const snapshot = await adminRef.get();
 
     if (snapshot.empty) {

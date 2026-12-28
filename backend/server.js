@@ -94,15 +94,6 @@ const isOriginAllowed = (origin) => {
   // Allow localhost / 127.0.0.1 on any port during local development
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin)) return true;
 
-  // Allow official GitHub Pages subdomains
-  if (/^https:\/\/([a-zA-Z0-9_-]+)\.github\.io$/.test(cleanOrigin)) return true;
-
-  // Allow Cloudflare Pages subdomains (*.pages.dev)
-  if (/^https:\/\/([a-zA-Z0-9_.-]+)\.pages\.dev$/.test(cleanOrigin)) return true;
-
-  // Allow Vercel app subdomains (*.vercel.app)
-  if (/^https:\/\/([a-zA-Z0-9_.-]+)\.vercel\.app$/.test(cleanOrigin)) return true;
-
   return false;
 };
 
