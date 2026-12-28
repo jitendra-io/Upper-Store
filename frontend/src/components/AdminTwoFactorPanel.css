@@ -248,3 +248,37 @@
   min-width: 200px;
   flex: 1;
 }
+
+@media (max-width: 560px) {
+  .admin-2fa-card {
+    padding: 16px;
+  }
+
+  .admin-2fa-setup {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-2fa-qr-wrap {
+    margin: 0 auto;
+  }
+
+  .admin-2fa-setup-steps {
+    min-width: 0;
+  }
+
+  .admin-2fa-confirm-row,
+  .admin-2fa-disable-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-2fa-confirm-row input,
+  .admin-2fa-disable-fields input,
+  .admin-2fa-confirm-row button,
+  .admin-2fa-disable-fields button {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}

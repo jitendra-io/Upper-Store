@@ -301,12 +301,130 @@ function StoreAccess() {
   if (!sessionReady) return <StoreLoader label="Checking session" />;
   if (user?.isBanned) {
     if (pathname === '/contact') return <Contact appealOnly />;
+    const reason = user.banReason || 'Violation of Upper Store Terms of Service or security policy.';
     return (
-      <main className="error-page-container">
-        <h1 className="error-heading">Account banned</h1>
-        <p>Your account cannot access Upper Store.</p>
-        <Link to="/contact" className="error-back-btn">Appeal ban</Link>
-        <button type="button" className="error-back-btn" onClick={logout}>Sign out</button>
+      <main
+        style={{
+          minHeight: '100dvh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: '24px',
+          background: '#09090b',
+          color: '#fafafa',
+          fontFamily: 'var(--font-body)',
+        }}
+      >
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="restricted-title"
+          style={{
+            width: '100%',
+            maxWidth: '460px',
+            background: '#141418',
+            border: '1px solid rgba(255, 87, 92, 0.35)',
+            borderRadius: '20px',
+            padding: '28px',
+            boxShadow: '0 24px 64px rgba(0, 0, 0, 0.6)',
+            textAlign: 'center',
+          }}
+        >
+          <div
+            aria-hidden="true"
+            style={{
+              width: '48px',
+              height: '48px',
+              margin: '0 auto 14px',
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              background: 'rgba(255, 87, 92, 0.12)',
+              border: '1px solid rgba(255, 87, 92, 0.35)',
+              color: '#ff575c',
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </div>
+          <h1 id="restricted-title" style={{ margin: '0 0 8px', fontSize: '24px', fontWeight: 700, letterSpacing: '-0.02em' }}>
+            Account Restricted
+          </h1>
+          <p style={{ margin: '0 0 16px', color: '#b4b4c0', fontSize: '14px', lineHeight: 1.55 }}>
+            You cannot access Upper Store pages while your account is restricted.
+          </p>
+          <div
+            style={{
+              textAlign: 'left',
+              padding: '12px 14px',
+              borderRadius: '12px',
+              background: 'rgba(255, 87, 92, 0.08)',
+              border: '1px solid rgba(255, 87, 92, 0.25)',
+              marginBottom: '20px',
+            }}
+          >
+            <div style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.06em', color: '#ff9a9d', fontWeight: 600, marginBottom: '4px' }}>
+              Reason
+            </div>
+            <div style={{ fontSize: '13.5px', color: '#fafafa', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+              {reason}
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <Link
+              to="/contact"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: '44px',
+                borderRadius: '12px',
+                background: 'linear-gradient(135deg, #ff4b52, #d41c28)',
+                color: '#ffffff',
+                fontWeight: 600,
+                fontSize: '14px',
+                textDecoration: 'none',
+              }}
+            >
+              Submit an Appeal
+            </Link>
+            <a
+              href="mailto:support@upperstore.dev?subject=Account%20Restriction%20Appeal"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minHeight: '42px',
+                borderRadius: '12px',
+                border: '1px solid #30303a',
+                background: '#1a1a20',
+                color: '#e4e4ec',
+                fontWeight: 500,
+                fontSize: '13.5px',
+                textDecoration: 'none',
+              }}
+            >
+              Email Support: support@upperstore.dev
+            </a>
+            <button
+              type="button"
+              onClick={logout}
+              style={{
+                minHeight: '40px',
+                borderRadius: '12px',
+                border: 'none',
+                background: 'transparent',
+                color: '#9e9eaa',
+                fontSize: '13px',
+                cursor: 'pointer',
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
