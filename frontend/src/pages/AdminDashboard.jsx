@@ -17,10 +17,12 @@ import {
   CreditCardIcon,
   CloseIcon,
   FlagIcon,
+  ShieldCheckIcon,
 } from '../components/Icons';
 import { VipAvatar, VipFlairBadge } from '../components/VipAvatar';
 import { MAJOR_50_COUNTRIES } from '../utils/countries';
 import MarkdownReleaseNotesField from '../components/MarkdownReleaseNotesField';
+import AdminTwoFactorPanel from '../components/AdminTwoFactorPanel';
 import './AdminDashboard.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
@@ -1514,6 +1516,14 @@ const AdminDashboard = () => {
         </button>
 
         <button
+          className={`admin-tab-btn ${activeTab === 'security' ? 'active' : ''}`}
+          onClick={() => setActiveTab('security')}
+        >
+          <ShieldCheckIcon size={16} />
+          <span>Security (2FA)</span>
+        </button>
+
+        <button
           className={`admin-tab-btn ${activeTab === 'inbox' ? 'active' : ''}`}
           onClick={() => setActiveTab('inbox')}
         >
@@ -2833,6 +2843,11 @@ const AdminDashboard = () => {
           </div>
         );
       })()}
+
+      {/* TAB: SECURITY / AUTHENTICATOR 2FA */}
+      {activeTab === 'security' && (
+        <AdminTwoFactorPanel token={token} onNotify={setMessage} />
+      )}
 
       {/* TAB 4: INBOX MESSAGES */}
       {activeTab === 'inbox' && (

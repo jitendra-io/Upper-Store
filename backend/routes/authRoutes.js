@@ -7,6 +7,11 @@ const { protect, protectAdmin } = require('../middleware/authMiddleware');
 const { authLimiter } = require('../middleware/rateLimiter');
 const {
   loginAdmin,
+  verifyAdmin2FA,
+  getAdmin2FAStatus,
+  setupAdmin2FA,
+  enableAdmin2FA,
+  disableAdmin2FA,
   setupAdmin,
   registerUser,
   loginUser,
@@ -73,7 +78,14 @@ const handleCoverUpload = (req, res, next) => {
 
 // Admin Auth Routes (Protected against brute-force attacks)
 router.post('/login', authLimiter, loginAdmin);
+router.post('/login/verify-2fa', authLimiter, verifyAdmin2FA);
 router.post('/setup', authLimiter, setupAdmin);
+
+// Admin Two-Factor Authentication (TOTP) Management
+router.get('/admin/2fa/status', protectAdmin, getAdmin2FAStatus);
+router.post('/admin/2fa/setup', protectAdmin, setupAdmin2FA);
+router.post('/admin/2fa/enable', protectAdmin, enableAdmin2FA);
+router.post('/admin/2fa/disable', protectAdmin, disableAdmin2FA);
 
 // User Management Routes (Admin only)
 router.get('/users', protectAdmin, getAllUsers);

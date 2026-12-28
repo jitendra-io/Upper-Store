@@ -1,4 +1,4 @@
-      {
+{
   "name": "frontend",
   "private": true,
   "version": "0.0.0",
@@ -12,6 +12,7 @@
   "dependencies": {
     "falling-leaves": "^0.1.0",
     "firebase": "^12.19.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",

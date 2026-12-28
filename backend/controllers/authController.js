@@ -6,6 +6,15 @@ const path = require('path');
 const fs = require('fs');
 const { uploadFileToCloudOrLocal } = require('../services/imagekitService');
 const { sendWelcomeEmail, sendLoginAlertEmail, sendAccountActionEmail } = require('../services/emailService');
+const {
+  generateTotpSecret,
+  verifyTotpCode,
+  buildOtpAuthUrl,
+  encryptSecret,
+  decryptSecret,
+  generateRecoveryCodes,
+  consumeRecoveryCode,
+} = require('../services/totpService');
 
 function notifyAccountAction(user, action, occurredAt, reason) {
   sendAccountActionEmail({
@@ -127,6 +136,21 @@ const loginAdmin = async (req, res) => {
       return res.status(401).json({ message: 'Invalid username or password.' });
     }
 
+    // If Authenticator 2FA is enabled, issue a short-lived challenge token ONLY (no admin role!)
+    if (adminData.twoFactorEnabled && adminData.twoFactorSecret) {
+      const tempToken = jwt.sign(
+        { uid: adminDoc.id, purpose: 'admin_2fa' },
+        getJwtSecret(),
+        { expiresIn: '5m' }
+      );
+      return res.json({
+        requires2FA: true,
+        tempToken,
+        username: adminData.username,
+        message: 'Enter the 6-digit code from your authenticator app.',
+      });
+    }
+
     // Trigger Admin Security Login Alert Email
     const adminAlertEmail = process.env.ADMIN_ALERT_EMAIL || process.env.GMAIL_USER || 'upper.official.in@gmail.com';
     sendLoginAlertEmail(adminAlertEmail, adminData.username || 'Store Admin', 'Admin Portal Access').catch((err) =>
@@ -142,6 +166,237 @@ const loginAdmin = async (req, res) => {
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ message: 'Server error during admin login.' });
+  }
+};
+
+// @desc    Complete admin login by verifying TOTP 2FA code or single-use recovery code
+// @route   POST /api/auth/login/verify-2fa
+// @access  Public (Requires valid 5m admin_2fa challenge token)
+const verifyAdmin2FA = async (req, res) => {
+  const { tempToken, code } = req.body || {};
+  if (typeof tempToken !== 'string' || typeof code !== 'string' || !code.trim()) {
+    return res.status(400).json({ message: 'Verification token and authenticator code are required.' });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(tempToken, getJwtSecret());
+  } catch {
+    return res.status(401).json({ message: 'Verification session expired. Please sign in again.' });
+  }
+
+  if (!decoded || decoded.purpose !== 'admin_2fa' || !decoded.uid) {
+    return res.status(401).json({ message: 'Invalid verification session.' });
+  }
+
+  try {
+    const adminRef = db.collection('admins').doc(decoded.uid);
+    const adminDoc = await adminRef.get();
+    if (!adminDoc.exists) {
+      return res.status(401).json({ message: 'Admin account not found.' });
+    }
+
+    const adminData = adminDoc.data();
+    if (!adminData.twoFactorEnabled || !adminData.twoFactorSecret) {
+      return res.status(400).json({ message: 'Two-factor authentication is not enabled on this account.' });
+    }
+
+    const secret = decryptSecret(adminData.twoFactorSecret);
+    if (!secret) {
+      return res.status(500).json({ message: 'Unable to verify 2FA secret. Check server encryption key.' });
+    }
+
+    const cleanCode = code.trim();
+    const validTotp = verifyTotpCode(secret, cleanCode, 1);
+    let usedRecovery = false;
+
+    if (!validTotp) {
+      const recoveryCheck = consumeRecoveryCode(adminData.twoFactorRecoveryHashes, cleanCode);
+      if (!recoveryCheck.matched) {
+        return res.status(401).json({ message: 'Invalid authenticator or recovery code.' });
+      }
+      usedRecovery = true;
+      await adminRef.update({
+        twoFactorRecoveryHashes: recoveryCheck.remainingHashes,
+        twoFactorUpdatedAt: new Date().toISOString(),
+      });
+    }
+
+    const adminAlertEmail = process.env.ADMIN_ALERT_EMAIL || process.env.GMAIL_USER || 'upper.official.in@gmail.com';
+    const contextLabel = usedRecovery ? 'Admin Portal Access (Recovery Code)' : 'Admin Portal Access (2FA Verified)';
+    sendLoginAlertEmail(adminAlertEmail, adminData.username || 'Store Admin', contextLabel).catch((err) =>
+      console.error('Admin login alert email trigger error:', err)
+    );
+
+    return res.json({
+      uid: adminDoc.id,
+      username: adminData.username,
+      role: 'admin',
+      usedRecoveryCode: usedRecovery,
+      token: generateToken(adminDoc.id, 'admin'),
+    });
+  } catch (error) {
+    console.error('Verify admin 2FA error:', error);
+    return res.status(500).json({ message: 'Server error verifying 2FA code.' });
+  }
+};
+
+// @desc    Get admin 2FA status
+// @route   GET /api/auth/admin/2fa/status
+// @access  Private (Admin)
+const getAdmin2FAStatus = async (req, res) => {
+  try {
+    const adminDoc = await db.collection('admins').doc(req.admin.uid).get();
+    if (!adminDoc.exists) {
+      return res.status(404).json({ message: 'Admin account not found.' });
+    }
+    const d = adminDoc.data();
+    return res.json({
+      enabled: Boolean(d.twoFactorEnabled && d.twoFactorSecret),
+      enabledAt: d.twoFactorEnabledAt || null,
+      recoveryCodesRemaining: Array.isArray(d.twoFactorRecoveryHashes) ? d.twoFactorRecoveryHashes.length : 0,
+      username: d.username || 'admin',
+    });
+  } catch (error) {
+    console.error('Get admin 2FA status error:', error);
+    return res.status(500).json({ message: 'Error loading 2FA status.' });
+  }
+};
+
+// @desc    Generate pending TOTP secret for QR setup
+// @route   POST /api/auth/admin/2fa/setup
+// @access  Private (Admin)
+const setupAdmin2FA = async (req, res) => {
+  try {
+    const adminRef = db.collection('admins').doc(req.admin.uid);
+    const adminDoc = await adminRef.get();
+    if (!adminDoc.exists) {
+      return res.status(404).json({ message: 'Admin account not found.' });
+    }
+    const adminData = adminDoc.data();
+    const secret = generateTotpSecret(20);
+    const encryptedPending = encryptSecret(secret);
+    const accountName = adminData.username || 'admin';
+    const otpauthUrl = buildOtpAuthUrl({ secret, accountName, issuer: 'Upper Store' });
+
+    await adminRef.update({
+      pendingTwoFactorSecret: encryptedPending,
+      pendingTwoFactorCreatedAt: new Date().toISOString(),
+    });
+
+    return res.json({
+      secret,
+      otpauthUrl,
+      accountName,
+      issuer: 'Upper Store',
+    });
+  } catch (error) {
+    console.error('Setup admin 2FA error:', error);
+    return res.status(500).json({ message: 'Error initializing 2FA setup.' });
+  }
+};
+
+// @desc    Confirm first TOTP code and enable 2FA (returns one-time recovery codes)
+// @route   POST /api/auth/admin/2fa/enable
+// @access  Private (Admin)
+const enableAdmin2FA = async (req, res) => {
+  const { code } = req.body || {};
+  if (typeof code !== 'string' || !/^\d{6}$/.test(code.replace(/\s+/g, ''))) {
+    return res.status(400).json({ message: 'Enter a valid 6-digit code from your authenticator app.' });
+  }
+
+  try {
+    const adminRef = db.collection('admins').doc(req.admin.uid);
+    const adminDoc = await adminRef.get();
+    if (!adminDoc.exists) {
+      return res.status(404).json({ message: 'Admin account not found.' });
+    }
+    const adminData = adminDoc.data();
+    if (!adminData.pendingTwoFactorSecret) {
+      return res.status(400).json({ message: 'Start 2FA setup first to generate a QR code.' });
+    }
+
+    const pendingSecret = decryptSecret(adminData.pendingTwoFactorSecret);
+    if (!pendingSecret || !verifyTotpCode(pendingSecret, code, 1)) {
+      return res.status(400).json({ message: 'Invalid 6-digit code. Make sure your device time is synced and try again.' });
+    }
+
+    const { codes, hashes } = generateRecoveryCodes(8);
+    const nowIso = new Date().toISOString();
+
+    await adminRef.update({
+      twoFactorEnabled: true,
+      twoFactorSecret: adminData.pendingTwoFactorSecret,
+      twoFactorRecoveryHashes: hashes,
+      twoFactorEnabledAt: nowIso,
+      twoFactorUpdatedAt: nowIso,
+      pendingTwoFactorSecret: null,
+      pendingTwoFactorCreatedAt: null,
+    });
+
+    return res.json({
+      enabled: true,
+      enabledAt: nowIso,
+      recoveryCodes: codes,
+      message: 'Authenticator 2FA is now enabled. Save these recovery codes in a safe place.',
+    });
+  } catch (error) {
+    console.error('Enable admin 2FA error:', error);
+    return res.status(500).json({ message: 'Error enabling 2FA.' });
+  }
+};
+
+// @desc    Disable admin 2FA (requires current password + valid TOTP or recovery code)
+// @route   POST /api/auth/admin/2fa/disable
+// @access  Private (Admin)
+const disableAdmin2FA = async (req, res) => {
+  const { password, code } = req.body || {};
+  if (typeof password !== 'string' || !password || typeof code !== 'string' || !code.trim()) {
+    return res.status(400).json({ message: 'Current password and authenticator (or recovery) code are required.' });
+  }
+
+  try {
+    const adminRef = db.collection('admins').doc(req.admin.uid);
+    const adminDoc = await adminRef.get();
+    if (!adminDoc.exists) {
+      return res.status(404).json({ message: 'Admin account not found.' });
+    }
+    const adminData = adminDoc.data();
+
+    const isMatch = await bcrypt.compare(password, adminData.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Incorrect admin password.' });
+    }
+
+    if (!adminData.twoFactorEnabled || !adminData.twoFactorSecret) {
+      return res.status(400).json({ message: '2FA is not currently enabled.' });
+    }
+
+    const secret = decryptSecret(adminData.twoFactorSecret);
+    const validTotp = secret && verifyTotpCode(secret, code.trim(), 1);
+    const validRecovery = !validTotp && consumeRecoveryCode(adminData.twoFactorRecoveryHashes, code.trim()).matched;
+
+    if (!validTotp && !validRecovery) {
+      return res.status(401).json({ message: 'Invalid authenticator or recovery code.' });
+    }
+
+    await adminRef.update({
+      twoFactorEnabled: false,
+      twoFactorSecret: null,
+      twoFactorRecoveryHashes: [],
+      twoFactorEnabledAt: null,
+      pendingTwoFactorSecret: null,
+      pendingTwoFactorCreatedAt: null,
+      twoFactorUpdatedAt: new Date().toISOString(),
+    });
+
+    return res.json({
+      enabled: false,
+      message: 'Authenticator 2FA has been disabled.',
+    });
+  } catch (error) {
+    console.error('Disable admin 2FA error:', error);
+    return res.status(500).json({ message: 'Error disabling 2FA.' });
   }
 };
 
@@ -2138,6 +2393,11 @@ module.exports = {
   deleteUserAccount,
   deleteUserByAdmin,
   loginAdmin,
+  verifyAdmin2FA,
+  getAdmin2FAStatus,
+  setupAdmin2FA,
+  enableAdmin2FA,
+  disableAdmin2FA,
   setupAdmin,
   registerUser,
   loginUser,
