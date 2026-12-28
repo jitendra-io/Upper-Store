@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { AlertTriangleIcon, CheckIcon, CloseIcon, FlagIcon } from './Icons';
@@ -26,7 +26,13 @@ export default function ReportProductModal({ isOpen, onClose, product }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const onCloseRef = useRef(onClose);
 
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Reset form state ONLY when modal opens or switches to a different product
   useEffect(() => {
     if (!isOpen) return;
     setCategory('');
@@ -34,16 +40,20 @@ export default function ReportProductModal({ isOpen, onClose, product }) {
     setError('');
     setSubmitted(false);
     setSubmitting(false);
+  }, [isOpen, product?.id]);
 
+  // Keyboard Escape handling (stable across parent re-renders)
+  useEffect(() => {
+    if (!isOpen) return;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [isOpen, product?.id, onClose]);
+  }, [isOpen]);
 
   if (!isOpen || !product) return null;
 
