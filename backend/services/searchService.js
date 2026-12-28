@@ -160,7 +160,7 @@ const refreshIndex = async () => {
         (data.email && usersByEmail.get(data.email.toLowerCase().trim())) ||
         usersByUsername.get(username);
       const userData = linkedUser ? linkedUser.data : null;
-      if (userData?.isBanned) return;
+      const isBanned = Boolean(userData?.isBanned);
 
       const linkedUserId = data.userId || linkedUser?.id || '';
       const devProds = products.filter(
@@ -186,9 +186,10 @@ const refreshIndex = async () => {
               ? 'Upper Store Verified Developer'
               : 'Upper Store Community Member',
         vipPlan,
-        isVerified: Boolean(isDevQualified && data.isVerified !== false && !data.isSuspended),
+        isVerified: Boolean(isDevQualified && data.isVerified !== false && !data.isSuspended && !isBanned),
         isOfficial: false,
         isDeveloper: isDevQualified,
+        isBanned,
         productsCount: devProds.length,
         totalDownloads: devDownloads,
       });
@@ -197,7 +198,7 @@ const refreshIndex = async () => {
     // Index all remaining user accounts from `users` collection
     usersSnap.docs.forEach((doc) => {
       const data = doc.data() || {};
-      if (data.isBanned) return;
+      const isBanned = Boolean(data.isBanned);
       const username = (data.username || (data.email ? data.email.split('@')[0] : '')).toLowerCase().trim();
       if (!username || username === 'upperstore' || developersMap.has(username)) return;
 
@@ -223,9 +224,10 @@ const refreshIndex = async () => {
               ? 'Upper Store Verified Developer'
               : 'Upper Store Community Member',
         vipPlan,
-        isVerified: isDevQualified,
+        isVerified: Boolean(isDevQualified && !isBanned),
         isOfficial: false,
         isDeveloper: isDevQualified,
+        isBanned,
         productsCount: userProds.length,
         totalDownloads: userDownloads,
       });
@@ -433,6 +435,7 @@ const search = async (rawQuery, { type = 'all', limit = 10 } = {}) => {
           isVerified: d.isVerified,
           isOfficial: d.isOfficial,
           isDeveloper: Boolean(d.isDeveloper),
+          isBanned: Boolean(d.isBanned),
           productsCount: d.productsCount,
           totalDownloads: d.totalDownloads,
         },

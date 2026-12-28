@@ -268,7 +268,9 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
           <div className="hit-title-line">
             <span className="hit-title-name">{account.displayName}</span>
             <span className="hit-handle-tag">@{account.username}</span>
-            {account.isOfficial ? (
+            {account.isBanned ? (
+              <span className="hit-banned-pill">BANNED</span>
+            ) : account.isOfficial ? (
               <span className="hit-official-pill">OFFICIAL</span>
             ) : account.isVerified ? (
               <span className="hit-verified-icon" title="Verified Authentic Developer">
@@ -280,7 +282,9 @@ const GlobalSearchModal = ({ isOpen, onClose, onSelectProduct }) => {
             ) : null}
           </div>
           <span className="hit-subtitle-bio">
-            {account.bio || (account.isDeveloper ? 'Upper Store Developer' : 'Upper Store Community Member')}
+            {account.isBanned
+              ? 'This account has been banned'
+              : account.bio || (account.isDeveloper ? 'Upper Store Developer' : 'Upper Store Community Member')}
           </span>
         </div>
 
