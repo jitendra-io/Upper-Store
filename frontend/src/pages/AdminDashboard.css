@@ -162,6 +162,16 @@
   gap: 1.5rem;
 }
 
+.admin-grid-layout.single-col {
+  grid-template-columns: 1fr;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 @media (max-width: 1100px) {
   .admin-grid-layout {
     grid-template-columns: 1fr;
