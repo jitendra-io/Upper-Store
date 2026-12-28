@@ -194,8 +194,13 @@ function publicProduct(product) {
   const { developerEmail, apkFile, apkUrl, directApkUrl, downloadUrl, additionalDownloads, ...info } = product;
   const path = String(apkFile || '').split('?')[0];
   info.hasDownload = Boolean(apkFile);
-  info.fileExtension = path.match(/\.[a-z0-9]{1,15}$/i)?.[0] || '';
-  info.isWebLink = Boolean(apkFile && !info.fileExtension && !path.includes('/releases/download/'));
+  const isGitHubReleasePage = /\/releases\/tag\/|\/releases\/latest\/?$|\/releases\/?$/i.test(path);
+  const rawExt = path.match(/\.[a-z0-9]{1,15}$/i)?.[0] || '';
+  const isNumericVersionSegment = /^\.\d+$/.test(rawExt);
+  info.fileExtension = isGitHubReleasePage || isNumericVersionSegment ? '' : rawExt;
+  info.isWebLink = Boolean(
+    apkFile && (isGitHubReleasePage || (!info.fileExtension && !path.includes('/releases/download/')))
+  );
   info.additionalDownloads = Array.isArray(additionalDownloads)
     ? additionalDownloads.map(build => build?.url ? { label: build.label, available: true } : null)
     : [];
