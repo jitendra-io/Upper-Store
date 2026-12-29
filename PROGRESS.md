@@ -109,6 +109,15 @@ This document maintains a record of the major features implemented and outlines 
 - [x] **Multi-Core Node.js Process Clustering**: Integrated auto-detecting multi-worker process clustering in [`backend/server.js`](file:///c:/Users/jiten/OneDrive/Desktop/MY%20FOLDERS/PROJECTS/My%20site/backend/server.js) utilizing Node.js `node:cluster` and `node:os`. Workers share listening port 5000 via OS kernel round-robin with automatic dead worker respawning and single-master background cleanup scheduling.
 - [x] **Cluster Health & Telemetry Reporting**: Expanded `GET /api/health` to expose real-time worker count, process PID, total CPU cores, and clustering status alongside memory and cache hit metrics.
 
+### 20. Custom Domain, Product Reporting, Admin 2FA & Threat Monitor (December 2026)
+- [x] **Custom Domain & Email Routing**: Activated `https://upperstore.dev` and `https://www.upperstore.dev` on Cloudflare Pages with SSL, and routed `support@upperstore.dev` via Cloudflare Email Routing. Updated public support/grievance email references across `storeGovernance.js`, `About.jsx`, `Faq.jsx`, and `authController.js`.
+- [x] **Christmas Updates Removed**: Reverted commit `60e518c` (snowfall, Santa hat logo, holly SVG, Christmas trees, and fireworks).
+- [x] **Product Reporting System (`/api/reports`)**: Added `reportLimiter`, `reportController.js`, `reportRoutes.js`, `ReportProductModal.jsx` (stable `onCloseRef` reset fix, mobile bottom sheet), `ExpandedProduct.jsx` report bar, and Admin-only **Reports** moderation tab.
+- [x] **Admin Hardening & Authenticator 2FA**: Shortened admin JWT expiry to `12h`, added strict `loginAdmin` string/length checks, removed CORS wildcards, and implemented RFC 6238 TOTP 2FA (`totpService.js`, local `qrcode` rendering, 8 single-use hashed recovery codes, `AdminTwoFactorPanel.jsx`, two-step `AdminLogin.jsx`).
+- [x] **2-Strike Server-Side Threat Monitor**: Added `securityMonitor.js`, `securityController.js`, `securityRoutes.js`, `sendSecurityWarningEmail`, and `AdminSecurityMonitorPanel.jsx` (Strike 1 warns via email, Strike 2 auto-bans user and blocks IP for 24h). End-to-end live test passed and cleaned up.
+- [x] **Account Restriction Popup & Search Badge**: Upgraded `StoreAccess` (`App.jsx`) and `AuthModal.jsx` with ban reason, **Submit an Appeal** (`/contact`), and **`mailto:support@upperstore.dev`** links. Kept banned accounts searchable with a **`BANNED`** pill badge (`searchService.js`, `GlobalSearchModal.jsx`).
+- [x] **Admin Upload & GitHub Release Tag Fixes**: Exempted `req.isAdmin` uploads from Developer Studio pre-flight check (`productController.js`), and fixed `isWebLink` so GitHub release tag URLs (`/releases/tag/v1.0.0.0`) show **View GitHub Releases**.
+
 ---
 
 ## Next Tasks to be Done
@@ -116,6 +125,6 @@ This document maintains a record of the major features implemented and outlines 
 ### Deployment & Production Setup
 - [ ] Add production ImageKit credentials (`IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`) in `backend/.env` for media and banner asset hosting.
 - [ ] Configure `CLOUDFLARE_WORKER_URL` and `DOWNLOAD_SECRET_KEY` in production environment variables.
-- [ ] Verify Cloudflare Pages frontend build deployment (`https://upperstore.pages.dev/`).
-- [ ] Verify Render backend deployment (`https://upper-store-backend.onrender.com/`).
+- [x] Verify Cloudflare Pages custom domain deployment (`https://upperstore.dev/` & `https://www.upperstore.dev/`).
+- [ ] Optional: Verify `upperstore.dev` domain in Brevo and set `EMAIL_FROM_ADDRESS=support@upperstore.dev` on Render.
 - [ ] Confirm Firestore security rules in Firebase Console.

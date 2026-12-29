@@ -381,6 +381,12 @@ The application relies on 10 core Firestore collections:
    - `id`, `userId`, `email`, `reason`, `status` (`"pending"` | `"resolved"` | `"rejected"`), `createdAt`.
 10. **`settings` Collection**:
     - Platform-wide configurations: `platformFeePercent`, `minPayoutThreshold`, `officialCoverFocalPosition`, `paymentGatewayKeys`.
+11. **`product_reports` Collection** *(Admin-only read/write)*:
+    - `id`, `productId`, `productTitle`, `productLogo`, `productDeveloperUsername`, `reporterUid`, `reporterEmail`, `reporterName`, `category` (`malware` | `broken_download` | `misleading` | `copyright` | `inappropriate` | `spam` | `other`), `categoryLabel`, `message`, `status` (`pending` | `reviewed` | `resolved` | `dismissed`), `adminNote`, `createdAt`, `updatedAt`, `reviewedAt`, `reviewedBy`.
+12. **`security_events` Collection** *(Admin-only)*:
+    - `id`, `ip`, `safeIpKey`, `userAgent`, `method`, `path`, `threatType`, `threatCode`, `severity`, `strike`, `action` (`warned` | `banned` | `logged_local`), `uid`, `email`, `createdAt`.
+13. **`blocked_ips` Collection** *(Admin-only, 24h auto-expiry)*:
+    - `ip`, `safeIpKey`, `reason`, `threatCode`, `lastPath`, `uid`, `email`, `blockedAt`, `expiresAt`.
 
 ---
 
@@ -392,6 +398,13 @@ The application relies on 10 core Firestore collections:
    - High-read endpoints (catalog, search, developer profiles) utilize TTL-based in-memory caching and Cloudflare Edge Worker caching.
    - Mutating routes explicitly emit `Cache-Control: no-store` to prevent stale cache contamination.
 4. **Cryptographic Checksum Enforcement**:
-   - Every binary payload is validated with client-side and server-side SHA-256 cryptographic hashing.
-5. **Fail-Safe Quota Resilience**:
+   - Developer Studio binary payloads are validated with client-side and server-side SHA-256 cryptographic hashing. Official Admin Panel uploads bypass Developer Studio's pre-flight requirement.
+   - GitHub release page links (`/releases/tag/...`, `/releases/latest`, `/releases`) resolve as `isWebLink = true` and display **View GitHub Releases** in the storefront.
+5. **Production Domain & Email Routing**:
+   - Live storefront served on `https://upperstore.dev` and `https://www.upperstore.dev` via Cloudflare Pages SSL.
+   - Official support and grievance address: `support@upperstore.dev` (Cloudflare Email Routing).
+6. **Fail-Safe Quota Resilience**:
    - Server-level quota guard intercepts database exhaustion and converts internal errors to `503 Service Unavailable`, prompting the frontend to transition cleanly to the `MaintenanceBreak` recovery state.
+7. **Admin 2FA, Threat Monitoring & Account Restriction**:
+   - RFC 6238 Authenticator App 2FA (`totpService.js`) with `12h` admin JWT sessions and 2-strike automated warn/ban protection (`securityMonitor.js`).
+   - Banned accounts remain visible in global search with a **`BANNED`** badge (`GlobalSearchModal.jsx`) and see a full-screen restriction dialog with Appeal (`/contact`) and Support (`mailto:support@upperstore.dev`) links.

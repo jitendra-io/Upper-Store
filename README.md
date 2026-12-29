@@ -5,10 +5,10 @@
 [![Node.js](https://img.shields.io/badge/Node.js-24-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express)](https://expressjs.com/)
 [![Firebase Firestore](https://img.shields.io/badge/Firebase-Firestore-ffca28?style=flat-square&logo=firebase)](https://firebase.google.com/)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deployed-f38020?style=flat-square&logo=cloudflare)](https://upperstore.pages.dev/)
-[![Security](https://img.shields.io/badge/Security-SHA--256_Verified-10b981?style=flat-square&logo=shield)](https://upperstore.pages.dev/policies)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deployed-f38020?style=flat-square&logo=cloudflare)](https://upperstore.dev/)
+[![Security](https://img.shields.io/badge/Security-SHA--256_Verified-10b981?style=flat-square&logo=shield)](https://upperstore.dev/policies)
 
-> **Live Deployment:** [https://upperstore.pages.dev/](https://upperstore.pages.dev/)  
+> **Live Deployment:** [https://upperstore.dev/](https://upperstore.dev/)  
 > **Production Status:** Live & Fully Verified (Google Trust Services SSL / 200 OK)
 
 ---
@@ -57,7 +57,7 @@ Traditional software distribution channels are fraught with invasive telemetry, 
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        UPPER STORE ARCHITECTURE                        │
 ├────────────────────────────────────────────────────────────────────────┤
-│  CLIENT TIER (Cloudflare Pages Edge CDN - https://upperstore.pages.dev)│
+│  CLIENT TIER (Cloudflare Pages Edge CDN - https://upperstore.dev)      │
 │  - React 19 + Vite 8 Single Page App                                  │
 │  - React Router v7 + HTML5 Canvas Particle Engine                     │
 │  - Pre-Flight Security Scanner (preflightScanner.js)                  │
@@ -206,7 +206,7 @@ Upper Store features a dual-tier VIP membership model engineered for sustainabil
 * Large files stream directly to disk or cloud storage via Multer without buffering in V8 heap memory.
 
 ### 4.6 Strict CORS Origin Whitelist
-* Validates production domains (`https://jitendra-io.github.io`, `https://upperstore.pages.dev`).
+* Validates explicit production domains (`https://upperstore.dev`, `https://www.upperstore.dev`, `https://upperstore.pages.dev`, `https://jitendra-io.github.io`, `FRONTEND_URL`). Broad wildcard subdomains (`*.pages.dev`, `*.vercel.app`, `*.github.io`) have been removed.
 * Validates wildcard development environments (`localhost`, `127.0.0.1`).
 * Dynamic regex support for Cloudflare Pages subdomains (`^https:\/\/([a-zA-Z0-9_.-]+)\.pages\.dev$`) and Vercel (`^https:\/\/([a-zA-Z0-9_.-]+)\.vercel\.app$`).
 
@@ -697,7 +697,7 @@ cd Upper-Store
 5. Configure Environment Variables:
    * `VITE_API_URL`: `https://upper-store.onrender.com` (your backend URL)
    * Add all `VITE_FIREBASE_*` variables from your local `.env`.
-6. Click **Save and Deploy**. Cloudflare provisions global edge distribution and an automatic Google Trust Services SSL certificate at `https://upperstore.pages.dev/`.
+6. Click **Save and Deploy**. Cloudflare provisions global edge distribution and an automatic SSL certificate at `https://upperstore.dev/` (and `https://www.upperstore.dev/`).
 7. **Continuous Deployment:** Every push to the `main` branch automatically triggers an edge build and zero-downtime deployment.
 
 ### 9.2 Backend Deployment: Render (Web Service)
@@ -709,7 +709,7 @@ cd Upper-Store
    * **Build Command:** `npm install`
    * **Start Command:** `node server.js`
 4. Add all environment variables from `backend/.env` (including `FIREBASE_PRIVATE_KEY` and `JWT_SECRET`).
-5. Set `FRONTEND_URL`: `https://upperstore.pages.dev`.
+5. Set `FRONTEND_URL`: `https://upperstore.dev`.
 6. Click **Deploy Web Service**.
 
 ---
@@ -734,7 +734,7 @@ In no event shall Upper Store's aggregate liability under any legal claim exceed
 
 ### 10.3 DMCA Safe Harbor & Copyright Takedown Procedure
 Upper Store complies with Title 17, United States Code, Section 512 (DMCA). Copyright owners may submit formal takedown notices to our designated agent:
-* **Designated Agent Email:** `upper.official.in@gmail.com`
+* **Designated Agent Email:** `support@upperstore.dev`
 * **Required Notice Details:** Identification of the copyrighted work, URL of infringing material, statement of good faith belief, and physical or electronic signature under penalty of perjury.
 * **Counter-Notification:** Affected developers have the statutory right to file a counter-notice in compliance with 17 U.S.C. § 512(g)(3).
 

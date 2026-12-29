@@ -340,7 +340,7 @@ Operating an independent software distribution platform carries legal liability 
 
 #### C. Formal DMCA & Copyright Takedown Procedure
 * To maintain **DMCA Safe Harbor protection** against copyright claims for mirrored or third-party digital assets:
-  - Specify the designated Copyright Agent email (`upper.official.in@gmail.com`).
+  - Specify the designated Copyright Agent email (`support@upperstore.dev`).
   - Require formal takedown details (identification of copyrighted work, URL of infringing material, signature, statement under penalty of perjury).
   - Include a Counter-Notification policy.
 
@@ -933,6 +933,9 @@ To handle traffic surges, eliminate single-core process bottlenecks, and protect
 | **Phase 11** | **Range Binary Inspection & AXML Extraction** | High | **COMPLETED (100%)** | Sub-150KB range queries, 99.9% bandwidth reduction, zero server memory load, Hugging Face mirror integration |
 | **Phase 12** | **Permissions Action Bar & Bottom Sheet** | Medium | **COMPLETED (100%)** | On-demand button, inline drawer preview, desktop search modal, mobile sliding bottom sheet, danger tag elimination |
 | **Phase 13** | **Load Balancing & Edge Caching Architecture** | High | **COMPLETED (100%)** | Cloudflare edge cache balancing, 90%+ server offload, multi-worker clustering, no-store mutation protection |
+| **Phase 14** | **Custom Domain & Support Email** | High | **COMPLETED (100%)** | `https://upperstore.dev`, `https://www.upperstore.dev`, `support@upperstore.dev` Cloudflare Email Routing, Christmas theme reverted |
+| **Phase 15** | **Product Reporting & Moderation** | High | **COMPLETED (100%)** | `/api/reports` with RBAC, 7 categories, 24h duplicate guard, `ReportProductModal`, Admin **Reports** tab |
+| **Phase 16** | **Admin 2FA, Hardening & Threat Monitor** | Critical | **COMPLETED (100%)** | RFC 6238 TOTP 2FA, `12h` admin JWT, tight CORS, 2-strike auto-warn/ban monitor, restriction popup, banned search badge |
 
 ---
 *Report compiled autonomously for the Upper Store platform.*

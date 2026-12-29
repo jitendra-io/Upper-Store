@@ -566,7 +566,7 @@ The following matrix maps which popups, modals, and overlays can be launched fro
 | :--- | :--- | :--- |
 | **Home** | `/` | `ProductDetailModal`, `ProductReviewsModal`, `AuthModal`, `GlobalSearchModal`, `VipClubModal` |
 | **Products** | `/products` | `ProductDetailModal`, `ProductReviewsModal`, `Mobile Category Filter Drawer`, `AuthModal`, `GlobalSearchModal` |
-| **Product Detail** | `/products/:id` | `ProductDetailModal`, `TermsAcceptanceModal`, `CheckoutModal`, `ProductPermissionsModal`, `ProductReviewsModal`, `VipClubModal`, `AuthModal` |
+| **Product Detail** | `/products/:id` | `ProductDetailModal`, `ReportProductModal`, `TermsAcceptanceModal`, `CheckoutModal`, `ProductPermissionsModal`, `ProductReviewsModal`, `VipClubModal`, `AuthModal` |
 | **VIP Club** | `/vip`, `/vip-club` | `VipClubModal`, `CancelSubscriptionModal`, `DeveloperStudioModal`, `VipUsernameModal`, `AuthModal` |
 | **Developer Profile**| `/developer/:username` | `EditProfileModal`, `DeveloperDownloadsModal`, `DeveloperFollowModal`, `ProductDetailModal`, `AuthModal` |
 | **Blog** | `/blog` | `Article Reader Modal`, `GlobalSearchModal`, `AuthModal` |
@@ -575,8 +575,9 @@ The following matrix maps which popups, modals, and overlays can be launched fro
 | **FAQ** | `/faq` | `GlobalSearchModal`, `AuthModal` |
 | **Press** | `/press` | `GlobalSearchModal`, `AuthModal` |
 | **Policies** | `/policies` | `GlobalSearchModal`, `AuthModal` |
-| **Admin Login** | `/admin` | Form-level validation errors (No popups) |
-| **Admin Dashboard** | `/admin/dashboard` | `Admin User Activity Detail Modal`, `Admin Reject Payment Reason Modal`, `Admin Store Banner Position Adjustment Panel` |
+| **Admin Login** | `/admin` | Two-step credential + Authenticator 2FA / recovery code verification |
+| **Admin Dashboard** | `/admin/dashboard` | `Reports` tab (product moderation), `Security (2FA)` tab (`AdminTwoFactorPanel` + `AdminSecurityMonitorPanel`), `Admin User Activity Detail Modal`, `Admin Reject Payment Reason Modal`, `Admin Store Banner Position Adjustment Panel` |
+| **Restricted Account** | *(All routes except `/contact`)* | Full-screen `Account Restricted` dialog showing ban reason, **Submit an Appeal** (`/contact`), **Email Support** (`mailto:support@upperstore.dev`), and **Sign out** |
 | **404 Not Found** | `/404`, `*` | Clean minimalist layout (No popups) |
 | **403 Forbidden** | `/403`, `/forbidden`| Clean minimalist layout (No popups) |
 | **Global Header** | *(All Pages)* | `AuthModal`, `GlobalSearchModal`, `Notification Center Popover`, `User Profile Dropdown Menu`, `Mobile Navigation Hamburger Drawer` |

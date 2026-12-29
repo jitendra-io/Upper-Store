@@ -177,3 +177,27 @@ The following validations were added and verified:
    - `backend/middleware/publisherMiddleware.js` (Clean)
 3. **Emoji Check:**
    Audited all modified code, comments, and documentation to guarantee zero emojis.
+
+---
+
+## 5. Additional Validations (December 2026)
+
+1. **Product Reporting (`POST /api/reports`, `/api/reports/admin*`)**:
+   - `productId`: required non-empty string, `<= 120` chars, no `/`; target product must exist in Firestore (`404` otherwise).
+   - `category`: strict allowlist (`malware`, `broken_download`, `misleading`, `copyright`, `inappropriate`, `spam`, `other`).
+   - `message`: trimmed string, `15–2000` characters.
+   - Anti-spam: `reportLimiter` (`10` / `15` min per IP), duplicate pending report guard (`409`), and `24h` per-user/per-product cooldown (`429`).
+   - Admin status updates: strict allowlist (`pending`, `reviewed`, `resolved`, `dismissed`), optional `adminNote <= 1000` chars.
+2. **Admin Authentication & TOTP 2FA**:
+   - `loginAdmin`: requires string `username` (`<= 100` chars) and string `password` (`<= 200` chars); issues `12h` admin JWT (or `5m` challenge token with `purpose: 'admin_2fa'` when 2FA is active).
+   - `enableAdmin2FA`: requires 6-digit numeric TOTP code matching `pendingTwoFactorSecret` (±1 window drift).
+   - `disableAdmin2FA`: requires both current admin password and valid TOTP or single-use recovery code.
+3. **GitHub Release Link Detection (`productController.js`)**:
+   - Release page URLs (`/releases/tag/...`, `/releases/latest`, `/releases`) always resolve `isWebLink = true` and `fileExtension = ''`.
+   - Numeric trailing segments (`/^\.\d+$/`) such as `.0` in `v1.0.0.0` are ignored so they are not misclassified as file extensions.
+4. **Admin Publishing Pre-Flight Check**:
+   - Developer Studio uploads strictly require `securityDetails` and `sha256Checksum`.
+   - Admin Panel uploads (`req.isAdmin === true`) are exempted since the Admin Panel does not expose the Pre-Flight Security Audit UI.
+5. **Threat Monitor (`securityMonitor.js`)**:
+   - Detects scanner user-agents, path traversal, sensitive probes (`/.env`, `/wp-admin`, etc.), and URL query injections.
+   - Verified 7/7 threat detection unit checks and live end-to-end 2-strike warn → ban → `IP_BLOCKED` flow.

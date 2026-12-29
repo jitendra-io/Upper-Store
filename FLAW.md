@@ -88,7 +88,7 @@ The primary reason a user sees "Following" on PC but "Follow" on mobile with the
 - Files: `backend/controllers/developerController.js`, `backend/controllers/authController.js`
 - Severity: High
 - Impact: Logged-in appearance in Navbar while backend treats all requests as guest.
-- Description: JWT tokens expire after 7 days (`expiresIn: '7d'`). On mobile devices where browsers are rarely closed, a user may keep a tab open for more than 7 days.
+- Description: User JWT tokens expire after 7 days (`expiresIn: '7d'`); admin JWT tokens are intentionally shortened to 12 hours (`expiresIn: '12h'`) for security. On mobile devices where browsers are rarely closed, a user may keep a tab open for more than 7 days.
   - In `AuthContext.jsx`, `user` data remains stored in `localStorage` indefinitely because `refreshUserStatus` swallows network/auth errors without calling `logout()`.
   - The Navbar displays the user's avatar and name, leading the user to believe they are authenticated.
   - When `DeveloperProfile` calls `GET /api/developers/profile/:username`, the backend executes:
