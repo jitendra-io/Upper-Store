@@ -1,14 +1,17 @@
 export const STORE_BRAND = {
   name: 'Upper Store',
-  legalEntity: 'Upper Store Digital Software Platform',
+  legalEntity: 'Upper Store (Independent Digital Software Platform)',
+  operatorName: 'Jitendra Kumar Mishra',
+  location: 'Odisha, India',
+  postalNotice: 'Physical correspondence address available upon valid legal or grievance notice via support@upperstore.dev.',
   tagline: 'Curated desktop and mobile utilities, verified releases, and creator accountability.',
   supportEmail: 'support@upperstore.dev',
-  grievanceOfficer: 'Upper Store Compliance & Support Cell',
+  grievanceOfficer: 'Jitendra Kumar Mishra — Grievance & Compliance Officer',
   grievanceEmail: 'support@upperstore.dev',
-  grievanceSla: 'Acknowledgment within 24 to 48 hours; complete resolution within 15 business days.',
+  grievanceSla: 'Acknowledgment within 24 hours; resolution within 15 business days (urgent malware/copyright takedowns reviewed within 48–72 hours).',
   jurisdiction: 'India',
-  lastRevised: 'November 2026',
-  policyVersion: 'v2.4',
+  lastRevised: 'December 2026',
+  policyVersion: 'v2.5',
 };
 
 export const UNIFIED_CONSENT = {
@@ -83,11 +86,13 @@ export const POLICY_DEFINITIONS = {
         content: `All digital assets, applications (.apk for Android, .exe for Windows), source code packages, UI kits, and digital bundles downloaded or purchased from Upper Store are fulfilled digitally via instant download links or mirrored through verified GitHub Release endpoints. Upon verified transaction or selection, download access remains available in your Download History and Licenses repository.`,
       },
       {
-        title: '2. Refund Eligibility & Monetary Error Guarantee',
+        title: '2. Refund Eligibility, Timelines & Monetary Error Guarantee',
         content: `${CORE_GOVERNANCE_CLAUSES[1].body}
 - Free / Open Source Tier: Offered as-is without financial transaction.
-- Paid Digital Software: Eligible for full refund within 14 calendar days if proven defective, corrupted, or non-functional as advertised and unresolved within 72 hours, or if a verified monetary billing error occurs directly from Upper Store's side.
-- Ineligibility: Refunds are not issued for change-of-mind after download completion or unlisted hardware/OS incompatibility.`,
+- Paid Digital Software: Eligible for a full refund within 14 calendar days of purchase if proven defective, corrupted, or fundamentally non-functional as advertised and unresolved by support within 72 hours, or if a verified duplicate/erroneous charge occurs from Upper Store's side.
+- Non-Refundable Items: Active VIP Club subscriptions (once privileges are provisioned), completed downloads changed for personal preference, and unlisted hardware/OS incompatibility.
+- Refund Processing Timeline: Approved refunds are initiated within 3 business days and typically settle within 5–7 business days back to the original payment method (UPI / bank / card).
+- Chargebacks & Disputes: Please email ${STORE_BRAND.supportEmail} before filing a bank chargeback so we can resolve billing errors promptly.`,
       },
       {
         title: '3. Licensing & Permitted Usage',
@@ -114,6 +119,13 @@ export const POLICY_DEFINITIONS = {
 - Verification Window: Manual transactions are audited by administrators within 1 to 24 hours, after which entitlements activate automatically.
 - Zero-Tolerance Fraud Enforcement: Submitting fabricated, forged, or recycled UTR references results in immediate permanent account termination without refund or appeal.`,
       },
+      {
+        title: '7. Tax, GST & Digital Invoicing',
+        content: `All paid offerings on Upper Store are displayed transparently in Indian Rupees (INR) unless stated otherwise:
+- Digital Confirmation Receipts: Every approved payment, VIP activation, or fee settlement generates a detailed email receipt (plan/item, reference ID, amount, activation and validity dates) sent to the buyer's registered email.
+- Tax & GST Compliance: Upper Store operates as an independent platform based in ${STORE_BRAND.location}. Applicable taxes/GST are handled in accordance with Indian tax thresholds; formal GST tax invoices are issued upon registration where legally required.
+- Billing & Receipt Requests: For duplicate receipts or billing inquiries, contact ${STORE_BRAND.supportEmail} with your transaction/UTR reference.`,
+      },
     ],
   },
   privacy: {
@@ -129,12 +141,16 @@ export const POLICY_DEFINITIONS = {
 - Private Developer Accountability Vault: Legal names and 10-digit mobile numbers are stored strictly for verified software accountability and are never exposed in public client API responses or search results.`,
       },
       {
-        title: '2. How We Store & Secure Data',
-        content: `Your data is processed and protected using encrypted modern cloud infrastructure:
-- Cloud Database: Encrypted at rest and in transit via Firebase Firestore (TLS 1.3).
-- Media & CDN Storage: Branding, avatars, banners, and screenshots are delivered securely via ImageKit CDN.
-- Binary Package Integrity: Installers (.apk, .exe, .zip) are distributed over SSL-encrypted GitHub Release endpoints with verified SHA-256 checksums.
-- Password Hashing & Isolation: Credentials are hashed via bcrypt, and support/appeal tickets are restricted strictly to authenticated administrators.`,
+        title: '2. How We Store, Secure & Share Data (Third-Party Processors)',
+        content: `Your data is processed and protected using encrypted modern cloud infrastructure. Upper Store does not sell personal data, and shares only the minimum required data with these essential service providers:
+- Google / Firebase (Authentication & Cloud Firestore): Account sign-in and encrypted database storage (TLS 1.3).
+- Cloudflare: DNS, edge caching, SSL/TLS termination, DDoS mitigation, and Email Routing (${STORE_BRAND.supportEmail}).
+- Render: Backend API compute and request processing.
+- ImageKit CDN: Hosting and optimized delivery of logos, avatars, banners, and screenshots.
+- Brevo & Gmail REST API: Transactional emails, payment receipts, security warnings, and account notices.
+- GitHub Releases & Hugging Face: External hosting for verified software binaries and release assets.
+- Payment Providers (UPI / Razorpay / Stripe, when enabled): Payment processing and verification. Upper Store never stores raw credit/debit card numbers or CVVs on its servers.
+- Password Hashing & Isolation: Credentials are hashed via bcrypt, admin access is protected by TOTP 2FA, and support/report/appeal tickets are restricted strictly to authenticated administrators.`,
       },
       {
         title: '3. Cookies & Local Storage Disclosure',
@@ -166,16 +182,18 @@ export const POLICY_DEFINITIONS = {
       {
         title: '7. Grievance Redressal & Official Support',
         content: `Upper Store provides a single unified channel for all privacy, consent, DMCA, and customer support inquiries:
-- Department: ${STORE_BRAND.grievanceOfficer}
+- Grievance Officer: ${STORE_BRAND.grievanceOfficer}
 - Official Email: ${STORE_BRAND.grievanceEmail}
+- Jurisdiction / Region: ${STORE_BRAND.location} (${STORE_BRAND.postalNotice})
 - Response & Resolution SLA: ${STORE_BRAND.grievanceSla}`,
       },
       {
         title: '8. Platform & Consumer Disclosures',
         content: `- Operating Entity: ${STORE_BRAND.legalEntity}
+- Platform Operator: ${STORE_BRAND.operatorName}
 - Official Contact Email: ${STORE_BRAND.supportEmail}
 - Offerings: Digital Software Applications, Developer Utilities, Commercial Licenses, and VIP Memberships.
-- Country of Origin: ${STORE_BRAND.jurisdiction}.
+- Country of Origin / Region: ${STORE_BRAND.location}.
 - Pricing Transparency: All fees and product prices are displayed upfront with zero hidden charges.`,
       },
     ],
@@ -214,8 +232,10 @@ export const POLICY_DEFINITIONS = {
         content: `IN NO EVENT SHALL UPPER STORE, ITS OPERATORS, OR DEVELOPERS BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES. TOTAL AGGREGATE LIABILITY ARISING UNDER THESE TERMS SHALL NOT EXCEED THE AMOUNT ACTUALLY PAID BY YOU TO UPPER STORE IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM, OR FIFTY US DOLLARS ($50 USD), WHICHEVER IS LESS.`,
       },
       {
-        title: '8. DMCA Copyright & IP Takedown Procedure',
-        content: `To report copyright or intellectual property infringement, send a written notice to ${STORE_BRAND.supportEmail} containing: (1) identification of the copyrighted work, (2) exact URL/product title, (3) your full legal name, organization, and email, (4) a good-faith statement of unauthorized use, and (5) a declaration under penalty of perjury of accuracy and authority. Valid notices are processed within 48 to 72 business hours.`,
+        title: '8. Intermediary Safe-Harbor, DMCA Copyright & Malware Takedown SLA',
+        content: `Upper Store acts as an intermediary platform hosting curated and third-party developer listings. You may report infringing, fraudulent, or unsafe software directly via the in-app "Report product" button on any product page or by emailing ${STORE_BRAND.supportEmail}.
+- Copyright / IP Notices: Include (1) identification of the copyrighted work, (2) exact URL/product title, (3) your full legal name, organization, and email, (4) a good-faith statement of unauthorized use, and (5) a declaration under penalty of perjury of accuracy and authority.
+- Fast Takedown SLA: Active malware/security risk reports are prioritized for review within 24–48 hours; valid DMCA/copyright and policy notices are processed within 48–72 business hours. Listings under investigation may be temporarily disabled while reviewed.`,
       },
       {
         title: '9. Custom Usernames (@handle) & Annual Quotas',

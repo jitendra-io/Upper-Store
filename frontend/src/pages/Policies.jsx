@@ -306,15 +306,18 @@ const Policies = () => {
         {/* FOOTER DIRECT CHANNEL CONTACT */}
         <div className="policy-contact-box">
           <div className="contact-box-left">
-            <h4>Questions regarding our policies?</h4>
-            <p>Our legal and support operations team is available for licensing assistance and policy clarification.</p>
+            <h4>Grievance Officer &amp; Policy Support</h4>
+            <p>
+              <strong>{STORE_BRAND.grievanceOfficer}</strong> &bull; {STORE_BRAND.location}
+            </p>
+            <p>{STORE_BRAND.postalNotice}</p>
           </div>
           <div className="contact-box-right">
             <a href={`mailto:${STORE_BRAND.supportEmail}`} className="policy-contact-btn">
-              Email Support Team
+              Email Support ({STORE_BRAND.supportEmail})
             </a>
-            <a href={`mailto:${STORE_BRAND.grievanceEmail}`} className="policy-contact-btn crimson">
-              Contact Legal Counsel
+            <a href={`mailto:${STORE_BRAND.grievanceEmail}?subject=Legal%20%2F%20Grievance%20Notice`} className="policy-contact-btn crimson">
+              File Grievance / Takedown
             </a>
           </div>
         </div>
